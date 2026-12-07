@@ -1,0 +1,392 @@
+{
+  "description": "Limits checked by scripts/eval_gate.py. Development and validation sets only; the held-out test sets are never gated. The rule that turns a measured report into limits is in scripts/eval_gate.py (derive_limits).",
+  "settings": {
+    "generator": "extractive",
+    "set": {
+      "embedding_provider": "hashing",
+      "extractive_relevance": "v3"
+    }
+  },
+  "sets": {
+    "synthetic-v1": {
+      "dataset": "evaluation/datasets/groundedai-synthetic-v1",
+      "offline": true,
+      "limits": [
+        {
+          "metric": "abstention.recall",
+          "min": 0.9,
+          "measured": 0.9
+        },
+        {
+          "metric": "quotes.verbatim_share",
+          "min": 1.0,
+          "measured": 1.0
+        },
+        {
+          "metric": "quotes.page_correct_share",
+          "min": 1.0,
+          "measured": 1.0
+        },
+        {
+          "metric": "citations.answers_with_invalid_labels",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "false_conflict_reports",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "answers.errors",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "answers.invalid_output",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "answers.correct.mean",
+          "min": 0.5609,
+          "measured": 0.5854
+        },
+        {
+          "metric": "answers.false_refusals",
+          "max": 14.0,
+          "measured": 13.0
+        },
+        {
+          "metric": "retrieval.recall@5.mean",
+          "min": 0.9534,
+          "measured": 0.9767
+        }
+      ],
+      "measured": {
+        "commit": "c94d648ff58f",
+        "uncommitted_changes": false,
+        "date": "2026-12-07",
+        "reason": "Baseline after the 2026-12 hardening work: hashing embedder, relevance v3, PDF title filter, at commit c94d648."
+      }
+    },
+    "dev-v1": {
+      "dataset": "evaluation/datasets/groundedai-dev-v1",
+      "offline": true,
+      "limits": [
+        {
+          "metric": "abstention.recall",
+          "min": 1.0,
+          "measured": 1.0
+        },
+        {
+          "metric": "quotes.verbatim_share",
+          "min": 1.0,
+          "measured": 1.0
+        },
+        {
+          "metric": "citations.answers_with_invalid_labels",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "false_conflict_reports",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "answers.errors",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "answers.invalid_output",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "answers.correct.mean",
+          "min": 0.5882,
+          "measured": 0.6471
+        },
+        {
+          "metric": "answers.false_refusals",
+          "max": 6.0,
+          "measured": 5.0
+        },
+        {
+          "metric": "retrieval.recall@5.mean",
+          "min": 0.9473,
+          "measured": 1.0
+        },
+        {
+          "metric": "conflicts.reported_by_application",
+          "min": 0.0,
+          "measured": 1.0
+        }
+      ],
+      "measured": {
+        "commit": "c94d648ff58f",
+        "uncommitted_changes": false,
+        "date": "2026-12-07",
+        "reason": "Baseline after the 2026-12 hardening work: hashing embedder, relevance v3, PDF title filter, at commit c94d648."
+      }
+    },
+    "versions-v1": {
+      "dataset": "evaluation/datasets/groundedai-versions-v1",
+      "offline": true,
+      "limits": [
+        {
+          "metric": "abstention.recall",
+          "min": 1.0,
+          "measured": 1.0
+        },
+        {
+          "metric": "quotes.verbatim_share",
+          "min": 1.0,
+          "measured": 1.0
+        },
+        {
+          "metric": "quotes.page_correct_share",
+          "min": 1.0,
+          "measured": 1.0
+        },
+        {
+          "metric": "citations.answers_with_invalid_labels",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "false_conflict_reports",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "answers.errors",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "answers.invalid_output",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "answers.correct.mean",
+          "min": 0.7916,
+          "measured": 0.8333
+        },
+        {
+          "metric": "answers.false_refusals",
+          "max": 4.0,
+          "measured": 3.0
+        },
+        {
+          "metric": "retrieval.recall@5.mean",
+          "min": 0.9761,
+          "measured": 1.0
+        },
+        {
+          "metric": "conflicts.reported_by_application",
+          "min": 15.0,
+          "measured": 16.0
+        }
+      ],
+      "measured": {
+        "commit": "c94d648ff58f",
+        "uncommitted_changes": false,
+        "date": "2026-12-07",
+        "reason": "Baseline after the 2026-12 hardening work: hashing embedder, relevance v3, PDF title filter, at commit c94d648."
+      }
+    },
+    "mdr-dev-v1": {
+      "dataset": "evaluation/datasets/groundedai-mdr-dev-v1",
+      "offline": false,
+      "fetch": "python scripts/fetch_regulatory_corpus.py",
+      "limits": [
+        {
+          "metric": "abstention.recall",
+          "min": 1.0,
+          "measured": 1.0
+        },
+        {
+          "metric": "quotes.verbatim_share",
+          "min": 1.0,
+          "measured": 1.0
+        },
+        {
+          "metric": "quotes.page_correct_share",
+          "min": 1.0,
+          "measured": 1.0
+        },
+        {
+          "metric": "citations.answers_with_invalid_labels",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "false_conflict_reports",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "answers.errors",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "answers.invalid_output",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "answers.correct.mean",
+          "min": 0.55,
+          "measured": 0.6
+        },
+        {
+          "metric": "answers.false_refusals",
+          "max": 5.0,
+          "measured": 4.0
+        },
+        {
+          "metric": "retrieval.recall@5.mean",
+          "min": 0.6,
+          "measured": 0.65
+        }
+      ],
+      "measured": {
+        "commit": "c94d648ff58f",
+        "uncommitted_changes": false,
+        "date": "2026-12-07",
+        "reason": "Baseline after the 2026-12 hardening work: hashing embedder, relevance v3, PDF title filter, at commit c94d648."
+      }
+    },
+    "nist-val-v1": {
+      "dataset": "evaluation/datasets/groundedai-nist-val-v1",
+      "offline": false,
+      "fetch": "python scripts/fetch_nist_corpus.py",
+      "limits": [
+        {
+          "metric": "abstention.recall",
+          "min": 1.0,
+          "measured": 1.0
+        },
+        {
+          "metric": "quotes.verbatim_share",
+          "min": 1.0,
+          "measured": 1.0
+        },
+        {
+          "metric": "quotes.page_correct_share",
+          "min": 1.0,
+          "measured": 1.0
+        },
+        {
+          "metric": "citations.answers_with_invalid_labels",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "false_conflict_reports",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "answers.errors",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "answers.invalid_output",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "answers.correct.mean",
+          "min": 0.6,
+          "measured": 0.6667
+        },
+        {
+          "metric": "answers.false_refusals",
+          "max": 2.0,
+          "measured": 1.0
+        },
+        {
+          "metric": "retrieval.recall@5.mean",
+          "min": 0.8,
+          "measured": 0.8667
+        }
+      ],
+      "measured": {
+        "commit": "c94d648ff58f",
+        "uncommitted_changes": false,
+        "date": "2026-12-07",
+        "reason": "Baseline after the 2026-12 hardening work: hashing embedder, relevance v3, PDF title filter, at commit c94d648."
+      }
+    },
+    "nist-val-relevance-v1": {
+      "dataset": "evaluation/datasets/groundedai-nist-val-relevance-v1",
+      "offline": false,
+      "fetch": "python scripts/fetch_nist_corpus.py",
+      "limits": [
+        {
+          "metric": "abstention.recall",
+          "min": 1.0,
+          "measured": 1.0
+        },
+        {
+          "metric": "quotes.verbatim_share",
+          "min": 1.0,
+          "measured": 1.0
+        },
+        {
+          "metric": "quotes.page_correct_share",
+          "min": 1.0,
+          "measured": 1.0
+        },
+        {
+          "metric": "citations.answers_with_invalid_labels",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "false_conflict_reports",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "answers.errors",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "answers.invalid_output",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "answers.correct.mean",
+          "min": 0.1428,
+          "measured": 0.2857
+        },
+        {
+          "metric": "answers.false_refusals",
+          "max": 4.0,
+          "measured": 3.0
+        },
+        {
+          "metric": "retrieval.recall@5.mean",
+          "min": 0.2857,
+          "measured": 0.4286
+        }
+      ],
+      "measured": {
+        "commit": "c94d648ff58f",
+        "uncommitted_changes": true,
+        "date": "2026-12-07",
+        "reason": "Baseline after the 2026-12 hardening work: hashing embedder, relevance v3, PDF title filter, at commit c94d648."
+      }
+    }
+  }
+}

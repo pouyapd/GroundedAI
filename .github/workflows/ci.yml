@@ -79,7 +79,7 @@ jobs:
         run: pytest -m postgres -rs
 
   evaluation:
-    name: Offline retrieval benchmark (smoke)
+    name: Offline retrieval benchmark and answer-quality gate
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -91,9 +91,13 @@ jobs:
       - run: |
           pip install -r backend/requirements/dev.txt
           pip install --no-deps -e backend
+          pip install psutil==7.2.2
       - name: Dataset integrity and offline benchmark
         run: groundedai eval retrieval --config evaluation/configs/retrieval_offline.json --out evaluation/reports/local
+      - name: Answer-quality regression gate (development sets in the repository)
+        run: python scripts/eval_gate.py --reports evaluation/reports/local/gate
       - uses: actions/upload-artifact@v7
+        if: always()
         with:
           name: offline-benchmark-report
           path: evaluation/reports/local/
