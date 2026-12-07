@@ -131,6 +131,7 @@ NON_RESULT_SETTINGS: tuple[str, ...] = (
     "max_upload_bytes",
     "max_pdf_pages",
     "max_document_chars",
+    "max_parse_seconds",
     "api_key",
     "tenant_api_keys",
     "cors_origins",

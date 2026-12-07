@@ -492,6 +492,39 @@ class QAService:
         if missing:
             raise NotFound("Unknown document id(s).", details={"missing": sorted(missing)})
 
+    def unsearched_pages_note(
+        self, tenant: str | None, document_ids: Sequence[str] | None
+    ) -> str | None:
+        """A warning naming the pages of the documents in scope that have no extractable text.
+
+        Without OCR those pages are never searched, so a refusal does not mean the documents
+        lack the answer. None when every page in scope has text (or nothing was recorded).
+        """
+        query = select(DocumentRow.title, DocumentRow.pages_without_text).where(
+            DocumentRow.status == DocumentStatus.READY,
+            DocumentRow.pages_without_text.is_not(None),
+        )
+        if tenant is not None:
+            query = query.where(DocumentRow.tenant_id == tenant)
+        if document_ids:
+            query = query.where(DocumentRow.id.in_(list(document_ids)))
+        with session_scope(self.session_factory) as session:
+            rows = [(str(title), list(pages)) for title, pages in session.execute(query) if pages]
+        if not rows:
+            return None
+        total = sum(len(pages) for _, pages in rows)
+        shown = "; ".join(
+            f'"{title}" ({_page_list(pages)})' for title, pages in sorted(rows)[:MAX_NOTE_DOCUMENTS]
+        )
+        more = (
+            f"; and {len(rows) - MAX_NOTE_DOCUMENTS} more" if len(rows) > MAX_NOTE_DOCUMENTS else ""
+        )
+        return (
+            f"{total} page(s) in the documents searched have no extractable text (scanned "
+            f"images, figures or blank pages) and could not be searched, because OCR is not "
+            f"supported: {shown}{more}. The answer may be on those pages."
+        )
+
     # --------------------------------------------------------------- retrieval
     def retrieve(
         self, request: RetrieveRequest, *, tenant: str = DEFAULT_TENANT
@@ -542,6 +575,10 @@ class QAService:
         }
         try:
             response = self._answer(request, descriptor, started, tenant)
+            if response.status == "insufficient_evidence":
+                note = self.unsearched_pages_note(tenant, request.document_ids)
+                if note:
+                    response.warnings.append(note)
         except GroundedAIError as exc:
             event["error_code"] = exc.code
             event["total_ms"] = (perf_counter() - started) * 1000
@@ -1004,6 +1041,28 @@ class QAService:
                 )
         except Exception:  # metrics must never break answering
             logger.warning("query_event_not_recorded", exc_info=True)
+
+
+MAX_NOTE_DOCUMENTS = 5
+MAX_NOTE_PAGES = 12
+
+
+def _page_list(pages: Sequence[int]) -> str:
+    """'page 4', 'pages 2, 5-7' (runs collapsed), shortened after MAX_NOTE_PAGES entries."""
+    ordered = sorted(set(pages))
+    runs: list[str] = []
+    start = previous = ordered[0]
+    for page in [*ordered[1:], None]:
+        if page is not None and page == previous + 1:
+            previous = page
+            continue
+        runs.append(str(start) if start == previous else f"{start}-{previous}")
+        if page is not None:
+            start = previous = page
+    label = "page" if len(ordered) == 1 else "pages"
+    if len(runs) > MAX_NOTE_PAGES:
+        return f"{label} {', '.join(runs[:MAX_NOTE_PAGES])}, ..."
+    return f"{label} {', '.join(runs)}"
 
 
 def _message_text(message: AIMessage) -> str:

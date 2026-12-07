@@ -32,6 +32,12 @@ class DocumentOut(BaseModel):
     error_code: str | None = None
     error_message: str | None = None
     page_count: int | None = None
+    pages_without_text: list[int] | None = Field(
+        default=None,
+        description="PDF pages with no extractable text (scanned images, figures or blank "
+        "pages). They are not searched: OCR is not supported. Null for text files and for "
+        "documents indexed before this was recorded.",
+    )
     char_count: int | None = None
     chunk_count: int
     embedding_model: str | None = None

@@ -15,10 +15,14 @@ certifi==2026.10.23
     #   httpcore
     #   httpx
     #   requests
+cffi==2.1.1 ; platform_python_implementation != 'PyPy'
+    # via cryptography
 charset-normalizer==3.5.2
     # via requests
 click==8.5.0
     # via uvicorn
+cryptography==51.0.1
+    # via groundedai (backend/pyproject.toml)
 distro==1.9.0
     # via langsmith
 fastapi==0.143.0
@@ -86,6 +90,8 @@ psycopg==3.3.6
     # via groundedai (backend/pyproject.toml)
 psycopg-binary==3.3.6 ; implementation_name != 'pypy'
     # via psycopg
+pycparser==3.12 ; implementation_name != 'PyPy' and platform_python_implementation != 'PyPy'
+    # via cffi
 pydantic==2.14.0
     # via
     #   groundedai (backend/pyproject.toml)

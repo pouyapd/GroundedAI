@@ -70,6 +70,7 @@ class IngestionLimits:
     max_upload_bytes: int
     max_pdf_pages: int
     max_document_chars: int
+    max_parse_seconds: float | None = None
 
 
 # How the chunking record names its settings; a record without a key was made with the value
@@ -321,6 +322,7 @@ class IngestionService:
             max_pages=self.limits.max_pdf_pages,
             max_chars=self.limits.max_document_chars,
             cleanup=self.chunking.text_cleanup,
+            max_seconds=self.limits.max_parse_seconds,
         )
         specs = chunk_pages(parsed.pages, self.chunking)
         if not specs:
@@ -335,6 +337,9 @@ class IngestionService:
         if built.parsed.title and preferred_title == original_stem:
             row.title = built.parsed.title[:300]
         row.page_count = built.parsed.page_count
+        row.pages_without_text = (
+            list(built.parsed.pages_without_text) if built.parsed.page_count is not None else None
+        )
         row.char_count = built.parsed.char_count
         row.chunk_count = len(built.specs)
         row.embedding_model = built.model_id

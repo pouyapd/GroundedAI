@@ -178,6 +178,11 @@ class Settings(BaseSettings):
     max_upload_bytes: int = Field(default=10 * 1024 * 1024, ge=1024)
     max_pdf_pages: int = Field(default=300, ge=1)
     max_document_chars: int = Field(default=2_000_000, ge=1000)
+    max_parse_seconds: float = Field(
+        default=120.0,
+        gt=0,
+        description="Time limit for extracting a PDF's text, checked after each page.",
+    )
     max_question_chars: int = Field(default=1000, ge=10, le=10_000)
 
     # --- security --------------------------------------------------------

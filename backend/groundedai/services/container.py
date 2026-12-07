@@ -132,6 +132,7 @@ def build_services(
             max_upload_bytes=settings.max_upload_bytes,
             max_pdf_pages=settings.max_pdf_pages,
             max_document_chars=settings.max_document_chars,
+            max_parse_seconds=settings.max_parse_seconds,
         ),
         metrics=metrics,
         expected_embedding_model=(

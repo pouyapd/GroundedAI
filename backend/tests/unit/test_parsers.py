@@ -76,3 +76,58 @@ def test_text_title_only_from_short_heading_like_first_line() -> None:
     assert parse_text(b"Single line only", markdown=False, max_chars=100).title is None
     long_line = ("word " * 40).encode() + b"\nbody"
     assert parse_text(long_line, markdown=False, max_chars=1000).title is None
+
+
+def test_pages_without_a_text_layer_are_listed() -> None:
+    """A partly scanned PDF: the image-only pages are named, not silently skipped."""
+    pdf = make_pdf(["Scope\nThis chapter has text.", "", "Annex\nMore text here.", "   "])
+    parsed = parse_pdf(pdf, max_pages=10, max_chars=10_000)
+    assert parsed.pages_without_text == [2, 4]
+    assert [page.number for page in parsed.pages] == [1, 2, 3, 4]  # page numbers stay exact
+
+
+def test_text_files_have_no_page_report() -> None:
+    assert parse_text(b"Plain text.", markdown=False, max_chars=100).pages_without_text == []
+
+
+def test_extraction_stops_at_the_time_limit() -> None:
+    ticks = iter([0.0, 0.1, 5.0, 99.0, 99.0])
+    pdf = make_pdf(["page one", "page two", "page three"])
+    with pytest.raises(DocumentParseError, match="stopped after 2 s at page 2 of 3") as error:
+        parse_pdf(pdf, max_pages=10, max_chars=10_000, max_seconds=2, clock=lambda: next(ticks))
+    assert error.value.details == {"max_seconds": 2, "page": 2}
+
+
+def _encrypted(user_password: str) -> bytes:
+    import io
+
+    from pypdf import PdfReader, PdfWriter
+
+    writer = PdfWriter(clone_from=PdfReader(io.BytesIO(make_pdf(["Restricted copy text."]))))
+    writer.encrypt(user_password=user_password, owner_password="owner-secret", algorithm="AES-256")
+    out = io.BytesIO()
+    writer.write(out)
+    return out.getvalue()
+
+
+def test_aes_encrypted_pdf_without_a_user_password_is_read() -> None:
+    parsed = parse_pdf(_encrypted(""), max_pages=5, max_chars=1000)
+    assert parsed.pages[0].text == "Restricted copy text."
+
+
+def test_password_protected_pdf_is_refused_clearly() -> None:
+    with pytest.raises(DocumentParseError, match="Password-protected"):
+        parse_pdf(_encrypted("open-sesame"), max_pages=5, max_chars=1000)
+
+
+def test_aes_pdf_without_the_crypto_package_says_so(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The browser runtime has no 'cryptography'; the message must not blame the file."""
+    from pypdf import PdfReader
+    from pypdf.errors import DependencyError
+
+    def missing(self: PdfReader, password: str) -> None:
+        raise DependencyError("cryptography>=3.1 is required for AES algorithm")
+
+    monkeypatch.setattr(PdfReader, "decrypt", missing)
+    with pytest.raises(DocumentParseError, match="needs the 'cryptography' package"):
+        parse_pdf(_encrypted(""), max_pages=5, max_chars=1000)

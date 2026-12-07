@@ -25,6 +25,7 @@ dependencies = [
     "langchain-text-splitters>=1.1,<2", # deterministic recursive chunking
     "langchain-ollama>=1.1,<2",      # optional local LLM runtime (client only, no model)
     "httpx>=0.28,<1",                # provider health checks
+    "cryptography>=50,<52",          # opens AES-encrypted PDFs that need no password to read
 ]
 
 [project.optional-dependencies]

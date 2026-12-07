@@ -2,7 +2,11 @@
 
 Document content is treated as data only: nothing in a file is executed,
 followed as an instruction or used to build a path. PDF parsing is bounded by
-a page limit and a total character limit.
+a page limit, a total character limit and a time limit.
+
+Pages without a text layer (scanned images, figures) cannot be searched, because OCR is
+not supported. They are listed in ``ParsedDocument.pages_without_text`` so the application can
+say which pages were not searched instead of implying the whole file was.
 """
 
 from __future__ import annotations
@@ -10,7 +14,9 @@ from __future__ import annotations
 import io
 import logging
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
+from time import monotonic
 from typing import Any
 
 from groundedai.core.errors import DocumentParseError, EmptyDocument, GroundedAIError
@@ -20,6 +26,8 @@ from groundedai.ingestion.pdf_cleanup import TextCleanup, clean_pdf_pages
 logger = logging.getLogger(__name__)
 
 MAX_TITLE_CHARS = 300
+# A page whose extracted text has fewer letters or digits than this has no usable text layer.
+MIN_PAGE_TEXT_CHARS = 1
 
 
 @dataclass(frozen=True, slots=True)
@@ -34,6 +42,8 @@ class ParsedDocument:
     title: str | None
     page_count: int | None
     metadata: dict[str, Any] = field(default_factory=dict)
+    # PDF pages (1-based) without extractable text: not searchable without OCR.
+    pages_without_text: list[int] = field(default_factory=list)
 
     @property
     def char_count(self) -> int:
@@ -41,10 +51,18 @@ class ParsedDocument:
 
 
 def parse_document(
-    data: bytes, extension: str, *, max_pages: int, max_chars: int, cleanup: TextCleanup = "v1"
+    data: bytes,
+    extension: str,
+    *,
+    max_pages: int,
+    max_chars: int,
+    cleanup: TextCleanup = "v1",
+    max_seconds: float | None = None,
 ) -> ParsedDocument:
     if extension == ".pdf":
-        return parse_pdf(data, max_pages=max_pages, max_chars=max_chars, cleanup=cleanup)
+        return parse_pdf(
+            data, max_pages=max_pages, max_chars=max_chars, cleanup=cleanup, max_seconds=max_seconds
+        )
     if extension in {".txt", ".md"}:
         return parse_text(data, markdown=extension == ".md", max_chars=max_chars)
     raise DocumentParseError(f"No parser for '{extension}' files.")
@@ -79,16 +97,38 @@ def _first_line_title(text: str) -> str | None:
 
 
 def parse_pdf(
-    data: bytes, *, max_pages: int, max_chars: int, cleanup: TextCleanup = "v1"
+    data: bytes,
+    *,
+    max_pages: int,
+    max_chars: int,
+    cleanup: TextCleanup = "v1",
+    max_seconds: float | None = None,
+    clock: Callable[[], float] = monotonic,
 ) -> ParsedDocument:
-    """Text of every page; ``cleanup="v2"`` also removes layout text (see ``pdf_cleanup``)."""
-    from pypdf import PdfReader
+    """Text of every page; ``cleanup="v2"`` also removes layout text (see ``pdf_cleanup``).
 
+    ``max_seconds`` bounds the time spent extracting text; it is checked after every page, so
+    one pathological page can still take longer, but a file cannot hold a worker page after
+    page.
+    """
+    from pypdf import PdfReader
+    from pypdf.errors import DependencyError
+
+    started = clock()
     try:
         reader = PdfReader(io.BytesIO(data), strict=False)
-        # Some PDFs are "encrypted" with an empty user password; allow those only.
-        if reader.is_encrypted and not reader.decrypt(""):
-            raise DocumentParseError("Password-protected PDFs are not supported.")
+        # Some PDFs are "encrypted" with an empty user password (they open without one and
+        # only restrict printing or copying); allow those only.
+        if reader.is_encrypted:
+            try:
+                decrypted = reader.decrypt("")
+            except DependencyError as exc:
+                raise DocumentParseError(
+                    "The PDF is encrypted with AES. Reading it needs the 'cryptography' "
+                    "package, which this installation does not include."
+                ) from exc
+            if not decrypted:
+                raise DocumentParseError("Password-protected PDFs are not supported.")
         page_count = len(reader.pages)
         if page_count > max_pages:
             raise DocumentParseError(
@@ -98,6 +138,13 @@ def parse_pdf(
         pages: list[PageText] = []
         total_chars = 0
         for number, page in enumerate(reader.pages, start=1):
+            if max_seconds is not None and clock() - started > max_seconds:
+                raise DocumentParseError(
+                    f"Text extraction stopped after {max_seconds:.0f} s at page {number} of "
+                    f"{page_count}. The PDF may be unusually complex; split it or raise the "
+                    "limit (GROUNDEDAI_MAX_PARSE_SECONDS).",
+                    details={"max_seconds": max_seconds, "page": number},
+                )
             text = clean_extracted_text(page.extract_text() or "")
             total_chars += len(text)
             if total_chars > max_chars:
@@ -122,7 +169,16 @@ def parse_pdf(
         raise EmptyDocument(
             "No extractable text was found. Scanned PDFs need OCR, which is not supported."
         )
-    return ParsedDocument(pages=pages, title=title, page_count=page_count)
+    without_text = [
+        page.number for page in pages if page.number is not None and not _has_text(page.text)
+    ]
+    return ParsedDocument(
+        pages=pages, title=title, page_count=page_count, pages_without_text=without_text
+    )
+
+
+def _has_text(text: str) -> bool:
+    return sum(1 for char in text if char.isalnum()) >= MIN_PAGE_TEXT_CHARS
 
 
 def _pdf_title(reader: Any) -> str | None:
