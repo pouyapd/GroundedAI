@@ -189,8 +189,49 @@ def _pdf_title(reader: Any) -> str | None:
         return None
     if not isinstance(title, str):
         return None
-    title = clean_extracted_text(title).replace("\n", " ")[:MAX_TITLE_CHARS]
-    return title or None
+    return useful_title(clean_extracted_text(title).replace("\n", " "))
+
+
+# PDF metadata titles that name no document: placeholders, or the file the PDF was made from.
+PLACEHOLDER_TITLES = frozenset(
+    [
+        "untitled",
+        "untitled document",
+        "no title",
+        "title",
+        "document",
+        "unknown",
+        "none",
+        "powerpoint presentation",
+        "microsoft word document",
+        "slide 1",
+        "page 1",
+    ]
+)
+PRODUCER_PREFIX_RE = re.compile(r"^\s*microsoft\s+(?:word|powerpoint|excel)\s*-\s*", re.IGNORECASE)
+FILE_EXTENSION_RE = re.compile(
+    r"\.(?:docx?|dotx?|pptx?|xlsx?|pdf|rtf|odt|tex|dvi|indd|qxd|pages|txt)\s*$", re.IGNORECASE
+)
+MIN_FILE_TITLE_WORDS = 3
+
+
+def useful_title(raw: str) -> str | None:
+    """The metadata title, or None when it names no document, so the file name is used.
+
+    Drops placeholder titles ("untitled"), removes the "Microsoft Word - " prefix and a file
+    extension that word processors leave in the title, and keeps what is left of such a file
+    name only when it still has three words or more ("Microsoft Word - Document1.docx" gives
+    None). Characters that could not be decoded (U+FFFD) are removed.
+    """
+    title = " ".join(raw.replace("�", " ").split())
+    if title.casefold() in PLACEHOLDER_TITLES:
+        return None
+    stripped = FILE_EXTENSION_RE.sub("", PRODUCER_PREFIX_RE.sub("", title)).strip(" -_")
+    if stripped != title and len(re.findall(r"[^\W\d_]{2,}", stripped)) < MIN_FILE_TITLE_WORDS:
+        return None
+    if not any(char.isalpha() for char in stripped) or stripped.casefold() in PLACEHOLDER_TITLES:
+        return None
+    return stripped[:MAX_TITLE_CHARS] or None
 
 
 def _markdown_title(text: str) -> str | None:

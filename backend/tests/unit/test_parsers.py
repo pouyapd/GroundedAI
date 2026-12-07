@@ -2,7 +2,7 @@ import pytest
 
 from groundedai.core.errors import DocumentParseError, EmptyDocument
 from groundedai.evaluation.pdf_fixture import make_pdf
-from groundedai.ingestion.parsers import parse_document, parse_pdf, parse_text
+from groundedai.ingestion.parsers import parse_document, parse_pdf, parse_text, useful_title
 
 
 def test_pdf_pages_and_title_are_extracted(sample_pdf: bytes) -> None:
@@ -131,3 +131,29 @@ def test_aes_pdf_without_the_crypto_package_says_so(monkeypatch: pytest.MonkeyPa
     monkeypatch.setattr(PdfReader, "decrypt", missing)
     with pytest.raises(DocumentParseError, match="needs the 'cryptography' package"):
         parse_pdf(_encrypted(""), max_pages=5, max_chars=1000)
+
+
+@pytest.mark.parametrize(
+    ("metadata_title", "expected"),
+    [
+        ("Classification Guide", "Classification Guide"),
+        ("Untitled", None),
+        ("  untitled document ", None),
+        ("Microsoft Word - Document1.docx", None),
+        ("report_final_v2.pdf", None),
+        (
+            "Microsoft Word - Clinical Evaluation of Medical Device Software - website.docx",
+            "Clinical Evaluation of Medical Device Software - website",
+        ),
+        ("Regulation (EU) 2017/745 � MDR", "Regulation (EU) 2017/745 MDR"),
+        ("2017-03", None),
+    ],
+)
+def test_metadata_titles_that_name_no_document_fall_back(
+    metadata_title: str, expected: str | None
+) -> None:
+    assert useful_title(metadata_title) == expected
+    if "�" in metadata_title:
+        return  # the test PDF writer cannot store U+FFFD (it writes "?")
+    parsed = parse_pdf(make_pdf(["Some text."], title=metadata_title), max_pages=5, max_chars=1000)
+    assert parsed.title == expected
