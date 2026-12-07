@@ -29,6 +29,7 @@ from groundedai.retrieval.embeddings import (
 )
 from groundedai.retrieval.engine import RetrievalEngine
 from groundedai.retrieval.rerank import CrossEncoderReranker, Reranker
+from groundedai.security.auth import KeyRing
 from groundedai.security.rate_limit import TokenBucketLimiter
 from groundedai.services.evaluation_service import EvaluationService
 from groundedai.services.ingestion_service import IngestionLimits, IngestionService
@@ -67,6 +68,7 @@ class Services:
     search_backend: SearchBackend
     metrics: MetricsRegistry
     rate_limiter: TokenBucketLimiter
+    keys: KeyRing
     embedding: Lazy[EmbeddingProvider]
     reranker: Lazy[Reranker | None]
     generation: Lazy[GenerationProvider]
@@ -147,6 +149,7 @@ def build_services(
         search_backend=search_backend,
         metrics=metrics,
         rate_limiter=TokenBucketLimiter(),
+        keys=KeyRing(settings),
         embedding=embedding,
         reranker=reranker_lazy,
         generation=generation,

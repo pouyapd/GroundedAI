@@ -60,7 +60,9 @@ class RetrievalEngine:
 
         if request.mode in ("lexical", "hybrid"):
             step = perf_counter()
-            lexical = self.backend.lexical_search(session, request.query, candidate_k, document_ids)
+            lexical = self.backend.lexical_search(
+                session, request.query, candidate_k, document_ids, request.tenant
+            )
             timings["lexical_ms"] = _elapsed_ms(step)
 
         if request.mode in ("dense", "hybrid"):
@@ -71,10 +73,12 @@ class RetrievalEngine:
             timings["embed_query_ms"] = _elapsed_ms(step)
             step = perf_counter()
             dense = self.backend.dense_search(
-                session, query_vector, candidate_k, provider.model_id, document_ids
+                session, query_vector, candidate_k, provider.model_id, document_ids, request.tenant
             )
             timings["dense_ms"] = _elapsed_ms(step)
-            warnings.extend(self._embedding_mismatch_warnings(session, provider.model_id))
+            warnings.extend(
+                self._embedding_mismatch_warnings(session, provider.model_id, request.tenant)
+            )
 
         step = perf_counter()
         fused = self._fuse(request, lexical, dense)
@@ -179,8 +183,10 @@ class RetrievalEngine:
         return [head[i] for i in order] + tail
 
     @staticmethod
-    def _embedding_mismatch_warnings(session: Session, model_id: str) -> list[str]:
-        in_use = DocumentRepository(session).embedding_models_in_use()
+    def _embedding_mismatch_warnings(
+        session: Session, model_id: str, tenant: str | None
+    ) -> list[str]:
+        in_use = DocumentRepository(session, tenant).embedding_models_in_use()
         other = sum(count for model, count in in_use.items() if model != model_id)
         if not other:
             return []

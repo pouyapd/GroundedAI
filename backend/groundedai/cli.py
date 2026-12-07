@@ -66,13 +66,34 @@ def expand_paths(raw_paths: list[str]) -> list[Path]:
     return paths
 
 
+def _tenant(value: str) -> str:
+    from groundedai.security.keys import TENANT_RE
+
+    if not TENANT_RE.match(value):
+        raise argparse.ArgumentTypeError(
+            "a tenant name has 1-40 lower-case letters, digits, '-' or '_'"
+        )
+    return value
+
+
+def _tenant_argument(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--tenant",
+        type=_tenant,
+        default="default",
+        help="the tenant whose documents are used (default: the operator's tenant, 'default')",
+    )
+
+
 def cmd_ingest(args: argparse.Namespace) -> int:
     services = _services(get_settings())
     failures = 0
     try:
         for path in expand_paths(args.paths):
             try:
-                row = services.ingestion.ingest_bytes(path.name, None, path.read_bytes())
+                row = services.ingestion.ingest_bytes(
+                    path.name, None, path.read_bytes(), tenant=args.tenant
+                )
             except GroundedAIError as exc:
                 print(f"{path.name}: rejected ({exc.code}) {exc.message}")
                 failures += 1
@@ -145,7 +166,8 @@ def cmd_ask(args: argparse.Namespace) -> int:
                 top_k=args.top_k,
                 retrieval_mode=args.mode,
                 include_diagnostics=args.json,
-            )
+            ),
+            tenant=args.tenant,
         )
     finally:
         services.close()
@@ -170,7 +192,8 @@ def cmd_retrieve(args: argparse.Namespace) -> int:
     services = _services(get_settings())
     try:
         response = services.qa.retrieve(
-            RetrieveRequest(query=args.query, top_k=args.top_k, retrieval_mode=args.mode)
+            RetrieveRequest(query=args.query, top_k=args.top_k, retrieval_mode=args.mode),
+            tenant=args.tenant,
         )
     finally:
         services.close()
@@ -393,6 +416,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     ingest = sub.add_parser("ingest", help="ingest files or directories synchronously")
     ingest.add_argument("paths", nargs="+")
+    _tenant_argument(ingest)
     ingest.set_defaults(func=cmd_ingest)
 
     reindex = sub.add_parser(
@@ -406,6 +430,7 @@ def build_parser() -> argparse.ArgumentParser:
     ask.add_argument("--top-k", type=int, default=None)
     ask.add_argument("--mode", choices=["lexical", "dense", "hybrid"], default=None)
     ask.add_argument("--json", action="store_true")
+    _tenant_argument(ask)
     ask.set_defaults(func=cmd_ask)
 
     retrieve = sub.add_parser("retrieve", help="inspect retrieval for a query")
@@ -413,6 +438,7 @@ def build_parser() -> argparse.ArgumentParser:
     retrieve.add_argument("--top-k", type=int, default=None)
     retrieve.add_argument("--mode", choices=["lexical", "dense", "hybrid"], default=None)
     retrieve.add_argument("--json", action="store_true")
+    _tenant_argument(retrieve)
     retrieve.set_defaults(func=cmd_retrieve)
 
     evaluate = sub.add_parser("eval", help="offline evaluation")

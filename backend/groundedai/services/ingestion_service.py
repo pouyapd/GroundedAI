@@ -49,6 +49,7 @@ from groundedai.persistence.models import ChunkRow, DocumentRow, DocumentStatus,
 from groundedai.persistence.repositories import ChunkRepository, DocumentRepository
 from groundedai.persistence.storage import FileStore
 from groundedai.retrieval.embeddings import EmbeddingProvider
+from groundedai.security.keys import DEFAULT_TENANT
 
 logger = logging.getLogger(__name__)
 
@@ -176,14 +177,20 @@ class IngestionService:
 
     # ------------------------------------------------------------------ upload
     def register_upload(
-        self, filename: str, content_type: str | None, data: bytes, *, title: str | None = None
+        self,
+        filename: str,
+        content_type: str | None,
+        data: bytes,
+        *,
+        title: str | None = None,
+        tenant: str = DEFAULT_TENANT,
     ) -> DocumentRow:
         """Validate and store an upload; the document starts as ``pending``."""
         upload = validate_upload(filename, content_type, data, self.limits.max_upload_bytes)
-        document_id = document_id_for(upload.sha256)
+        document_id = document_id_for(upload.sha256, tenant)
         with session_scope(self.session_factory) as session:
-            repository = DocumentRepository(session)
-            existing = repository.get_by_sha256(upload.sha256)
+            repository = DocumentRepository(session, tenant)
+            existing = repository.get_by_sha256(upload.sha256, tenant)
             if existing is not None and existing.status == DocumentStatus.FAILED:
                 # Uploading a file again is the way to retry a failed document.
                 repository.delete(existing)
@@ -195,6 +202,7 @@ class IngestionService:
         self.file_store.save(document_id, upload.extension, upload.data)
         row = DocumentRow(
             id=document_id,
+            tenant_id=tenant,
             title=(title or PurePosixPath(upload.filename).stem)[:300],
             filename=upload.filename,
             media_type=upload.media_type,
@@ -214,10 +222,16 @@ class IngestionService:
         return row
 
     def ingest_bytes(
-        self, filename: str, content_type: str | None, data: bytes, *, title: str | None = None
+        self,
+        filename: str,
+        content_type: str | None,
+        data: bytes,
+        *,
+        title: str | None = None,
+        tenant: str = DEFAULT_TENANT,
     ) -> DocumentRow:
         """Register and process synchronously (CLI and evaluation)."""
-        row = self.register_upload(filename, content_type, data, title=title)
+        row = self.register_upload(filename, content_type, data, title=title, tenant=tenant)
         return self.process(row.id)
 
     # -------------------------------------------------------------- processing
@@ -282,7 +296,7 @@ class IngestionService:
                     "duration_ms": round(duration_ms, 1),
                 },
             )
-        return self.get(document_id)
+        return self.get(document_id, tenant=None)
 
     def _mark_failed(self, document_id: str, code: str, message: str) -> None:
         with session_scope(self.session_factory) as session:
@@ -472,9 +486,11 @@ class IngestionService:
         )
 
     # ------------------------------------------------------------- management
-    def get(self, document_id: str) -> DocumentRow:
+    def get(self, document_id: str, tenant: str | None = DEFAULT_TENANT) -> DocumentRow:
+        """A document of ``tenant`` (None: any tenant; internal use). Another tenant's
+        document is reported as not existing, never as forbidden."""
         with session_scope(self.session_factory) as session:
-            row = DocumentRepository(session).get(document_id)
+            row = DocumentRepository(session, tenant).get(document_id)
             if row is None:
                 raise NotFound(f"Document {document_id} does not exist.")
             return row
@@ -483,10 +499,10 @@ class IngestionService:
         """Whether the original file is still stored (re-ingestion needs it)."""
         return self.file_store.exists(row.id, _EXTENSION_BY_MEDIA_TYPE[row.media_type])
 
-    def prepare_reingest(self, document_id: str) -> DocumentRow:
+    def prepare_reingest(self, document_id: str, tenant: str = DEFAULT_TENANT) -> DocumentRow:
         """Reset a document to ``pending`` so it can be processed again."""
         with session_scope(self.session_factory) as session:
-            row = DocumentRepository(session).get(document_id)
+            row = DocumentRepository(session, tenant).get(document_id)
             if row is None:
                 raise NotFound(f"Document {document_id} does not exist.")
             if row.status in (DocumentStatus.PENDING, DocumentStatus.PROCESSING):
@@ -500,9 +516,9 @@ class IngestionService:
             row.updated_at = utcnow()
             return row
 
-    def delete(self, document_id: str) -> None:
+    def delete(self, document_id: str, tenant: str = DEFAULT_TENANT) -> None:
         with session_scope(self.session_factory) as session:
-            repository = DocumentRepository(session)
+            repository = DocumentRepository(session, tenant)
             row = repository.get(document_id)
             if row is None:
                 raise NotFound(f"Document {document_id} does not exist.")

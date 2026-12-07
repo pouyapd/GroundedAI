@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import Select, delete, func, select
 from sqlalchemy.orm import Session
 
 from groundedai.persistence.models import (
@@ -19,32 +19,48 @@ from groundedai.persistence.models import (
 
 
 class DocumentRepository:
-    def __init__(self, session: Session):
+    """Documents of one tenant, or of every tenant when ``tenant`` is None (operator and
+    background work only: processing by id, bulk re-indexing, start-up recovery)."""
+
+    def __init__(self, session: Session, tenant: str | None = None):
         self.session = session
+        self.tenant = tenant
+
+    def _scoped[S: Select[*tuple[Any, ...]]](self, query: S) -> S:
+        if self.tenant is None:
+            return query
+        return query.where(DocumentRow.tenant_id == self.tenant)
+
+    def _visible(self, row: DocumentRow | None) -> DocumentRow | None:
+        if row is None or (self.tenant is not None and row.tenant_id != self.tenant):
+            return None
+        return row
 
     def get(self, document_id: str) -> DocumentRow | None:
-        return self.session.get(DocumentRow, document_id)
+        return self._visible(self.session.get(DocumentRow, document_id))
 
     def get_for_update(self, document_id: str) -> DocumentRow | None:
         """The row, locked until the transaction ends (SELECT ... FOR UPDATE; SQLite
         serialises writers instead and ignores the lock)."""
-        return self.session.get(DocumentRow, document_id, with_for_update=True)
+        return self._visible(self.session.get(DocumentRow, document_id, with_for_update=True))
 
     def ready(self) -> Sequence[DocumentRow]:
         return self.session.scalars(
-            select(DocumentRow)
+            self._scoped(select(DocumentRow))
             .where(DocumentRow.status == DocumentStatus.READY)
             .order_by(DocumentRow.created_at, DocumentRow.id)
         ).all()
 
-    def get_by_sha256(self, sha256: str) -> DocumentRow | None:
-        return self.session.scalar(select(DocumentRow).where(DocumentRow.sha256 == sha256))
+    def get_by_sha256(self, sha256: str, tenant: str) -> DocumentRow | None:
+        return self.session.scalar(
+            select(DocumentRow).where(DocumentRow.sha256 == sha256, DocumentRow.tenant_id == tenant)
+        )
 
     def page(
         self, *, offset: int, limit: int, status: str | None = None
     ) -> tuple[Sequence[DocumentRow], int]:
-        query = select(DocumentRow)
-        count_query = select(func.count()).select_from(DocumentRow)
+        query = self._scoped(select(DocumentRow))
+        count_query = self._scoped(select(func.count()).select_from(DocumentRow))
         if status:
             query = query.where(DocumentRow.status == status)
             count_query = count_query.where(DocumentRow.status == status)
@@ -60,12 +76,16 @@ class DocumentRepository:
         if not document_ids:
             return set()
         return set(
-            self.session.scalars(select(DocumentRow.id).where(DocumentRow.id.in_(document_ids)))
+            self.session.scalars(
+                self._scoped(select(DocumentRow.id)).where(DocumentRow.id.in_(document_ids))
+            )
         )
 
     def ids_with_status(self, statuses: Sequence[str]) -> list[str]:
         return list(
-            self.session.scalars(select(DocumentRow.id).where(DocumentRow.status.in_(statuses)))
+            self.session.scalars(
+                self._scoped(select(DocumentRow.id)).where(DocumentRow.status.in_(statuses))
+            )
         )
 
     def add(self, row: DocumentRow) -> None:
@@ -76,7 +96,7 @@ class DocumentRepository:
 
     def status_counts(self) -> dict[str, int]:
         rows = self.session.execute(
-            select(DocumentRow.status, func.count()).group_by(DocumentRow.status)
+            self._scoped(select(DocumentRow.status, func.count())).group_by(DocumentRow.status)
         ).all()
         counts = {status.value: 0 for status in DocumentStatus}
         counts.update({str(status): int(count) for status, count in rows})
@@ -84,7 +104,7 @@ class DocumentRepository:
 
     def embedding_models_in_use(self) -> dict[str, int]:
         rows = self.session.execute(
-            select(DocumentRow.embedding_model, func.count())
+            self._scoped(select(DocumentRow.embedding_model, func.count()))
             .where(DocumentRow.status == DocumentStatus.READY)
             .group_by(DocumentRow.embedding_model)
         ).all()

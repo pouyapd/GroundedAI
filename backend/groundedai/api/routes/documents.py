@@ -17,7 +17,13 @@ from fastapi import (
     UploadFile,
 )
 
-from groundedai.api.deps import ServicesDep, rate_limit, require_api_key
+from groundedai.api.deps import (
+    PrincipalDep,
+    ServicesDep,
+    rate_limit,
+    require_api_key,
+    require_operator,
+)
 from groundedai.core.errors import NotFound
 from groundedai.persistence.db import session_scope
 from groundedai.persistence.models import DocumentRow, DocumentStatus
@@ -44,7 +50,8 @@ router = APIRouter(prefix="/documents", tags=["documents"], dependencies=[Depend
 DocumentIdPath = Annotated[str, Path(pattern=DOCUMENT_ID_PATTERN)]
 _ERRORS: dict[int | str, dict[str, Any]] = {
     401: {"description": "Missing or invalid API key"},
-    404: {"description": "Unknown document"},
+    403: {"description": "The endpoint needs the operator key"},
+    404: {"description": "Unknown document (or a document of another tenant)"},
     409: {"description": "Duplicate document or document busy"},
     413: {"description": "File too large"},
     415: {"description": "Unsupported file type"},
@@ -106,11 +113,12 @@ def _process_in_background(services: Services, document_id: str) -> None:
     status_code=202,
     response_model=DocumentOut,
     summary="Upload a PDF, .txt or .md document for ingestion",
-    responses={k: v for k, v in _ERRORS.items() if k != 404},
+    responses={k: v for k, v in _ERRORS.items() if k not in (403, 404)},
     dependencies=[Depends(rate_limit("upload"))],
 )
 def upload_document(
     services: ServicesDep,
+    principal: PrincipalDep,
     background: BackgroundTasks,
     file: Annotated[UploadFile, File(description="PDF, plain text or Markdown")],
     title: Annotated[str | None, Form(max_length=300)] = None,
@@ -118,21 +126,33 @@ def upload_document(
     # Read at most one byte past the limit; validation rejects anything larger.
     data = file.file.read(services.settings.max_upload_bytes + 1)
     row = services.ingestion.register_upload(
-        file.filename or "", file.content_type, data, title=title.strip() if title else None
+        file.filename or "",
+        file.content_type,
+        data,
+        title=title.strip() if title else None,
+        tenant=principal.tenant,
     )
     background.add_task(_process_in_background, services, row.id)
     return _document_out(services, row)
 
 
-@router.get("", response_model=DocumentList, summary="List documents (newest first)")
+@router.get(
+    "",
+    response_model=DocumentList,
+    summary="List your documents (newest first)",
+    dependencies=[Depends(rate_limit("read"))],
+)
 def list_documents(
     services: ServicesDep,
+    principal: PrincipalDep,
     offset: Annotated[int, Query(ge=0)] = 0,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     status: Literal["pending", "processing", "ready", "failed"] | None = None,
 ) -> DocumentList:
     with session_scope(services.session_factory) as session:
-        rows, total = DocumentRepository(session).page(offset=offset, limit=limit, status=status)
+        rows, total = DocumentRepository(session, principal.tenant).page(
+            offset=offset, limit=limit, status=status
+        )
         items = [_document_out(services, row) for row in rows]
     return DocumentList(items=items, total=total, offset=offset, limit=limit)
 
@@ -140,7 +160,9 @@ def list_documents(
 @router.get(
     "/reindex",
     response_model=ReindexStatus,
-    summary="Documents indexed with older settings, and the bulk re-indexing job",
+    summary="Documents indexed with older settings, and the bulk re-indexing job (operator)",
+    responses={403: _ERRORS[403]},
+    dependencies=[Depends(require_operator)],
 )
 def reindex_status(services: ServicesDep) -> ReindexStatus:
     return _reindex_status(services)
@@ -150,13 +172,13 @@ def reindex_status(services: ServicesDep) -> ReindexStatus:
     "/reindex",
     status_code=202,
     response_model=ReindexStatus,
-    summary="Re-index every ready document indexed with older settings",
+    summary="Re-index every ready document indexed with older settings (operator)",
     description="Starts one background job (or returns the running one). Each document stays "
     "searchable with its previous chunks until its new chunks are written in one transaction; "
     "a document whose re-indexing fails keeps its previous index. Running it again only "
     "touches documents that are still outdated.",
-    responses={429: _ERRORS[429]},
-    dependencies=[Depends(rate_limit("upload"))],
+    responses={403: _ERRORS[403], 429: _ERRORS[429]},
+    dependencies=[Depends(require_operator), Depends(rate_limit("upload"))],
 )
 def start_reindex(services: ServicesDep, background: BackgroundTasks) -> ReindexStatus:
     job, started = services.reindex.start()
@@ -170,9 +192,12 @@ def start_reindex(services: ServicesDep, background: BackgroundTasks) -> Reindex
     response_model=DocumentOut,
     summary="Document metadata and ingestion status",
     responses={404: _ERRORS[404]},
+    dependencies=[Depends(rate_limit("read"))],
 )
-def get_document(services: ServicesDep, document_id: DocumentIdPath) -> DocumentOut:
-    return _document_out(services, services.ingestion.get(document_id))
+def get_document(
+    services: ServicesDep, principal: PrincipalDep, document_id: DocumentIdPath
+) -> DocumentOut:
+    return _document_out(services, services.ingestion.get(document_id, principal.tenant))
 
 
 @router.get(
@@ -180,14 +205,16 @@ def get_document(services: ServicesDep, document_id: DocumentIdPath) -> Document
     response_model=ChunkList,
     summary="Inspect the indexed chunks of a document",
     responses={404: _ERRORS[404]},
+    dependencies=[Depends(rate_limit("read"))],
 )
 def list_chunks(
     services: ServicesDep,
+    principal: PrincipalDep,
     document_id: DocumentIdPath,
     offset: Annotated[int, Query(ge=0)] = 0,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
 ) -> ChunkList:
-    services.ingestion.get(document_id)
+    services.ingestion.get(document_id, principal.tenant)
     with session_scope(services.session_factory) as session:
         rows, total = ChunkRepository(session).list_for_document(
             document_id, offset=offset, limit=limit
@@ -205,9 +232,12 @@ def list_chunks(
     dependencies=[Depends(rate_limit("upload"))],
 )
 def reingest_document(
-    services: ServicesDep, background: BackgroundTasks, document_id: DocumentIdPath
+    services: ServicesDep,
+    principal: PrincipalDep,
+    background: BackgroundTasks,
+    document_id: DocumentIdPath,
 ) -> DocumentOut:
-    row = services.ingestion.prepare_reingest(document_id)
+    row = services.ingestion.prepare_reingest(document_id, principal.tenant)
     background.add_task(_process_in_background, services, row.id)
     return _document_out(services, row)
 
@@ -216,8 +246,11 @@ def reingest_document(
     "/{document_id}",
     status_code=204,
     summary="Delete a document, its chunks and its stored file",
-    responses={404: _ERRORS[404], 409: _ERRORS[409]},
+    responses={404: _ERRORS[404], 409: _ERRORS[409], 429: _ERRORS[429]},
+    dependencies=[Depends(rate_limit("read"))],
 )
-def delete_document(services: ServicesDep, document_id: DocumentIdPath) -> Response:
-    services.ingestion.delete(document_id)
+def delete_document(
+    services: ServicesDep, principal: PrincipalDep, document_id: DocumentIdPath
+) -> Response:
+    services.ingestion.delete(document_id, principal.tenant)
     return Response(status_code=204)

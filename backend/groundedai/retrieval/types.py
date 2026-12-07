@@ -6,6 +6,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Literal
 
+from groundedai.security.keys import DEFAULT_TENANT
+
 RetrievalModeName = Literal["lexical", "dense", "hybrid"]
 FusionName = Literal["rrf", "weighted"]
 
@@ -22,6 +24,9 @@ class RetrievalRequest:
     rrf_k: int = 60
     use_reranker: bool = False
     rerank_candidates: int = 20
+    # Only this tenant's documents are searched; None searches every tenant
+    # (offline evaluation tools only, never an API request).
+    tenant: str | None = DEFAULT_TENANT
 
 
 @dataclass(slots=True)

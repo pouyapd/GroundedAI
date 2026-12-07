@@ -6,7 +6,7 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Path, Query
 
-from groundedai.api.deps import ServicesDep, rate_limit, require_api_key
+from groundedai.api.deps import ServicesDep, rate_limit, require_api_key, require_operator
 from groundedai.core.errors import NotFound
 from groundedai.evaluation.reporting import report_prompt_version
 from groundedai.persistence.db import session_scope
@@ -62,12 +62,13 @@ def get_report(
     "/runs",
     status_code=202,
     response_model=EvaluationRunOut,
-    summary="Evaluate this instance's retrieval configuration on the bundled dataset",
+    summary="Evaluate this instance's retrieval configuration on the bundled dataset (operator)",
     responses={
+        403: {"description": "The endpoint needs the operator key"},
         409: {"description": "A run is already in progress"},
         429: {"description": "Rate limited"},
     },
-    dependencies=[Depends(rate_limit("evaluation"))],
+    dependencies=[Depends(require_operator), Depends(rate_limit("evaluation"))],
 )
 def create_run(
     services: ServicesDep, background: BackgroundTasks, body: EvaluationRunCreate | None = None

@@ -56,6 +56,11 @@ def test_ingest_and_ask_through_the_cli(
         output = capsys.readouterr().out
         assert "[answered]" in output
         assert "DEMO (extractive, not an LLM)" in output
+        # Another tenant does not see the document.
+        assert main(["ask", "What is the hotel limit in capital cities?", "--tenant", "acme"]) == 0
+        assert "[insufficient_evidence]" in capsys.readouterr().out
+        with pytest.raises(SystemExit):
+            main(["ask", "hotel limit", "--tenant", "Not A Tenant"])
     finally:
         get_settings.cache_clear()
 

@@ -5,8 +5,8 @@ from __future__ import annotations
 from fastapi import APIRouter, Response
 
 from groundedai import __version__
-from groundedai.api.deps import ServicesDep
-from groundedai.schemas.system import HealthOut, ReadinessOut, SystemStatusOut
+from groundedai.api.deps import PrincipalDep, ServicesDep
+from groundedai.schemas.system import HealthOut, ReadinessOut, SystemStatusOut, WhoAmIOut
 
 router = APIRouter(tags=["health"])
 
@@ -36,3 +36,17 @@ def ready(services: ServicesDep, response: Response) -> ReadinessOut:
 )
 def system_status(services: ServicesDep) -> SystemStatusOut:
     return services.status.system_status()
+
+
+@router.get(
+    "/whoami",
+    response_model=WhoAmIOut,
+    summary="The tenant and role of the API key sent (never the key itself)",
+    responses={401: {"description": "Missing or invalid API key"}},
+)
+def whoami(services: ServicesDep, principal: PrincipalDep) -> WhoAmIOut:
+    return WhoAmIOut(
+        tenant=principal.tenant,
+        role=principal.role,
+        auth_required=services.settings.auth_enabled,
+    )

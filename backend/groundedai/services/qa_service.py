@@ -83,6 +83,7 @@ from groundedai.schemas.query import (
     UsageOut,
     VerificationOut,
 )
+from groundedai.security.keys import DEFAULT_TENANT
 
 logger = logging.getLogger(__name__)
 # disagreement-v3: passages added for an edition that retrieval left out
@@ -386,9 +387,11 @@ class QAService:
         rerank: bool | None = None,
         fusion: str | None = None,
         alpha: float | None = None,
+        tenant: str = DEFAULT_TENANT,
     ) -> RetrievalRequest:
         settings = self.settings
         return RetrievalRequest(
+            tenant=tenant,
             query=query,
             mode=(mode or settings.retrieval_mode),  # type: ignore[arg-type]
             top_k=top_k or settings.top_k,
@@ -428,11 +431,12 @@ class QAService:
         if request.document_ids:
             candidates = set(request.document_ids)
         else:
-            ready = session.execute(
-                select(DocumentRow.id, DocumentRow.title).where(
-                    DocumentRow.status == DocumentStatus.READY
-                )
-            ).all()
+            query = select(DocumentRow.id, DocumentRow.title).where(
+                DocumentRow.status == DocumentStatus.READY
+            )
+            if request.tenant is not None:
+                query = query.where(DocumentRow.tenant_id == request.tenant)
+            ready = session.execute(query).all()
             by_title = {str(row.id): edition_of(str(row.id), row.title) for row in ready}
             candidates = set(present) | {
                 doc
@@ -479,15 +483,19 @@ class QAService:
         return question
 
     @staticmethod
-    def _check_documents(session: Session, document_ids: Sequence[str] | None) -> None:
+    def _check_documents(session: Session, document_ids: Sequence[str] | None, tenant: str) -> None:
+        """Every requested document must exist in the caller's tenant. Another tenant's
+        document is reported as unknown, exactly like an id that does not exist."""
         if not document_ids:
             return
-        missing = set(document_ids) - DocumentRepository(session).existing_ids(document_ids)
+        missing = set(document_ids) - DocumentRepository(session, tenant).existing_ids(document_ids)
         if missing:
             raise NotFound("Unknown document id(s).", details={"missing": sorted(missing)})
 
     # --------------------------------------------------------------- retrieval
-    def retrieve(self, request: RetrieveRequest) -> RetrieveResponse:
+    def retrieve(
+        self, request: RetrieveRequest, *, tenant: str = DEFAULT_TENANT
+    ) -> RetrieveResponse:
         query = self._validate_question(request.query)
         retrieval_request = self.build_retrieval_request(
             query,
@@ -497,9 +505,10 @@ class QAService:
             rerank=request.rerank,
             fusion=request.fusion,
             alpha=request.alpha,
+            tenant=tenant,
         )
         with session_scope(self.session_factory) as session:
-            self._check_documents(session, request.document_ids)
+            self._check_documents(session, request.document_ids, tenant)
             result = self.retrieval_engine.retrieve(session, retrieval_request)
         self.metrics.observe("retrieval_latency", result.diagnostics.timings_ms["total_ms"])
         return RetrieveResponse(
@@ -521,7 +530,7 @@ class QAService:
         )
 
     # ------------------------------------------------------------------ answer
-    def answer(self, request: QueryRequest) -> AnswerResponse:
+    def answer(self, request: QueryRequest, *, tenant: str = DEFAULT_TENANT) -> AnswerResponse:
         started = perf_counter()
         descriptor = describe_configured_provider(self.settings)
         event: dict[str, Any] = {
@@ -532,7 +541,7 @@ class QAService:
             "retrieval_mode": request.retrieval_mode or self.settings.retrieval_mode,
         }
         try:
-            response = self._answer(request, descriptor, started)
+            response = self._answer(request, descriptor, started, tenant)
         except GroundedAIError as exc:
             event["error_code"] = exc.code
             event["total_ms"] = (perf_counter() - started) * 1000
@@ -574,7 +583,7 @@ class QAService:
         return response
 
     def _answer(
-        self, request: QueryRequest, descriptor: ProviderDescriptor, started: float
+        self, request: QueryRequest, descriptor: ProviderDescriptor, started: float, tenant: str
     ) -> AnswerResponse:
         question = self._validate_question(request.question)
         retrieval_request = self.build_retrieval_request(
@@ -583,9 +592,10 @@ class QAService:
             mode=request.retrieval_mode,
             document_ids=request.document_ids,
             rerank=request.rerank,
+            tenant=tenant,
         )
         with session_scope(self.session_factory) as session:
-            self._check_documents(session, request.document_ids)
+            self._check_documents(session, request.document_ids, tenant)
             retrieval = self.retrieval_engine.retrieve(session, retrieval_request)
         retrieval_ms = retrieval.diagnostics.timings_ms.get("total_ms")
         diagnostics = (

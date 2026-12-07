@@ -130,6 +130,7 @@ class StatusService:
             environment=settings.env.value,
             demo_mode=not generation.is_llm,
             auth_required=settings.auth_enabled,
+            multi_tenant=settings.multi_tenant,
             database_backend=self.engine.dialect.name,
             embedding=embedding,
             generation=ComponentStatusOut(

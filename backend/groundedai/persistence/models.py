@@ -12,7 +12,7 @@ from datetime import UTC, datetime
 from typing import Any, ClassVar
 
 import numpy as np
-from sqlalchemy import JSON, BigInteger, ForeignKey, Integer, String, Text
+from sqlalchemy import JSON, BigInteger, ForeignKey, Index, Integer, String, Text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 from groundedai.persistence.column_types import EmbeddingVector, UTCDateTime
@@ -35,13 +35,19 @@ class DocumentStatus(enum.StrEnum):
 
 class DocumentRow(Base):
     __tablename__ = "documents"
+    __table_args__ = (
+        # An identical file may be uploaded once per tenant (migration 0003).
+        Index("ix_documents_tenant_sha256", "tenant_id", "sha256", unique=True),
+        Index("ix_documents_tenant_status", "tenant_id", "status"),
+    )
 
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    tenant_id: Mapped[str] = mapped_column(String(40), default="default", server_default="default")
     title: Mapped[str] = mapped_column(String(300))
     filename: Mapped[str] = mapped_column(String(255))
     media_type: Mapped[str] = mapped_column(String(100))
     size_bytes: Mapped[int] = mapped_column(Integer)
-    sha256: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    sha256: Mapped[str] = mapped_column(String(64))
     status: Mapped[str] = mapped_column(String(20), index=True, default=DocumentStatus.PENDING)
     error_code: Mapped[str | None] = mapped_column(String(64), default=None)
     error_message: Mapped[str | None] = mapped_column(String(500), default=None)

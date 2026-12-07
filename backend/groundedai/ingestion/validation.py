@@ -88,6 +88,14 @@ def validate_upload(
     )
 
 
-def document_id_for(sha256: str) -> str:
-    """Stable document id derived from the file content."""
-    return f"doc_{sha256[:20]}"
+def document_id_for(sha256: str, tenant: str = "default") -> str:
+    """Stable document id derived from the file content (and the tenant).
+
+    The ``default`` tenant keeps the ids used before tenants existed. For other tenants the
+    tenant name is part of the hashed input, so the same file gets a different id in each
+    tenant and an id never tells another tenant that a file exists.
+    """
+    if tenant == "default":
+        return f"doc_{sha256[:20]}"
+    scoped = hashlib.sha256(f"{tenant}\x00{sha256}".encode()).hexdigest()
+    return f"doc_{scoped[:20]}"

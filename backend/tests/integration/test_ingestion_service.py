@@ -143,3 +143,13 @@ def test_missing_source_file_is_reported(services: Services) -> None:
     processed = services.ingestion.process(row.id)
     assert processed.status == DocumentStatus.FAILED
     assert processed.error_code == "source_missing"
+
+
+def test_processing_a_document_of_another_tenant_returns_it(services) -> None:  # type: ignore[no-untyped-def]
+    """Processing runs by document id, outside any request, for every tenant."""
+    row = services.ingestion.ingest_bytes("t.txt", None, b"Hotels cost EUR 140.", tenant="acme")
+    assert row.status == "ready"
+    assert row.tenant_id == "acme"
+    with pytest.raises(NotFound):
+        services.ingestion.get(row.id)  # the default tenant does not see it
+    assert services.ingestion.get(row.id, "acme").id == row.id

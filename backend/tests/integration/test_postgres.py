@@ -124,3 +124,19 @@ def test_reindex_after_a_settings_change(pg_services: Services, make_settings) -
     assert result.chunks[0].document_id == row.id
     assert pg_services.reindex.summary().outdated == 0
     assert pg_services.reindex.start()[1] is False
+
+
+@pytest.mark.parametrize("mode", ["lexical", "dense", "hybrid"])
+def test_search_is_scoped_to_the_tenant(pg_services: Services, mode: str) -> None:
+    """The tenant filter holds on PostgreSQL too, including filtered HNSW scans."""
+    acme = pg_services.ingestion.ingest_bytes("t.txt", None, TRAVEL_TEXT.encode(), tenant="acme")
+    beta = pg_services.ingestion.ingest_bytes("t.txt", None, TRAVEL_TEXT.encode(), tenant="beta")
+    pg_services.ingestion.ingest_bytes("s.txt", None, SECURITY_TEXT.encode(), tenant="beta")
+    assert acme.id != beta.id
+    with session_scope(pg_services.session_factory) as session:
+        result = pg_services.retrieval.retrieve(
+            session,
+            RetrievalRequest(query="hotel limit per night", mode=mode, top_k=5, tenant="acme"),  # type: ignore[arg-type]
+        )
+    assert result.chunks
+    assert {chunk.document_id for chunk in result.chunks} == {acme.id}

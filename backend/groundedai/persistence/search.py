@@ -19,7 +19,7 @@ from dataclasses import dataclass
 from typing import Protocol
 
 import numpy as np
-from sqlalchemy import bindparam, text
+from sqlalchemy import TextClause, bindparam, text
 from sqlalchemy.orm import Session
 
 from groundedai.core.text import STOPWORDS, tokenize
@@ -38,7 +38,12 @@ class SearchBackend(Protocol):
     name: str
 
     def lexical_search(
-        self, session: Session, query: str, k: int, document_ids: Sequence[str] | None = None
+        self,
+        session: Session,
+        query: str,
+        k: int,
+        document_ids: Sequence[str] | None = None,
+        tenant: str | None = None,
     ) -> list[ScoredChunkId]: ...
 
     def dense_search(
@@ -48,6 +53,7 @@ class SearchBackend(Protocol):
         k: int,
         embedding_model: str,
         document_ids: Sequence[str] | None = None,
+        tenant: str | None = None,
     ) -> list[ScoredChunkId]: ...
 
 
@@ -66,15 +72,38 @@ def query_terms(query: str) -> list[str]:
     return list(seen)
 
 
-def _document_filter_sql(document_ids: Sequence[str] | None) -> str:
-    return " AND c.document_id IN :document_ids" if document_ids else ""
+def _document_filter_sql(document_ids: Sequence[str] | None, tenant: str | None = None) -> str:
+    """Constant SQL fragments only; the ids and the tenant are bound parameters."""
+    clause = " AND c.document_id IN :document_ids" if document_ids else ""
+    if tenant is not None:
+        clause += " AND d.tenant_id = :tenant"
+    return clause
+
+
+def _bind_filters(
+    statement: TextClause,
+    params: dict[str, object],
+    document_ids: Sequence[str] | None,
+    tenant: str | None,
+) -> TextClause:
+    if document_ids:
+        statement = statement.bindparams(bindparam("document_ids", expanding=True))
+        params["document_ids"] = list(document_ids)
+    if tenant is not None:
+        params["tenant"] = tenant
+    return statement
 
 
 class SqliteSearchBackend:
     name = "sqlite"
 
     def lexical_search(
-        self, session: Session, query: str, k: int, document_ids: Sequence[str] | None = None
+        self,
+        session: Session,
+        query: str,
+        k: int,
+        document_ids: Sequence[str] | None = None,
+        tenant: str | None = None,
     ) -> list[ScoredChunkId]:
         terms = query_terms(query)
         if not terms:
@@ -85,13 +114,11 @@ class SqliteSearchBackend:
             "FROM chunks_fts JOIN chunks c ON c.pk = chunks_fts.rowid "
             "JOIN documents d ON d.id = c.document_id "
             "WHERE chunks_fts MATCH :match AND d.status = :ready"
-            f"{_document_filter_sql(document_ids)} "
+            f"{_document_filter_sql(document_ids, tenant)} "
             "ORDER BY rank, c.id LIMIT :k"
         )
         params: dict[str, object] = {"match": match, "ready": DocumentStatus.READY.value, "k": k}
-        if document_ids:
-            statement = statement.bindparams(bindparam("document_ids", expanding=True))
-            params["document_ids"] = list(document_ids)
+        statement = _bind_filters(statement, params, document_ids, tenant)
         rows = session.execute(statement, params).all()
         # FTS5 bm25() returns lower-is-better negative numbers; flip the sign.
         return [ScoredChunkId(str(row.chunk_id), -float(row.rank)) for row in rows]
@@ -103,20 +130,19 @@ class SqliteSearchBackend:
         k: int,
         embedding_model: str,
         document_ids: Sequence[str] | None = None,
+        tenant: str | None = None,
     ) -> list[ScoredChunkId]:
         statement = text(
             "SELECT c.id AS chunk_id, c.embedding AS embedding "
             "FROM chunks c JOIN documents d ON d.id = c.document_id "
             "WHERE d.status = :ready AND d.embedding_model = :model AND c.embedding IS NOT NULL"
-            f"{_document_filter_sql(document_ids)}"
+            f"{_document_filter_sql(document_ids, tenant)}"
         )
         params: dict[str, object] = {
             "ready": DocumentStatus.READY.value,
             "model": embedding_model,
         }
-        if document_ids:
-            statement = statement.bindparams(bindparam("document_ids", expanding=True))
-            params["document_ids"] = list(document_ids)
+        statement = _bind_filters(statement, params, document_ids, tenant)
         rows = session.execute(statement, params).all()
         if not rows:
             return []
@@ -136,7 +162,12 @@ class PostgresSearchBackend:
     name = "postgresql"
 
     def lexical_search(
-        self, session: Session, query: str, k: int, document_ids: Sequence[str] | None = None
+        self,
+        session: Session,
+        query: str,
+        k: int,
+        document_ids: Sequence[str] | None = None,
+        tenant: str | None = None,
     ) -> list[ScoredChunkId]:
         terms = query_terms(query)
         if not terms:
@@ -146,7 +177,7 @@ class PostgresSearchBackend:
             "FROM chunks c JOIN documents d ON d.id = c.document_id, "
             "to_tsquery('english', :tsquery) AS q(query) "
             "WHERE c.tsv @@ q.query AND d.status = :ready"
-            f"{_document_filter_sql(document_ids)} "
+            f"{_document_filter_sql(document_ids, tenant)} "
             "ORDER BY rank DESC, c.id LIMIT :k"
         )
         params: dict[str, object] = {
@@ -154,9 +185,7 @@ class PostgresSearchBackend:
             "ready": DocumentStatus.READY.value,
             "k": k,
         }
-        if document_ids:
-            statement = statement.bindparams(bindparam("document_ids", expanding=True))
-            params["document_ids"] = list(document_ids)
+        statement = _bind_filters(statement, params, document_ids, tenant)
         rows = session.execute(statement, params).all()
         return [ScoredChunkId(str(row.chunk_id), float(row.rank)) for row in rows]
 
@@ -167,6 +196,7 @@ class PostgresSearchBackend:
         k: int,
         embedding_model: str,
         document_ids: Sequence[str] | None = None,
+        tenant: str | None = None,
     ) -> list[ScoredChunkId]:
         from pgvector.sqlalchemy import Vector
 
@@ -174,7 +204,7 @@ class PostgresSearchBackend:
             "SELECT c.id AS chunk_id, 1 - (c.embedding <=> :query_vector) AS score "
             "FROM chunks c JOIN documents d ON d.id = c.document_id "
             "WHERE d.status = :ready AND d.embedding_model = :model AND c.embedding IS NOT NULL"
-            f"{_document_filter_sql(document_ids)} "
+            f"{_document_filter_sql(document_ids, tenant)} "
             "ORDER BY c.embedding <=> :query_vector, c.id LIMIT :k"
         ).bindparams(bindparam("query_vector", type_=Vector()))
         params: dict[str, object] = {
@@ -183,11 +213,34 @@ class PostgresSearchBackend:
             "model": embedding_model,
             "k": k,
         }
-        if document_ids:
-            statement = statement.bindparams(bindparam("document_ids", expanding=True))
-            params["document_ids"] = list(document_ids)
+        statement = _bind_filters(statement, params, document_ids, tenant)
+        # An HNSW scan returns its nearest candidates before the WHERE filter is applied, so
+        # with a tenant or document filter it can return fewer than k rows. pgvector 0.8
+        # continues the scan until enough rows pass the filter ("relaxed_order": results may be
+        # slightly out of order, which the ORDER BY above restores). Older pgvector ignores
+        # unknown settings only with SET LOCAL errors suppressed, so it is applied best-effort.
+        _enable_iterative_scan(session)
         rows = session.execute(statement, params).all()
         return [ScoredChunkId(str(row.chunk_id), float(row.score)) for row in rows]
+
+
+_iterative_scan_supported: bool | None = None
+
+
+def _enable_iterative_scan(session: Session) -> None:
+    """Let filtered HNSW scans return k rows (pgvector >= 0.8). A no-op on older versions.
+
+    ``SET LOCAL`` lasts until the current transaction ends, so it is issued for every search.
+    """
+    global _iterative_scan_supported
+    if _iterative_scan_supported is False:
+        return
+    try:
+        with session.begin_nested():
+            session.execute(text("SET LOCAL hnsw.iterative_scan = relaxed_order"))
+        _iterative_scan_supported = True
+    except Exception:  # pgvector < 0.8: the setting does not exist
+        _iterative_scan_supported = False
 
 
 def cosine_scores(matrix: np.ndarray, query: np.ndarray) -> np.ndarray:

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class HealthOut(BaseModel):
@@ -35,12 +35,24 @@ class SystemStatusOut(BaseModel):
     environment: str
     demo_mode: bool
     auth_required: bool
+    multi_tenant: bool = Field(
+        default=False,
+        description="Member keys are configured; each sees only its own tenant's documents.",
+    )
     database_backend: str
     embedding: ComponentStatusOut
     generation: ComponentStatusOut
     reranker: ComponentStatusOut
     retrieval_defaults: dict[str, Any]
     limits: dict[str, Any]
+
+
+class WhoAmIOut(BaseModel):
+    tenant: str = Field(description="The tenant whose documents this key sees.")
+    role: Literal["admin", "member"] = Field(
+        description="'admin': the operator key (also metrics, re-indexing, evaluation runs)."
+    )
+    auth_required: bool
 
 
 class LatencySummaryOut(BaseModel):

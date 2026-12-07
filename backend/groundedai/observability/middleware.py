@@ -79,6 +79,9 @@ class RequestContextMiddleware:
             )
             self.metrics.observe("http_request_latency", duration_ms, route=route)
             log_level = logging.DEBUG if path in _QUIET_PATHS else logging.INFO
+            # The authenticated tenant (set by the API-key dependency), for an audit trail.
+            # Never the key itself.
+            principal = (scope.get("state") or {}).get("principal")
             logger.log(
                 log_level,
                 "http_request",
@@ -87,6 +90,7 @@ class RequestContextMiddleware:
                     "route": route,
                     "status": status,
                     "duration_ms": duration_ms,
+                    **({"tenant": principal.tenant} if principal is not None else {}),
                 },
             )
             request_id_var.reset(token)

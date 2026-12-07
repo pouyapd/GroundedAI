@@ -103,6 +103,12 @@ class Unauthorized(GroundedAIError):
     default_message = "A valid API key is required for this endpoint."
 
 
+class Forbidden(GroundedAIError):
+    code = "forbidden"
+    status_code = 403
+    default_message = "This API key may not use this endpoint."
+
+
 class PayloadTooLarge(GroundedAIError):
     code = "payload_too_large"
     status_code = 413

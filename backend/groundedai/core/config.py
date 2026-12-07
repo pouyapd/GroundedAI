@@ -181,14 +181,36 @@ class Settings(BaseSettings):
     max_question_chars: int = Field(default=1000, ge=10, le=10_000)
 
     # --- security --------------------------------------------------------
-    api_key: SecretStr | None = None
+    api_key: SecretStr | None = Field(
+        default=None,
+        description=(
+            "Operator (admin) key. It owns the 'default' tenant and may also use the operator "
+            "endpoints (metrics, bulk re-indexing, evaluation runs)."
+        ),
+    )
+    tenant_api_keys: SecretStr | None = Field(
+        default=None,
+        description=(
+            "Member keys, comma-separated 'tenant=key' or 'tenant=sha256:<64 hex digits>' "
+            "entries. A member key sees only its own tenant's documents and cannot use the "
+            "operator endpoints. Several keys may share one tenant."
+        ),
+    )
     cors_origins: Annotated[list[str], NoDecode] = Field(
         default_factory=lambda: ["http://localhost:5173", "http://127.0.0.1:5173"]
     )
     rate_limit_enabled: bool = True
     rate_limit_query_per_minute: int = Field(default=30, ge=1)
     rate_limit_upload_per_minute: int = Field(default=10, ge=1)
+    rate_limit_read_per_minute: int = Field(
+        default=240, ge=1, description="Listing, inspecting and deleting documents."
+    )
     rate_limit_eval_per_hour: int = Field(default=6, ge=1)
+    rate_limit_auth_failures_per_minute: int = Field(
+        default=20,
+        ge=1,
+        description="Requests with a missing or wrong API key, per client address.",
+    )
     trust_forwarded_for: bool = Field(
         default=False,
         description="Use X-Forwarded-For for client identity. Enable only behind a trusted proxy.",
@@ -209,12 +231,34 @@ class Settings(BaseSettings):
     def _check_consistency(self) -> Settings:
         if self.chunk_overlap >= self.chunk_size:
             raise ValueError("chunk_overlap must be smaller than chunk_size")
+        # Parse once so that a malformed key list stops the start-up, not the first request.
+        from groundedai.security.keys import parse_tenant_keys
+
+        tenant_keys = parse_tenant_keys(
+            self.tenant_api_keys.get_secret_value() if self.tenant_api_keys else ""
+        )
+        admin_key = self.api_key.get_secret_value() if self.api_key else ""
+        if tenant_keys and not admin_key:
+            raise ValueError(
+                "GROUNDEDAI_TENANT_API_KEYS needs GROUNDEDAI_API_KEY (the operator key) as well"
+            )
+        if any(entry.matches(admin_key) for entry in tenant_keys):
+            raise ValueError("A tenant key must differ from GROUNDEDAI_API_KEY")
         if self.env is Environment.PRODUCTION:
-            key = self.api_key.get_secret_value() if self.api_key else ""
-            if len(key) < 24:
+            if len(admin_key) < 24:
                 raise ValueError(
                     "GROUNDEDAI_API_KEY (at least 24 characters) is required when "
                     "GROUNDEDAI_ENV=production"
+                )
+            short = [
+                entry.tenant
+                for entry in tenant_keys
+                if entry.raw_length is not None and entry.raw_length < 24
+            ]
+            if short:
+                raise ValueError(
+                    "Tenant keys must have at least 24 characters in production "
+                    f"(tenant(s): {', '.join(sorted(set(short)))})"
                 )
             if "*" in self.cors_origins:
                 raise ValueError("Wildcard CORS origins are not allowed in production")
@@ -234,6 +278,10 @@ class Settings(BaseSettings):
     @property
     def auth_enabled(self) -> bool:
         return self.api_key is not None and bool(self.api_key.get_secret_value())
+
+    @property
+    def multi_tenant(self) -> bool:
+        return bool(self.tenant_api_keys and self.tenant_api_keys.get_secret_value().strip())
 
     @property
     def dataset_dir(self) -> Path:
