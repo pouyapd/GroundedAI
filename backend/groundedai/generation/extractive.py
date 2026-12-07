@@ -37,7 +37,7 @@ __all__ = ["ExtractiveDemoChatModel", "extractive_model_name", "shared_prefix", 
 
 def extractive_model_name(matching: str, relevance: str = "v1") -> str:
     name = EXTRACTIVE_MODEL_NAME if matching == "exact" else EXTRACTIVE_PREFIX_MODEL_NAME
-    return name if relevance == "v1" else f"{name}-relevance-v2"
+    return name if relevance == "v1" else f"{name}-relevance-{relevance}"
 
 
 class ExtractiveDemoChatModel(BaseChatModel):
@@ -47,8 +47,9 @@ class ExtractiveDemoChatModel(BaseChatModel):
     # results); "prefix": also when it has another form of it (see words_match).
     matching: Literal["exact", "prefix"] = "exact"
     # "v1": every question word counts (published results); "v2": title words do not count, so
-    # a sentence must cover half of what the question asks about beyond the document's name.
-    relevance: Literal["v1", "v2"] = "v1"
+    # a sentence must cover half of what the question asks about beyond the document's name;
+    # "v3": as v2, and function words and framing verbs are not required (see relevance.py).
+    relevance: Literal["v1", "v2", "v3"] = "v1"
 
     @property
     def _llm_type(self) -> str:
@@ -84,8 +85,13 @@ class ExtractiveDemoChatModel(BaseChatModel):
         self, question: str, sources: list[tuple[str, str]], titles: list[str] | None = None
     ) -> str:
         question_tokens = set(content_tokens(question))
-        if self.relevance == "v2" and question_tokens and sources:
-            relevance = question_relevance(question, titles or [], [body for _, body in sources])
+        if self.relevance in ("v2", "v3") and question_tokens and sources:
+            relevance = question_relevance(
+                question,
+                titles or [],
+                [body for _, body in sources],
+                version="v3" if self.relevance == "v3" else "v2",
+            )
             if relevance.unmatched:
                 missing = ", ".join(f'"{word}"' for word in relevance.unmatched)
                 return (

@@ -109,13 +109,15 @@ class Settings(BaseSettings):
             "sentence has the same word (the behaviour before 2026-11)."
         ),
     )
-    extractive_relevance: Literal["v1", "v2"] = Field(
-        default="v2",
+    extractive_relevance: Literal["v1", "v2", "v3"] = Field(
+        default="v3",
         description=(
             "Extractive generator: 'v1' scores a sentence by the share of the question's words it "
             "contains; 'v2' leaves out words of the documents' own titles (every passage of a "
-            "document is about its title) and abstains when no sentence covers half of the "
-            "remaining question words."
+            "document is about its title) and abstains when a remaining question word is in no "
+            "retrieved passage; 'v3' (default) also leaves out function words and framing verbs "
+            "('whose', 'without', 'make', 'regarded') and matches 'IP' to 'IP65'. The relevance "
+            "warning on language-model answers follows the same version (v1 uses v2's)."
         ),
     )
     ollama_base_url: str = "http://localhost:11434"

@@ -810,6 +810,7 @@ class QAService:
             question,
             sorted({block.chunk.document_title for block in context.sources}),
             [block.text for block in context.sources],
+            version="v3" if self.settings.extractive_relevance == "v3" else "v2",
         )
         relevance_out = RelevanceOut(
             asked=sorted(relevance.asked),

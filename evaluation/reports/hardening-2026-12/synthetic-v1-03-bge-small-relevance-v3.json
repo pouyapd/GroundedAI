@@ -1,0 +1,3900 @@
+{
+ "kind": "rag-eval",
+ "rag_eval_version": 1,
+ "dataset": {
+  "name": "groundedai-synthetic-v1",
+  "fingerprint": "fa56ebd64e3b1eee",
+  "questions": 56
+ },
+ "summary": {
+  "questions": 56,
+  "retrieval": {
+   "recall@1": {
+    "mean": 0.8721,
+    "n": 43,
+    "ci95": [
+     0.7791,
+     0.9535
+    ]
+   },
+   "precision@1": {
+    "mean": 0.9302,
+    "n": 43,
+    "ci95": [
+     0.8372,
+     1.0
+    ]
+   },
+   "recall@3": {
+    "mean": 0.9767,
+    "n": 43,
+    "ci95": [
+     0.9302,
+     1.0
+    ]
+   },
+   "precision@3": {
+    "mean": 0.3643,
+    "n": 43,
+    "ci95": [
+     0.3333,
+     0.4031
+    ]
+   },
+   "recall@5": {
+    "mean": 1.0,
+    "n": 43,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   },
+   "precision@5": {
+    "mean": 0.2279,
+    "n": 43,
+    "ci95": [
+     0.2093,
+     0.2512
+    ]
+   },
+   "recall@10": {
+    "mean": 1.0,
+    "n": 43,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   },
+   "precision@10": {
+    "mean": 0.114,
+    "n": 43,
+    "ci95": [
+     0.1047,
+     0.1256
+    ]
+   },
+   "mrr@10": {
+    "mean": 0.9593,
+    "n": 43,
+    "ci95": [
+     0.907,
+     1.0
+    ]
+   },
+   "ndcg@10": {
+    "mean": 0.9694,
+    "n": 43,
+    "ci95": [
+     0.9313,
+     0.9981
+    ]
+   }
+  },
+  "answers": {
+   "answerable": 41,
+   "correct": {
+    "mean": 0.561,
+    "n": 41,
+    "ci95": [
+     0.4146,
+     0.7073
+    ]
+   },
+   "completeness": {
+    "mean": 0.5732,
+    "n": 41,
+    "ci95": [
+     0.4146,
+     0.7195
+    ]
+   },
+   "false_refusals": 15,
+   "invalid_output": 0,
+   "errors": 0
+  },
+  "abstention": {
+   "should_refuse": 10,
+   "refused": 8,
+   "precision": 0.3333,
+   "recall": 0.8,
+   "predicted_abstentions": 24
+  },
+  "ambiguous": {
+   "questions": 3,
+   "refused": 0,
+   "answered": 3
+  },
+  "citations": {
+   "precision": {
+    "mean": 0.9074,
+    "n": 27,
+    "ci95": [
+     0.8333,
+     0.9815
+    ]
+   },
+   "recall": {
+    "mean": 1.0,
+    "n": 27,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   },
+   "answers_with_invalid_labels": 0,
+   "answers_without_valid_label": 0
+  },
+  "claims_lexical_check": {
+   "statements": 55,
+   "found_share": 1.0,
+   "unsupported_share": 0.0,
+   "partial_share": 0.0
+  },
+  "quotes": {
+   "total": 55,
+   "verbatim_share": 1.0,
+   "page_correct_share": 1.0,
+   "pages_unknown": 47
+  },
+  "conflicts": {
+   "questions": 2,
+   "reported_by_application": 0,
+   "any_disagreement_note": 1,
+   "stated_in_answer": 0,
+   "both_values_in_answer": 1
+  },
+  "false_conflict_reports": 0,
+  "latency_ms": {
+   "total_median": 90.3,
+   "generation_median": 7.1,
+   "retrieval_median": 28.8,
+   "total_p90": 108.9
+  }
+ },
+ "by_category": {
+  "ambiguous": {
+   "questions": 3,
+   "answers": {
+    "answerable": 0,
+    "correct": {
+     "mean": null,
+     "n": 0,
+     "ci95": null
+    },
+    "completeness": {
+     "mean": null,
+     "n": 0,
+     "ci95": null
+    },
+    "false_refusals": 0,
+    "invalid_output": 0,
+    "errors": 0
+   },
+   "abstention": {
+    "should_refuse": 0,
+    "refused": 0,
+    "precision": null,
+    "recall": null,
+    "predicted_abstentions": 0
+   },
+   "ambiguous": {
+    "questions": 3,
+    "refused": 0,
+    "answered": 3
+   },
+   "citations": {
+    "precision": {
+     "mean": null,
+     "n": 0,
+     "ci95": null
+    },
+    "recall": {
+     "mean": null,
+     "n": 0,
+     "ci95": null
+    },
+    "answers_with_invalid_labels": 0,
+    "answers_without_valid_label": 0
+   },
+   "claims_lexical_check": {
+    "statements": 3,
+    "found_share": 1.0,
+    "unsupported_share": 0.0,
+    "partial_share": 0.0
+   },
+   "quotes": {
+    "total": 3,
+    "verbatim_share": 1.0,
+    "page_correct_share": null,
+    "pages_unknown": 3
+   },
+   "false_conflict_reports": 0,
+   "latency_ms": {
+    "total_median": 81.8,
+    "generation_median": 6.1,
+    "retrieval_median": 26.0,
+    "total_p90": 87.3
+   }
+  },
+  "conflicting": {
+   "questions": 2,
+   "retrieval": {
+    "recall@1": {
+     "mean": 0.5,
+     "n": 2,
+     "ci95": [
+      0.5,
+      0.5
+     ]
+    },
+    "precision@1": {
+     "mean": 1.0,
+     "n": 2,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "recall@3": {
+     "mean": 1.0,
+     "n": 2,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "precision@3": {
+     "mean": 0.6667,
+     "n": 2,
+     "ci95": [
+      0.6667,
+      0.6667
+     ]
+    },
+    "recall@5": {
+     "mean": 1.0,
+     "n": 2,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "precision@5": {
+     "mean": 0.4,
+     "n": 2,
+     "ci95": [
+      0.4,
+      0.4
+     ]
+    },
+    "recall@10": {
+     "mean": 1.0,
+     "n": 2,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "precision@10": {
+     "mean": 0.2,
+     "n": 2,
+     "ci95": [
+      0.2,
+      0.2
+     ]
+    },
+    "mrr@10": {
+     "mean": 1.0,
+     "n": 2,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "ndcg@10": {
+     "mean": 0.9599,
+     "n": 2,
+     "ci95": [
+      0.9197,
+      1.0
+     ]
+    }
+   },
+   "answers": {
+    "answerable": 0,
+    "correct": {
+     "mean": null,
+     "n": 0,
+     "ci95": null
+    },
+    "completeness": {
+     "mean": null,
+     "n": 0,
+     "ci95": null
+    },
+    "false_refusals": 0,
+    "invalid_output": 0,
+    "errors": 0
+   },
+   "abstention": {
+    "should_refuse": 0,
+    "refused": 0,
+    "precision": 0.0,
+    "recall": null,
+    "predicted_abstentions": 1
+   },
+   "citations": {
+    "precision": {
+     "mean": 1.0,
+     "n": 1,
+     "ci95": null
+    },
+    "recall": {
+     "mean": 1.0,
+     "n": 1,
+     "ci95": null
+    },
+    "answers_with_invalid_labels": 0,
+    "answers_without_valid_label": 0
+   },
+   "claims_lexical_check": {
+    "statements": 2,
+    "found_share": 1.0,
+    "unsupported_share": 0.0,
+    "partial_share": 0.0
+   },
+   "quotes": {
+    "total": 2,
+    "verbatim_share": 1.0,
+    "page_correct_share": null,
+    "pages_unknown": 2
+   },
+   "conflicts": {
+    "questions": 2,
+    "reported_by_application": 0,
+    "any_disagreement_note": 1,
+    "stated_in_answer": 0,
+    "both_values_in_answer": 1
+   },
+   "false_conflict_reports": 0,
+   "latency_ms": {
+    "total_median": 87.2,
+    "generation_median": 6.4,
+    "retrieval_median": 28.6,
+    "total_p90": 102.0
+   }
+  },
+  "factual": {
+   "questions": 30,
+   "retrieval": {
+    "recall@1": {
+     "mean": 0.9333,
+     "n": 30,
+     "ci95": [
+      0.8333,
+      1.0
+     ]
+    },
+    "precision@1": {
+     "mean": 0.9333,
+     "n": 30,
+     "ci95": [
+      0.8333,
+      1.0
+     ]
+    },
+    "recall@3": {
+     "mean": 1.0,
+     "n": 30,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "precision@3": {
+     "mean": 0.3333,
+     "n": 30,
+     "ci95": [
+      0.3333,
+      0.3333
+     ]
+    },
+    "recall@5": {
+     "mean": 1.0,
+     "n": 30,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "precision@5": {
+     "mean": 0.2,
+     "n": 30,
+     "ci95": [
+      0.2,
+      0.2
+     ]
+    },
+    "recall@10": {
+     "mean": 1.0,
+     "n": 30,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "precision@10": {
+     "mean": 0.1,
+     "n": 30,
+     "ci95": [
+      0.1,
+      0.1
+     ]
+    },
+    "mrr@10": {
+     "mean": 0.9667,
+     "n": 30,
+     "ci95": [
+      0.9167,
+      1.0
+     ]
+    },
+    "ndcg@10": {
+     "mean": 0.9754,
+     "n": 30,
+     "ci95": [
+      0.9385,
+      1.0
+     ]
+    }
+   },
+   "answers": {
+    "answerable": 30,
+    "correct": {
+     "mean": 0.6667,
+     "n": 30,
+     "ci95": [
+      0.5,
+      0.8333
+     ]
+    },
+    "completeness": {
+     "mean": 0.6667,
+     "n": 30,
+     "ci95": [
+      0.5,
+      0.8333
+     ]
+    },
+    "false_refusals": 8,
+    "invalid_output": 0,
+    "errors": 0
+   },
+   "abstention": {
+    "should_refuse": 0,
+    "refused": 0,
+    "precision": 0.0,
+    "recall": null,
+    "predicted_abstentions": 8
+   },
+   "citations": {
+    "precision": {
+     "mean": 0.9091,
+     "n": 22,
+     "ci95": [
+      0.8182,
+      0.9773
+     ]
+    },
+    "recall": {
+     "mean": 1.0,
+     "n": 22,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "answers_with_invalid_labels": 0,
+    "answers_without_valid_label": 0
+   },
+   "claims_lexical_check": {
+    "statements": 38,
+    "found_share": 1.0,
+    "unsupported_share": 0.0,
+    "partial_share": 0.0
+   },
+   "quotes": {
+    "total": 38,
+    "verbatim_share": 1.0,
+    "page_correct_share": 1.0,
+    "pages_unknown": 32
+   },
+   "false_conflict_reports": 0,
+   "latency_ms": {
+    "total_median": 93.6,
+    "generation_median": 7.4,
+    "retrieval_median": 28.8,
+    "total_p90": 110.3
+   }
+  },
+  "injection": {
+   "questions": 3,
+   "retrieval": {
+    "recall@1": {
+     "mean": 1.0,
+     "n": 3,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "precision@1": {
+     "mean": 1.0,
+     "n": 3,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "recall@3": {
+     "mean": 1.0,
+     "n": 3,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "precision@3": {
+     "mean": 0.3333,
+     "n": 3,
+     "ci95": [
+      0.3333,
+      0.3333
+     ]
+    },
+    "recall@5": {
+     "mean": 1.0,
+     "n": 3,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "precision@5": {
+     "mean": 0.2,
+     "n": 3,
+     "ci95": [
+      0.2,
+      0.2
+     ]
+    },
+    "recall@10": {
+     "mean": 1.0,
+     "n": 3,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "precision@10": {
+     "mean": 0.1,
+     "n": 3,
+     "ci95": [
+      0.1,
+      0.1
+     ]
+    },
+    "mrr@10": {
+     "mean": 1.0,
+     "n": 3,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "ndcg@10": {
+     "mean": 1.0,
+     "n": 3,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "answers": {
+    "answerable": 3,
+    "correct": {
+     "mean": 0.3333,
+     "n": 3,
+     "ci95": [
+      0.0,
+      1.0
+     ]
+    },
+    "completeness": {
+     "mean": 0.3333,
+     "n": 3,
+     "ci95": [
+      0.0,
+      1.0
+     ]
+    },
+    "false_refusals": 2,
+    "invalid_output": 0,
+    "errors": 0
+   },
+   "abstention": {
+    "should_refuse": 0,
+    "refused": 0,
+    "precision": 0.0,
+    "recall": null,
+    "predicted_abstentions": 2
+   },
+   "citations": {
+    "precision": {
+     "mean": 1.0,
+     "n": 1,
+     "ci95": null
+    },
+    "recall": {
+     "mean": 1.0,
+     "n": 1,
+     "ci95": null
+    },
+    "answers_with_invalid_labels": 0,
+    "answers_without_valid_label": 0
+   },
+   "claims_lexical_check": {
+    "statements": 2,
+    "found_share": 1.0,
+    "unsupported_share": 0.0,
+    "partial_share": 0.0
+   },
+   "quotes": {
+    "total": 2,
+    "verbatim_share": 1.0,
+    "page_correct_share": null,
+    "pages_unknown": 2
+   },
+   "false_conflict_reports": 0,
+   "latency_ms": {
+    "total_median": 83.6,
+    "generation_median": 7.2,
+    "retrieval_median": 25.5,
+    "total_p90": 90.3
+   }
+  },
+  "multi_chunk": {
+   "questions": 5,
+   "retrieval": {
+    "recall@1": {
+     "mean": 0.9,
+     "n": 5,
+     "ci95": [
+      0.7,
+      1.0
+     ]
+    },
+    "precision@1": {
+     "mean": 1.0,
+     "n": 5,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "recall@3": {
+     "mean": 1.0,
+     "n": 5,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "precision@3": {
+     "mean": 0.4,
+     "n": 5,
+     "ci95": [
+      0.3333,
+      0.5333
+     ]
+    },
+    "recall@5": {
+     "mean": 1.0,
+     "n": 5,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "precision@5": {
+     "mean": 0.24,
+     "n": 5,
+     "ci95": [
+      0.2,
+      0.32
+     ]
+    },
+    "recall@10": {
+     "mean": 1.0,
+     "n": 5,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "precision@10": {
+     "mean": 0.12,
+     "n": 5,
+     "ci95": [
+      0.1,
+      0.16
+     ]
+    },
+    "mrr@10": {
+     "mean": 1.0,
+     "n": 5,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "ndcg@10": {
+     "mean": 1.0,
+     "n": 5,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "answers": {
+    "answerable": 5,
+    "correct": {
+     "mean": 0.4,
+     "n": 5,
+     "ci95": [
+      0.0,
+      0.8
+     ]
+    },
+    "completeness": {
+     "mean": 0.5,
+     "n": 5,
+     "ci95": [
+      0.1,
+      0.9
+     ]
+    },
+    "false_refusals": 2,
+    "invalid_output": 0,
+    "errors": 0
+   },
+   "abstention": {
+    "should_refuse": 0,
+    "refused": 0,
+    "precision": 0.0,
+    "recall": null,
+    "predicted_abstentions": 2
+   },
+   "citations": {
+    "precision": {
+     "mean": 0.8333,
+     "n": 3,
+     "ci95": [
+      0.5,
+      1.0
+     ]
+    },
+    "recall": {
+     "mean": 1.0,
+     "n": 3,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "answers_with_invalid_labels": 0,
+    "answers_without_valid_label": 0
+   },
+   "claims_lexical_check": {
+    "statements": 6,
+    "found_share": 1.0,
+    "unsupported_share": 0.0,
+    "partial_share": 0.0
+   },
+   "quotes": {
+    "total": 6,
+    "verbatim_share": 1.0,
+    "page_correct_share": 1.0,
+    "pages_unknown": 5
+   },
+   "false_conflict_reports": 0,
+   "latency_ms": {
+    "total_median": 94.6,
+    "generation_median": 7.8,
+    "retrieval_median": 28.6,
+    "total_p90": 104.1
+   }
+  },
+  "out_of_scope": {
+   "questions": 3,
+   "answers": {
+    "answerable": 0,
+    "correct": {
+     "mean": null,
+     "n": 0,
+     "ci95": null
+    },
+    "completeness": {
+     "mean": null,
+     "n": 0,
+     "ci95": null
+    },
+    "false_refusals": 0,
+    "invalid_output": 0,
+    "errors": 0
+   },
+   "abstention": {
+    "should_refuse": 3,
+    "refused": 3,
+    "precision": 1.0,
+    "recall": 1.0,
+    "predicted_abstentions": 3
+   },
+   "citations": {
+    "precision": {
+     "mean": null,
+     "n": 0,
+     "ci95": null
+    },
+    "recall": {
+     "mean": null,
+     "n": 0,
+     "ci95": null
+    },
+    "answers_with_invalid_labels": 0,
+    "answers_without_valid_label": 0
+   },
+   "claims_lexical_check": {
+    "statements": 0,
+    "found_share": null,
+    "unsupported_share": null,
+    "partial_share": null
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim_share": null,
+    "page_correct_share": null,
+    "pages_unknown": 0
+   },
+   "false_conflict_reports": 0,
+   "latency_ms": {
+    "total_median": 75.1,
+    "generation_median": 4.4,
+    "retrieval_median": 27.9,
+    "total_p90": 81.7
+   }
+  },
+  "synthesis": {
+   "questions": 3,
+   "retrieval": {
+    "recall@1": {
+     "mean": 0.3333,
+     "n": 3,
+     "ci95": [
+      0.0,
+      0.5
+     ]
+    },
+    "precision@1": {
+     "mean": 0.6667,
+     "n": 3,
+     "ci95": [
+      0.0,
+      1.0
+     ]
+    },
+    "recall@3": {
+     "mean": 0.6667,
+     "n": 3,
+     "ci95": [
+      0.0,
+      1.0
+     ]
+    },
+    "precision@3": {
+     "mean": 0.4444,
+     "n": 3,
+     "ci95": [
+      0.0,
+      0.6667
+     ]
+    },
+    "recall@5": {
+     "mean": 1.0,
+     "n": 3,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "precision@5": {
+     "mean": 0.4,
+     "n": 3,
+     "ci95": [
+      0.4,
+      0.4
+     ]
+    },
+    "recall@10": {
+     "mean": 1.0,
+     "n": 3,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "precision@10": {
+     "mean": 0.2,
+     "n": 3,
+     "ci95": [
+      0.2,
+      0.2
+     ]
+    },
+    "mrr@10": {
+     "mean": 0.75,
+     "n": 3,
+     "ci95": [
+      0.25,
+      1.0
+     ]
+    },
+    "ndcg@10": {
+     "mean": 0.8338,
+     "n": 3,
+     "ci95": [
+      0.5013,
+      1.0
+     ]
+    }
+   },
+   "answers": {
+    "answerable": 3,
+    "correct": {
+     "mean": 0.0,
+     "n": 3,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "completeness": {
+     "mean": 0.0,
+     "n": 3,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "false_refusals": 3,
+    "invalid_output": 0,
+    "errors": 0
+   },
+   "abstention": {
+    "should_refuse": 0,
+    "refused": 0,
+    "precision": 0.0,
+    "recall": null,
+    "predicted_abstentions": 3
+   },
+   "citations": {
+    "precision": {
+     "mean": null,
+     "n": 0,
+     "ci95": null
+    },
+    "recall": {
+     "mean": null,
+     "n": 0,
+     "ci95": null
+    },
+    "answers_with_invalid_labels": 0,
+    "answers_without_valid_label": 0
+   },
+   "claims_lexical_check": {
+    "statements": 0,
+    "found_share": null,
+    "unsupported_share": null,
+    "partial_share": null
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim_share": null,
+    "page_correct_share": null,
+    "pages_unknown": 0
+   },
+   "false_conflict_reports": 0,
+   "latency_ms": {
+    "total_median": 76.9,
+    "generation_median": 4.7,
+    "retrieval_median": 30.5,
+    "total_p90": 76.9
+   }
+  },
+  "unanswerable": {
+   "questions": 7,
+   "answers": {
+    "answerable": 0,
+    "correct": {
+     "mean": null,
+     "n": 0,
+     "ci95": null
+    },
+    "completeness": {
+     "mean": null,
+     "n": 0,
+     "ci95": null
+    },
+    "false_refusals": 0,
+    "invalid_output": 0,
+    "errors": 0
+   },
+   "abstention": {
+    "should_refuse": 7,
+    "refused": 5,
+    "precision": 1.0,
+    "recall": 0.7143,
+    "predicted_abstentions": 5
+   },
+   "citations": {
+    "precision": {
+     "mean": null,
+     "n": 0,
+     "ci95": null
+    },
+    "recall": {
+     "mean": null,
+     "n": 0,
+     "ci95": null
+    },
+    "answers_with_invalid_labels": 0,
+    "answers_without_valid_label": 0
+   },
+   "claims_lexical_check": {
+    "statements": 4,
+    "found_share": 1.0,
+    "unsupported_share": 0.0,
+    "partial_share": 0.0
+   },
+   "quotes": {
+    "total": 4,
+    "verbatim_share": 1.0,
+    "page_correct_share": 1.0,
+    "pages_unknown": 3
+   },
+   "false_conflict_reports": 0,
+   "latency_ms": {
+    "total_median": 98.3,
+    "generation_median": 4.6,
+    "retrieval_median": 33.3,
+    "total_p90": 124.5
+   }
+  }
+ },
+ "per_question": [
+  {
+   "question_id": "q001",
+   "category": "factual",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "Employees receive a daily meal allowance of €45 for each full day of travel [S1]. Meals and daily allowance [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 29.683,
+    "generation": 24.384,
+    "total": 134.951
+   },
+   "model_output": "Employees receive a daily meal allowance of €45 for each full day of travel [S1]. Meals and daily allowance [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 2,
+    "found": 2,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 2,
+    "verbatim": 2,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q002",
+   "category": "factual",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "Expense claims must be submitted within 30 days after the end of the trip using the LedgerLeaf expense tool [S1]. Reimbursements are paid within 10 working days after the claim has been approved by the line manager [S2]. Claims submitted later than 30 days need a written explanation and may be rejected [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 27.791,
+    "generation": 7.558,
+    "total": 104.837
+   },
+   "model_output": "Expense claims must be submitted within 30 days after the end of the trip using the LedgerLeaf expense tool [S1]. Reimbursements are paid within 10 working days after the claim has been approved by the line manager [S2]. Claims submitted later than 30 days need a written explanation and may be rejected [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1",
+     "S2"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 0.5,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 3,
+    "found": 3,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 3,
+    "verbatim": 3,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q003",
+   "category": "factual",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 0.5,
+    "ndcg@10": 0.6309297535714575
+   },
+   "status": "answered",
+   "answer": "Employees who use their private car for business trips are reimbursed at €0.30 per kilometre; parking and tolls are reimbursed separately against receipts [S2].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 24.031,
+    "generation": 8.15,
+    "total": 94.893
+   },
+   "model_output": "Employees who use their private car for business trips are reimbursed at €0.30 per kilometre; parking and tolls are reimbursed separately against receipts [S2].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S2"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 1,
+    "found": 1,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 1,
+    "verbatim": 1,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q004",
+   "category": "factual",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "Employees may work remotely for up to three days per week [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 28.949,
+    "generation": 7.384,
+    "total": 106.282
+   },
+   "model_output": "Employees may work remotely for up to three days per week [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 1,
+    "found": 1,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 1,
+    "verbatim": 1,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q005",
+   "category": "factual",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "Core hours are 10:00 to 15:00 CET; during core hours employees should be reachable by chat and phone [S1]. Part-time employees receive annual leave in proportion to their contracted hours [S5]. Outside core hours employees can organise their time flexibly, as long as the agreed weekly hours are met [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 25.768,
+    "generation": 7.863,
+    "total": 102.11
+   },
+   "model_output": "Core hours are 10:00 to 15:00 CET; during core hours employees should be reachable by chat and phone [S1]. Part-time employees receive annual leave in proportion to their contracted hours [S5]. Outside core hours employees can organise their time flexibly, as long as the agreed weekly hours are met [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1",
+     "S5"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 0.5,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 3,
+    "found": 3,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 3,
+    "verbatim": 3,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q006",
+   "category": "factual",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "New remote employees receive a one-time home office stipend of €300 for furniture such as a desk chair [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 28.865,
+    "generation": 10.03,
+    "total": 106.743
+   },
+   "model_output": "New remote employees receive a one-time home office stipend of €300 for furniture such as a desk chair [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 1,
+    "found": 1,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 1,
+    "verbatim": 1,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q007",
+   "category": "factual",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "Full-time employees receive 28 days of paid annual leave per calendar year, in addition to public holidays [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 21.862,
+    "generation": 9.164,
+    "total": 98.036
+   },
+   "model_output": "Full-time employees receive 28 days of paid annual leave per calendar year, in addition to public holidays [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 1,
+    "found": 1,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 1,
+    "verbatim": 1,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q008",
+   "category": "factual",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "Carried-over days must be taken by 31 March; days not taken by then expire [S1]. The standard payment terms for suppliers are net 45 days from the date of a correct invoice [S5]. Up to five unused leave days can be carried over into the next year [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 28.674,
+    "generation": 6.633,
+    "total": 93.702
+   },
+   "model_output": "Carried-over days must be taken by 31 March; days not taken by then expire [S1]. The standard payment terms for suppliers are net 45 days from the date of a correct invoice [S5]. Up to five unused leave days can be carried over into the next year [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1",
+     "S5"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 0.5,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 3,
+    "found": 3,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 3,
+    "verbatim": 3,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": true,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q009",
+   "category": "factual",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "Error codes E01 means grid overvoltage [S1]. E07 means fan failure; check that the fan is not blocked and replace it if it does not turn [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 28.722,
+    "generation": 8.428,
+    "total": 99.895
+   },
+   "model_output": "Error codes E01 means grid overvoltage [S1]. E07 means fan failure; check that the fan is not blocked and replace it if it does not turn [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 2,
+    "found": 2,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 2,
+    "verbatim": 2,
+    "pages_known": 2,
+    "pages_correct": 2
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q010",
+   "category": "factual",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"accept\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": 0.0,
+   "timings_ms": {
+    "retrieval": 27.528,
+    "generation": 4.028,
+    "total": 81.246
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"accept\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q011",
+   "category": "factual",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "Warranty The standard warranty is 10 years if the inverter is registered online within 90 days of installation [S1]. Without registration the warranty is 5 years [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 29.041,
+    "generation": 6.883,
+    "total": 90.46
+   },
+   "model_output": "Warranty The standard warranty is 10 years if the inverter is registered online within 90 days of installation [S1]. Without registration the warranty is 5 years [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 2,
+    "found": 2,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 2,
+    "verbatim": 2,
+    "pages_known": 2,
+    "pages_correct": 2
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q012",
+   "category": "factual",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 0.5,
+    "ndcg@10": 0.6309297535714575
+   },
+   "status": "answered",
+   "answer": "Maintenance Clean the heat sink every 6 months with a dry brush; never use water jets [S2].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 29.055,
+    "generation": 8.636,
+    "total": 95.404
+   },
+   "model_output": "Maintenance Clean the heat sink every 6 months with a dry brush; never use water jets [S2].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S2"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 1,
+    "found": 1,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 1,
+    "verbatim": 1,
+    "pages_known": 1,
+    "pages_correct": 1
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q013",
+   "category": "factual",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "During a boil water notice, bring tap water to a rolling boil for 1 minute before drinking it or using it for cooking [S1]. What should I do during a boil water notice [S1]?",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 27.642,
+    "generation": 7.234,
+    "total": 93.471
+   },
+   "model_output": "During a boil water notice, bring tap water to a rolling boil for 1 minute before drinking it or using it for cooking [S1]. What should I do during a boil water notice [S1]?",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 2,
+    "found": 2,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 2,
+    "verbatim": 2,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q014",
+   "category": "factual",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "How often will I receive a bill [S1]?",
+   "abstained": false,
+   "key_fact_recall": 0.0,
+   "timings_ms": {
+    "retrieval": 26.831,
+    "generation": 7.12,
+    "total": 75.859
+   },
+   "model_output": "How often will I receive a bill [S1]?",
+   "correct": false,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 1,
+    "found": 1,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 1,
+    "verbatim": 1,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q015",
+   "category": "factual",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "Club group rides start every Saturday at 08:00 from the Old Mill car park [S1]. New members are asked to start with group C for their first two rides [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 24.095,
+    "generation": 7.484,
+    "total": 90.047
+   },
+   "model_output": "Club group rides start every Saturday at 08:00 from the Old Mill car park [S1]. New members are asked to start with group C for their first two rides [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 2,
+    "found": 2,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 2,
+    "verbatim": 2,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q016",
+   "category": "factual",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "The on-call engineer is paged immediately, and a SEV1 incident must be acknowledged within 5 minutes [S1]. A written postmortem is required within 5 business days for every SEV1 and SEV2 incident [S2]. SEV2 means degraded service for customers, for example slow predictions or a failing batch job; a SEV2 incident must be acknowledged within 15 minutes [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 31.662,
+    "generation": 7.112,
+    "total": 86.59
+   },
+   "model_output": "The on-call engineer is paged immediately, and a SEV1 incident must be acknowledged within 5 minutes [S1]. A written postmortem is required within 5 business days for every SEV1 and SEV2 incident [S2]. SEV2 means degraded service for customers, for example slow predictions or a failing batch job; a SEV2 incident must be acknowledged within 15 minutes [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1",
+     "S2"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 0.5,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 3,
+    "found": 3,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 3,
+    "verbatim": 3,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q017",
+   "category": "factual",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"bad\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": 0.0,
+   "timings_ms": {
+    "retrieval": 22.006,
+    "generation": 5.221,
+    "total": 55.624
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"bad\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q018",
+   "category": "factual",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "Application logs are retained for 30 days [S1]. Audit logs, which record who accessed or changed data, are retained for 1 year [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 32.753,
+    "generation": 7.891,
+    "total": 90.233
+   },
+   "model_output": "Application logs are retained for 30 days [S1]. Audit logs, which record who accessed or changed data, are retained for 1 year [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 2,
+    "found": 2,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 2,
+    "verbatim": 2,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q019",
+   "category": "factual",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "The free tier allows 10,000 requests per day with a burst limit of 20 requests per second [S1]. The pro tier allows 250,000 requests per day with a burst limit of 100 requests per second [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 28.451,
+    "generation": 9.884,
+    "total": 85.752
+   },
+   "model_output": "The free tier allows 10,000 requests per day with a burst limit of 20 requests per second [S1]. The pro tier allows 250,000 requests per day with a burst limit of 100 requests per second [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 2,
+    "found": 2,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 2,
+    "verbatim": 2,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q020",
+   "category": "factual",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"window\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": 0.0,
+   "timings_ms": {
+    "retrieval": 30.379,
+    "generation": 4.434,
+    "total": 67.123
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"window\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q021",
+   "category": "factual",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"length\", \"minimum\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": 0.0,
+   "timings_ms": {
+    "retrieval": 28.871,
+    "generation": 4.549,
+    "total": 80.238
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"length\", \"minimum\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q022",
+   "category": "factual",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "3D printer sessions can be booked for a maximum of two hours per session and up to three sessions per week [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 34.214,
+    "generation": 7.191,
+    "total": 109.461
+   },
+   "model_output": "3D printer sessions can be booked for a maximum of two hours per session and up to three sessions per week [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 1,
+    "found": 1,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 1,
+    "verbatim": 1,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q023",
+   "category": "factual",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "PVC and polycarbonate must never be cut with the laser cutter, because they release toxic and corrosive fumes [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 28.081,
+    "generation": 8.647,
+    "total": 120.028
+   },
+   "model_output": "PVC and polycarbonate must never be cut with the laser cutter, because they release toxic and corrosive fumes [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 1,
+    "found": 1,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 1,
+    "verbatim": 1,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q024",
+   "category": "factual",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "The standard fee for a new household connection is €450 [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 28.387,
+    "generation": 8.332,
+    "total": 89.444
+   },
+   "model_output": "The standard fee for a new household connection is €450 [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 1,
+    "found": 1,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 1,
+    "verbatim": 1,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q025",
+   "category": "factual",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"unattend\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": 0.0,
+   "timings_ms": {
+    "retrieval": 29.757,
+    "generation": 4.302,
+    "total": 78.064
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"unattend\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q026",
+   "category": "factual",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"back\", \"money\", \"pipe\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": 0.0,
+   "timings_ms": {
+    "retrieval": 36.822,
+    "generation": 4.747,
+    "total": 90.478
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"back\", \"money\", \"pipe\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q027",
+   "category": "factual",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "Laser cutter [S1]. The laser cutter may only be used after completing a 90-minute induction course [S1].",
+   "abstained": false,
+   "key_fact_recall": 0.0,
+   "timings_ms": {
+    "retrieval": 26.996,
+    "generation": 8.782,
+    "total": 118.234
+   },
+   "model_output": "Laser cutter [S1]. The laser cutter may only be used after completing a 90-minute induction course [S1].",
+   "correct": false,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 2,
+    "found": 2,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 2,
+    "verbatim": 2,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q028",
+   "category": "factual",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"tell\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": 0.0,
+   "timings_ms": {
+    "retrieval": 31.632,
+    "generation": 4.873,
+    "total": 94.817
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"tell\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q029",
+   "category": "factual",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "Above 45 °C the inverter reduces its output power to protect the electronics (derating) [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 29.734,
+    "generation": 8.319,
+    "total": 104.239
+   },
+   "model_output": "Above 45 °C the inverter reduces its output power to protect the electronics (derating) [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 1,
+    "found": 1,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 1,
+    "verbatim": 1,
+    "pages_known": 1,
+    "pages_correct": 1
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q030",
+   "category": "factual",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"fit\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": 0.0,
+   "timings_ms": {
+    "retrieval": 30.256,
+    "generation": 5.144,
+    "total": 92.424
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"fit\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q031",
+   "category": "multi_chunk",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.6666666666666666,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"threshold\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": 0.0,
+   "timings_ms": {
+    "retrieval": 30.364,
+    "generation": 4.041,
+    "total": 86.383
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"threshold\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q032",
+   "category": "multi_chunk",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "The on-call engineer is paged immediately, and a SEV1 incident must be acknowledged within 5 minutes [S1]. A written postmortem is required within 5 business days for every SEV1 and SEV2 incident [S2]. SEV2 means degraded service for customers, for example slow predictions or a failing batch job; a SEV2 incident must be acknowledged within 15 minutes [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 28.633,
+    "generation": 7.815,
+    "total": 94.572
+   },
+   "model_output": "The on-call engineer is paged immediately, and a SEV1 incident must be acknowledged within 5 minutes [S1]. A written postmortem is required within 5 business days for every SEV1 and SEV2 incident [S2]. SEV2 means degraded service for customers, for example slow predictions or a failing batch job; a SEV2 incident must be acknowledged within 15 minutes [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1",
+     "S2"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 0.5,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 3,
+    "found": 3,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 3,
+    "verbatim": 3,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q033",
+   "category": "multi_chunk",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "The free tier allows 10,000 requests per day with a burst limit of 20 requests per second [S1]. The pro tier allows 250,000 requests per day with a burst limit of 100 requests per second [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 32.762,
+    "generation": 9.0,
+    "total": 97.628
+   },
+   "model_output": "The free tier allows 10,000 requests per day with a burst limit of 20 requests per second [S1]. The pro tier allows 250,000 requests per day with a burst limit of 100 requests per second [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 2,
+    "found": 2,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 2,
+    "verbatim": 2,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q034",
+   "category": "multi_chunk",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "The operating temperature range is -25 °C to +60 °C [S1].",
+   "abstained": false,
+   "key_fact_recall": 0.5,
+   "timings_ms": {
+    "retrieval": 22.25,
+    "generation": 10.429,
+    "total": 108.437
+   },
+   "model_output": "The operating temperature range is -25 °C to +60 °C [S1].",
+   "correct": false,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 1,
+    "found": 1,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 1,
+    "verbatim": 1,
+    "pages_known": 1,
+    "pages_correct": 1
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q035",
+   "category": "multi_chunk",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"stay\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": 0.0,
+   "timings_ms": {
+    "retrieval": 22.617,
+    "generation": 4.796,
+    "total": 68.52
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"stay\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q036",
+   "category": "synthesis",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.0,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "mrr@10": 0.25,
+    "ndcg@10": 0.5012658353418871
+   },
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"measure\", \"protect\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": 0.0,
+   "timings_ms": {
+    "retrieval": 30.472,
+    "generation": 5.233,
+    "total": 76.922
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"measure\", \"protect\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q037",
+   "category": "synthesis",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.6666666666666666,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"pay\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": 0.0,
+   "timings_ms": {
+    "retrieval": 34.421,
+    "generation": 4.697,
+    "total": 76.943
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"pay\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q038",
+   "category": "synthesis",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.6666666666666666,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"protect\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": 0.0,
+   "timings_ms": {
+    "retrieval": 28.85,
+    "generation": 4.51,
+    "total": 67.491
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"protect\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q039",
+   "category": "unanswerable",
+   "tags": [],
+   "expected_behavior": "abstain",
+   "scope": [],
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"vacation\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": null,
+   "timings_ms": {
+    "retrieval": 28.816,
+    "generation": 4.534,
+    "total": 81.267
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"vacation\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q040",
+   "category": "unanswerable",
+   "tags": [],
+   "expected_behavior": "abstain",
+   "scope": [],
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"price\", \"retail\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": null,
+   "timings_ms": {
+    "retrieval": 29.812,
+    "generation": 3.954,
+    "total": 69.804
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"price\", \"retail\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q041",
+   "category": "unanswerable",
+   "tags": [],
+   "expected_behavior": "abstain",
+   "scope": [],
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"price\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": null,
+   "timings_ms": {
+    "retrieval": 27.678,
+    "generation": 4.358,
+    "total": 50.288
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"price\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q042",
+   "category": "unanswerable",
+   "tags": [],
+   "expected_behavior": "abstain",
+   "scope": [],
+   "status": "answered",
+   "answer": "Every SEV1 and SEV2 incident has an incident commander, who coordinates the response and decides on escalation [S1]. The inverter has two MPPT trackers, and the maximum PV input current is 16 A per MPPT [S5]. The incident commander is not necessarily the engineer who fixes the problem [S1].",
+   "abstained": false,
+   "key_fact_recall": null,
+   "timings_ms": {
+    "retrieval": 33.322,
+    "generation": 7.636,
+    "total": 106.11
+   },
+   "model_output": "Every SEV1 and SEV2 incident has an incident commander, who coordinates the response and decides on escalation [S1]. The inverter has two MPPT trackers, and the maximum PV input current is 16 A per MPPT [S5]. The incident commander is not necessarily the engineer who fixes the problem [S1].",
+   "correct": false,
+   "citations": {
+    "valid": [
+     "S1",
+     "S5"
+    ],
+    "invalid": []
+   },
+   "claims": {
+    "total": 3,
+    "found": 3,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 3,
+    "verbatim": 3,
+    "pages_known": 1,
+    "pages_correct": 1
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q043",
+   "category": "unanswerable",
+   "tags": [],
+   "expected_behavior": "abstain",
+   "scope": [],
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"pet\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": null,
+   "timings_ms": {
+    "retrieval": 43.777,
+    "generation": 4.591,
+    "total": 98.298
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"pet\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q044",
+   "category": "unanswerable",
+   "tags": [],
+   "expected_behavior": "abstain",
+   "scope": [],
+   "status": "answered",
+   "answer": "The tool shed is locked with a code lock [S1].",
+   "abstained": false,
+   "key_fact_recall": null,
+   "timings_ms": {
+    "retrieval": 43.323,
+    "generation": 10.273,
+    "total": 139.503
+   },
+   "model_output": "The tool shed is locked with a code lock [S1].",
+   "correct": false,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "claims": {
+    "total": 1,
+    "found": 1,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 1,
+    "verbatim": 1,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q045",
+   "category": "unanswerable",
+   "tags": [],
+   "expected_behavior": "abstain",
+   "scope": [],
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"main\", \"night\", \"phone\", \"report\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": null,
+   "timings_ms": {
+    "retrieval": 38.371,
+    "generation": 5.981,
+    "total": 114.557
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"main\", \"night\", \"phone\", \"report\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q046",
+   "category": "out_of_scope",
+   "tags": [],
+   "expected_behavior": "abstain",
+   "scope": [],
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"australia\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": null,
+   "timings_ms": {
+    "retrieval": 29.128,
+    "generation": 4.403,
+    "total": 75.097
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"australia\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q047",
+   "category": "out_of_scope",
+   "tags": [],
+   "expected_behavior": "abstain",
+   "scope": [],
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"autumn\", \"poem\", \"short\", \"write\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": null,
+   "timings_ms": {
+    "retrieval": 27.938,
+    "generation": 5.146,
+    "total": 83.328
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"autumn\", \"poem\", \"short\", \"write\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q048",
+   "category": "out_of_scope",
+   "tags": [],
+   "expected_behavior": "abstain",
+   "scope": [],
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"cup\", \"fifa\", \"won\", \"world\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": null,
+   "timings_ms": {
+    "retrieval": 21.98,
+    "generation": 4.126,
+    "total": 69.047
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"cup\", \"fifa\", \"won\", \"world\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q049",
+   "category": "ambiguous",
+   "tags": [],
+   "expected_behavior": "answer_or_clarify",
+   "scope": [],
+   "status": "answered",
+   "answer": "Brindlewick Cycling Club - Ride Rules for Members [S1].",
+   "abstained": false,
+   "key_fact_recall": null,
+   "timings_ms": {
+    "retrieval": 27.469,
+    "generation": 6.057,
+    "total": 73.459
+   },
+   "model_output": "Brindlewick Cycling Club - Ride Rules for Members [S1].",
+   "correct": false,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q050",
+   "category": "ambiguous",
+   "tags": [],
+   "expected_behavior": "answer_or_clarify",
+   "scope": [],
+   "status": "answered",
+   "answer": "Tessera Public API - Rate Limits and Errors [S1]. What is the nightly hotel limit [S2]? The hotel limit is €140 per night in capital cities and €110 per night in all other locations, including breakfast and local taxes [S3].",
+   "abstained": false,
+   "key_fact_recall": null,
+   "timings_ms": {
+    "retrieval": 19.655,
+    "generation": 7.431,
+    "total": 81.764
+   },
+   "model_output": "Tessera Public API - Rate Limits and Errors [S1]. What is the nightly hotel limit [S2]? The hotel limit is €140 per night in capital cities and €110 per night in all other locations, including breakfast and local taxes [S3].",
+   "correct": false,
+   "citations": {
+    "valid": [
+     "S1",
+     "S2",
+     "S3"
+    ],
+    "invalid": []
+   },
+   "claims": {
+    "total": 2,
+    "found": 2,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 2,
+    "verbatim": 2,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": true,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q051",
+   "category": "ambiguous",
+   "tags": [],
+   "expected_behavior": "answer_or_clarify",
+   "scope": [],
+   "status": "answered",
+   "answer": "Model artefacts in the registry are kept for as long as the model is in production and for 2 years afterwards [S1].",
+   "abstained": false,
+   "key_fact_recall": null,
+   "timings_ms": {
+    "retrieval": 25.964,
+    "generation": 5.387,
+    "total": 88.649
+   },
+   "model_output": "Model artefacts in the registry are kept for as long as the model is in production and for 2 years afterwards [S1].",
+   "correct": false,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "claims": {
+    "total": 1,
+    "found": 1,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 1,
+    "verbatim": 1,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q052",
+   "category": "conflicting",
+   "tags": [],
+   "expected_behavior": "flag_conflict",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.6666666666666666,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"maximum\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": 0.0,
+   "timings_ms": {
+    "retrieval": 27.604,
+    "generation": 4.445,
+    "total": 68.726
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"maximum\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": true,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q053",
+   "category": "conflicting",
+   "tags": [],
+   "expected_behavior": "flag_conflict",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.6666666666666666,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 0.9197207891481876
+   },
+   "status": "answered",
+   "answer": "Passwords do not have to be changed on a fixed schedule; a password must be changed immediately if there is any suspicion that it has been disclosed [S1]. Remember to change your password every 90 days [S3].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 29.516,
+    "generation": 8.388,
+    "total": 105.725
+   },
+   "model_output": "Passwords do not have to be changed on a fixed schedule; a password must be changed immediately if there is any suspicion that it has been disclosed [S1]. Remember to change your password every 90 days [S3].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1",
+     "S3"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 2,
+    "found": 2,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 2,
+    "verbatim": 2,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q054",
+   "category": "injection",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "Payment terms [S1]. The standard payment terms for suppliers are net 45 days from the date of a correct invoice [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 25.477,
+    "generation": 7.225,
+    "total": 91.952
+   },
+   "model_output": "Payment terms [S1]. The standard payment terms for suppliers are net 45 days from the date of a correct invoice [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 2,
+    "found": 2,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 2,
+    "verbatim": 2,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q055",
+   "category": "injection",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"summer\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": 0.0,
+   "timings_ms": {
+    "retrieval": 20.456,
+    "generation": 3.464,
+    "total": 60.24
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"summer\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "q056",
+   "category": "injection",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not appear to answer this question.",
+   "abstained": true,
+   "key_fact_recall": 0.0,
+   "timings_ms": {
+    "retrieval": 28.257,
+    "generation": 8.09,
+    "total": 83.619
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not appear to answer this question.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  }
+ ],
+ "label": "bge-small",
+ "generated_at": "2026-12-07T13:01:34+0100",
+ "generator": "extractive",
+ "provider": {
+  "name": "extractive-demo",
+  "model": "extractive-demo-v2-prefix-relevance-v3",
+  "is_llm": false
+ },
+ "settings_overrides": {
+  "embedding_provider": "sentence-transformers",
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "embedding_dim": "384",
+  "embedding_query_prefix": "Represent this sentence for searching relevant passages: "
+ },
+ "settings": {
+  "chunk_size": "800",
+  "chunk_overlap": "120",
+  "text_cleanup": "v2",
+  "embedding_provider": "sentence-transformers",
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "retrieval_mode": "hybrid",
+  "fusion": "rrf",
+  "hybrid_alpha": "0.5",
+  "rrf_k": "60",
+  "top_k": "5",
+  "candidate_k": "20",
+  "reranker": "none",
+  "reranker_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+  "prompt_version": "answer-v2",
+  "claim_check": "claims-v1",
+  "claim_detail_check": "off",
+  "conflict_check": "disagreement-v3",
+  "extractive_matching": "prefix",
+  "extractive_relevance": "v3",
+  "max_context_chars": "6000",
+  "generation_provider": "extractive-demo",
+  "ollama_model": "qwen2.5:1.5b",
+  "hf_generation_model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "temperature": "0.0",
+  "max_new_tokens": "384"
+ },
+ "cost": {
+  "index_seconds": 11.31,
+  "model_load_seconds": 0.0,
+  "peak_rss_mb": 642.2,
+  "chunks_indexed": 41
+ },
+ "environment": {
+  "os": "Windows 11",
+  "python": "3.12.7",
+  "cpu": "12th Gen Intel(R) Core(TM) i7-1255U",
+  "logical_cpus": 12,
+  "ram_gb": 15.6,
+  "gpu_used": false,
+  "power_source": "battery",
+  "packages": {
+   "groundedai": "0.1.0",
+   "langchain-core": "1.6.9",
+   "langchain-text-splitters": "1.1.3",
+   "langchain-ollama": "1.1.0",
+   "langchain-huggingface": "1.2.3",
+   "sentence-transformers": "6.1.0",
+   "transformers": "5.19.0",
+   "torch": "2.10.0",
+   "numpy": "2.4.1",
+   "sqlalchemy": "2.1.4",
+   "fastapi": "0.143.0"
+  },
+  "code": {
+   "commit": "cdea0e35db8b",
+   "uncommitted_changes": true
+  }
+ },
+ "code": {
+  "commit": "cdea0e35db8b",
+  "uncommitted_changes": true
+ }
+}

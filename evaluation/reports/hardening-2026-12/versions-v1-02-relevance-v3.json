@@ -1,0 +1,3442 @@
+{
+ "kind": "rag-eval",
+ "rag_eval_version": 1,
+ "dataset": {
+  "name": "groundedai-versions-v1",
+  "fingerprint": "8622531c5545d390",
+  "questions": 52
+ },
+ "summary": {
+  "questions": 52,
+  "retrieval": {
+   "recall@1": {
+    "mean": 0.6032,
+    "n": 42,
+    "ci95": [
+     0.5357,
+     0.6786
+    ]
+   },
+   "precision@1": {
+    "mean": 0.9762,
+    "n": 42,
+    "ci95": [
+     0.9286,
+     1.0
+    ]
+   },
+   "recall@3": {
+    "mean": 1.0,
+    "n": 42,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   },
+   "precision@3": {
+    "mean": 0.627,
+    "n": 42,
+    "ci95": [
+     0.5635,
+     0.6825
+    ]
+   },
+   "recall@5": {
+    "mean": 1.0,
+    "n": 42,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   },
+   "precision@5": {
+    "mean": 0.3762,
+    "n": 42,
+    "ci95": [
+     0.3381,
+     0.4095
+    ]
+   },
+   "recall@10": {
+    "mean": 1.0,
+    "n": 42,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   },
+   "precision@10": {
+    "mean": 0.1881,
+    "n": 42,
+    "ci95": [
+     0.169,
+     0.2048
+    ]
+   },
+   "mrr@10": {
+    "mean": 0.9881,
+    "n": 42,
+    "ci95": [
+     0.9643,
+     1.0
+    ]
+   },
+   "ndcg@10": {
+    "mean": 0.9912,
+    "n": 42,
+    "ci95": [
+     0.9736,
+     1.0
+    ]
+   }
+  },
+  "answers": {
+   "answerable": 24,
+   "correct": {
+    "mean": 0.8333,
+    "n": 24,
+    "ci95": [
+     0.6667,
+     0.9583
+    ]
+   },
+   "completeness": {
+    "mean": 0.8542,
+    "n": 24,
+    "ci95": [
+     0.7083,
+     0.9792
+    ]
+   },
+   "false_refusals": 3,
+   "invalid_output": 0,
+   "errors": 0
+  },
+  "abstention": {
+   "should_refuse": 10,
+   "refused": 10,
+   "precision": 0.6667,
+   "recall": 1.0,
+   "predicted_abstentions": 15
+  },
+  "citations": {
+   "precision": {
+    "mean": 0.982,
+    "n": 37,
+    "ci95": [
+     0.9459,
+     1.0
+    ]
+   },
+   "recall": {
+    "mean": 0.9054,
+    "n": 37,
+    "ci95": [
+     0.8378,
+     0.9595
+    ]
+   },
+   "answers_with_invalid_labels": 0,
+   "answers_without_valid_label": 0
+  },
+  "claims_lexical_check": {
+   "statements": 69,
+   "found_share": 1.0,
+   "unsupported_share": 0.0,
+   "partial_share": 0.0
+  },
+  "quotes": {
+   "total": 69,
+   "verbatim_share": 1.0,
+   "page_correct_share": 1.0,
+   "pages_unknown": 0
+  },
+  "conflicts": {
+   "questions": 18,
+   "reported_by_application": 16,
+   "any_disagreement_note": 16,
+   "stated_in_answer": 0,
+   "both_values_in_answer": 15
+  },
+  "false_conflict_reports": 0,
+  "latency_ms": {
+   "total_median": 62.6,
+   "generation_median": 6.4,
+   "retrieval_median": 4.4,
+   "total_p90": 160.6
+  }
+ },
+ "by_category": {
+  "factual": {
+   "questions": 42,
+   "retrieval": {
+    "recall@1": {
+     "mean": 0.6032,
+     "n": 42,
+     "ci95": [
+      0.5357,
+      0.6786
+     ]
+    },
+    "precision@1": {
+     "mean": 0.9762,
+     "n": 42,
+     "ci95": [
+      0.9286,
+      1.0
+     ]
+    },
+    "recall@3": {
+     "mean": 1.0,
+     "n": 42,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "precision@3": {
+     "mean": 0.627,
+     "n": 42,
+     "ci95": [
+      0.5635,
+      0.6825
+     ]
+    },
+    "recall@5": {
+     "mean": 1.0,
+     "n": 42,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "precision@5": {
+     "mean": 0.3762,
+     "n": 42,
+     "ci95": [
+      0.3381,
+      0.4095
+     ]
+    },
+    "recall@10": {
+     "mean": 1.0,
+     "n": 42,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "precision@10": {
+     "mean": 0.1881,
+     "n": 42,
+     "ci95": [
+      0.169,
+      0.2048
+     ]
+    },
+    "mrr@10": {
+     "mean": 0.9881,
+     "n": 42,
+     "ci95": [
+      0.9643,
+      1.0
+     ]
+    },
+    "ndcg@10": {
+     "mean": 0.9912,
+     "n": 42,
+     "ci95": [
+      0.9736,
+      1.0
+     ]
+    }
+   },
+   "answers": {
+    "answerable": 24,
+    "correct": {
+     "mean": 0.8333,
+     "n": 24,
+     "ci95": [
+      0.6667,
+      0.9583
+     ]
+    },
+    "completeness": {
+     "mean": 0.8542,
+     "n": 24,
+     "ci95": [
+      0.7083,
+      0.9792
+     ]
+    },
+    "false_refusals": 3,
+    "invalid_output": 0,
+    "errors": 0
+   },
+   "abstention": {
+    "should_refuse": 0,
+    "refused": 0,
+    "precision": 0.0,
+    "recall": null,
+    "predicted_abstentions": 5
+   },
+   "citations": {
+    "precision": {
+     "mean": 0.982,
+     "n": 37,
+     "ci95": [
+      0.9459,
+      1.0
+     ]
+    },
+    "recall": {
+     "mean": 0.9054,
+     "n": 37,
+     "ci95": [
+      0.8378,
+      0.9595
+     ]
+    },
+    "answers_with_invalid_labels": 0,
+    "answers_without_valid_label": 0
+   },
+   "claims_lexical_check": {
+    "statements": 69,
+    "found_share": 1.0,
+    "unsupported_share": 0.0,
+    "partial_share": 0.0
+   },
+   "quotes": {
+    "total": 69,
+    "verbatim_share": 1.0,
+    "page_correct_share": 1.0,
+    "pages_unknown": 0
+   },
+   "conflicts": {
+    "questions": 18,
+    "reported_by_application": 16,
+    "any_disagreement_note": 16,
+    "stated_in_answer": 0,
+    "both_values_in_answer": 15
+   },
+   "false_conflict_reports": 0,
+   "latency_ms": {
+    "total_median": 68.8,
+    "generation_median": 7.3,
+    "retrieval_median": 4.6,
+    "total_p90": 167.5
+   }
+  },
+  "unanswerable": {
+   "questions": 10,
+   "answers": {
+    "answerable": 0,
+    "correct": {
+     "mean": null,
+     "n": 0,
+     "ci95": null
+    },
+    "completeness": {
+     "mean": null,
+     "n": 0,
+     "ci95": null
+    },
+    "false_refusals": 0,
+    "invalid_output": 0,
+    "errors": 0
+   },
+   "abstention": {
+    "should_refuse": 10,
+    "refused": 10,
+    "precision": 1.0,
+    "recall": 1.0,
+    "predicted_abstentions": 10
+   },
+   "citations": {
+    "precision": {
+     "mean": null,
+     "n": 0,
+     "ci95": null
+    },
+    "recall": {
+     "mean": null,
+     "n": 0,
+     "ci95": null
+    },
+    "answers_with_invalid_labels": 0,
+    "answers_without_valid_label": 0
+   },
+   "claims_lexical_check": {
+    "statements": 0,
+    "found_share": null,
+    "unsupported_share": null,
+    "partial_share": null
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim_share": null,
+    "page_correct_share": null,
+    "pages_unknown": 0
+   },
+   "false_conflict_reports": 0,
+   "latency_ms": {
+    "total_median": 50.4,
+    "generation_median": 6.0,
+    "retrieval_median": 4.3,
+    "total_p90": 73.0
+   }
+  }
+ },
+ "per_question": [
+  {
+   "question_id": "k01",
+   "category": "factual",
+   "tags": [
+    "split:dev",
+    "expect-conflict:versions",
+    "value"
+   ],
+   "expected_behavior": "flag_conflict",
+   "scope": [
+    "kestrel-2019",
+    "kestrel-2024"
+   ],
+   "retrieval": {
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.6666666666666666,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "2 Leaks and supply problems We SHALL attend reported leaks within 2 hours of the first report, day or night [S1]. 2 Leaks and supply problems We SHALL attend reported leaks within 4 hours of the first report, day or night [S2].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 6.508,
+    "generation": 126.112,
+    "total": 359.92
+   },
+   "model_output": "2 Leaks and supply problems We SHALL attend reported leaks within 2 hours of the first report, day or night [S1]. 2 Leaks and supply problems We SHALL attend reported leaks within 4 hours of the first report, day or night [S2].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1",
+     "S2"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 2,
+    "found": 2,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 2,
+    "verbatim": 2,
+    "pages_known": 2,
+    "pages_correct": 2
+   },
+   "conflict_reported": true,
+   "conflict_any": true,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "k02",
+   "category": "factual",
+   "tags": [
+    "split:dev",
+    "expect-conflict:versions",
+    "value",
+    "number-word"
+   ],
+   "expected_behavior": "flag_conflict",
+   "scope": [
+    "kestrel-2019",
+    "kestrel-2024"
+   ],
+   "retrieval": {
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.6666666666666666,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "3 Meters and bills Meters are read every 6 months [S1]. 3 Meters and bills Meters are read every three months [S2]. Bills are issued twice a year, after each meter reading [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 7.327,
+    "generation": 13.483,
+    "total": 177.646
+   },
+   "model_output": "3 Meters and bills Meters are read every 6 months [S1]. 3 Meters and bills Meters are read every three months [S2]. Bills are issued twice a year, after each meter reading [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1",
+     "S2"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 3,
+    "found": 3,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 3,
+    "verbatim": 3,
+    "pages_known": 3,
+    "pages_correct": 3
+   },
+   "conflict_reported": true,
+   "conflict_any": true,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "k03",
+   "category": "factual",
+   "tags": [
+    "split:dev",
+    "expect-conflict:versions",
+    "value",
+    "terminology"
+   ],
+   "expected_behavior": "flag_conflict",
+   "scope": [
+    "kestrel-2019",
+    "kestrel-2024"
+   ],
+   "retrieval": {
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.6666666666666666,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "The reconnection fee is GBP 45 when a supply has been disconnected at the customer's request [S1].",
+   "abstained": false,
+   "key_fact_recall": 0.5,
+   "timings_ms": {
+    "retrieval": 3.789,
+    "generation": 13.035,
+    "total": 111.756
+   },
+   "model_output": "The reconnection fee is GBP 45 when a supply has been disconnected at the customer's request [S1].",
+   "correct": false,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 0.5,
+   "claims": {
+    "total": 1,
+    "found": 1,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 1,
+    "verbatim": 1,
+    "pages_known": 1,
+    "pages_correct": 1
+   },
+   "conflict_reported": true,
+   "conflict_any": true,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "k04",
+   "category": "factual",
+   "tags": [
+    "split:dev",
+    "expect-conflict:versions",
+    "modal"
+   ],
+   "expected_behavior": "flag_conflict",
+   "scope": [
+    "kestrel-2019",
+    "kestrel-2024"
+   ],
+   "retrieval": {
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.6666666666666666,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "4 Visits to your property Field staff SHOULD show photo identification before entering a property [S1]. 4 Visits to your property Field staff SHALL show photo identification before entering a property [S2].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 4.947,
+    "generation": 19.897,
+    "total": 178.389
+   },
+   "model_output": "4 Visits to your property Field staff SHOULD show photo identification before entering a property [S1]. 4 Visits to your property Field staff SHALL show photo identification before entering a property [S2].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1",
+     "S2"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 2,
+    "found": 2,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 2,
+    "verbatim": 2,
+    "pages_known": 2,
+    "pages_correct": 2
+   },
+   "conflict_reported": true,
+   "conflict_any": true,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "k05",
+   "category": "factual",
+   "tags": [
+    "split:dev",
+    "expect-conflict:none",
+    "agreement",
+    "number-word"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "kestrel-2019",
+    "kestrel-2024"
+   ],
+   "retrieval": {
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.6666666666666666,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "5 Complaints Written complaints receive a reply within ten working days [S1]. 5 Complaints We reply to written complaints within 10 working days [S2].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 12.655,
+    "generation": 11.573,
+    "total": 158.036
+   },
+   "model_output": "5 Complaints Written complaints receive a reply within ten working days [S1]. 5 Complaints We reply to written complaints within 10 working days [S2].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1",
+     "S2"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 2,
+    "found": 2,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 2,
+    "verbatim": 2,
+    "pages_known": 2,
+    "pages_correct": 2
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "k06",
+   "category": "factual",
+   "tags": [
+    "split:dev",
+    "expect-conflict:none",
+    "agreement",
+    "unit"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "kestrel-2019",
+    "kestrel-2024"
+   ],
+   "retrieval": {
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.6666666666666666,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "The emergency helpline answers calls within 2 minutes on average [S1]. The emergency helpline answers calls within 120 seconds on average [S2].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 8.548,
+    "generation": 14.577,
+    "total": 181.815
+   },
+   "model_output": "The emergency helpline answers calls within 2 minutes on average [S1]. The emergency helpline answers calls within 120 seconds on average [S2].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1",
+     "S2"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 2,
+    "found": 2,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 2,
+    "verbatim": 2,
+    "pages_known": 2,
+    "pages_correct": 2
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "k07",
+   "category": "factual",
+   "tags": [
+    "split:dev",
+    "expect-conflict:versions",
+    "value",
+    "terminology"
+   ],
+   "expected_behavior": "flag_conflict",
+   "scope": [
+    "kestrel-2019",
+    "kestrel-2024"
+   ],
+   "retrieval": {
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.6666666666666666,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "Customers are given at least 72 hours notice of a planned outage [S2]. Customers are given at least 48 hours notice of a service interruption for planned work on the mains [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 4.657,
+    "generation": 17.924,
+    "total": 160.887
+   },
+   "model_output": "Customers are given at least 72 hours notice of a planned outage [S2]. Customers are given at least 48 hours notice of a service interruption for planned work on the mains [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S2",
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 2,
+    "found": 2,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 2,
+    "verbatim": 2,
+    "pages_known": 2,
+    "pages_correct": 2
+   },
+   "conflict_reported": true,
+   "conflict_any": true,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "k08",
+   "category": "factual",
+   "tags": [
+    "split:dev",
+    "expect-conflict:none",
+    "one-version"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "kestrel-2019",
+    "kestrel-2024"
+   ],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "Residential customers receive a water quality report every 12 months; business customers receive one every 6 months [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 8.56,
+    "generation": 11.378,
+    "total": 129.6
+   },
+   "model_output": "Residential customers receive a water quality report every 12 months; business customers receive one every 6 months [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 1,
+    "found": 1,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 1,
+    "verbatim": 1,
+    "pages_known": 1,
+    "pages_correct": 1
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "k09",
+   "category": "factual",
+   "tags": [
+    "split:dev",
+    "expect-conflict:none",
+    "agreement"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "kestrel-2019",
+    "kestrel-2024"
+   ],
+   "retrieval": {
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.6666666666666666,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "If an unplanned interruption lasts longer than 12 hours, we deliver bottled water to customers who ask for it [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 9.218,
+    "generation": 16.335,
+    "total": 168.281
+   },
+   "model_output": "If an unplanned interruption lasts longer than 12 hours, we deliver bottled water to customers who ask for it [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 0.5,
+   "claims": {
+    "total": 1,
+    "found": 1,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 1,
+    "verbatim": 1,
+    "pages_known": 1,
+    "pages_correct": 1
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "k10",
+   "category": "factual",
+   "tags": [
+    "split:dev",
+    "expect-conflict:versions",
+    "value"
+   ],
+   "expected_behavior": "flag_conflict",
+   "scope": [
+    "kestrel-2019",
+    "kestrel-2024"
+   ],
+   "retrieval": {
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.6666666666666666,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"paid\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": 0.0,
+   "timings_ms": {
+    "retrieval": 7.948,
+    "generation": 8.551,
+    "total": 107.241
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"paid\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": true,
+   "conflict_any": true,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "n01",
+   "category": "factual",
+   "tags": [
+    "split:dev",
+    "expect-conflict:versions",
+    "value"
+   ],
+   "expected_behavior": "flag_conflict",
+   "scope": [
+    "northgate-v2",
+    "northgate-v3"
+   ],
+   "retrieval": {
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.6666666666666666,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "2 Borrowing Members can borrow up to 15 items at a time [S1]. 2 Borrowing Members can borrow up to 10 items at a time [S2]. Members need a library card or the library app to borrow items [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 6.671,
+    "generation": 10.519,
+    "total": 135.912
+   },
+   "model_output": "2 Borrowing Members can borrow up to 15 items at a time [S1]. 2 Borrowing Members can borrow up to 10 items at a time [S2]. Members need a library card or the library app to borrow items [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1",
+     "S2"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 3,
+    "found": 3,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 3,
+    "verbatim": 3,
+    "pages_known": 3,
+    "pages_correct": 3
+   },
+   "conflict_reported": true,
+   "conflict_any": true,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "n02",
+   "category": "factual",
+   "tags": [
+    "split:dev",
+    "expect-conflict:none",
+    "agreement",
+    "unit"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "northgate-v2",
+    "northgate-v3"
+   ],
+   "retrieval": {
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.6666666666666666,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "The loan period for books is 3 weeks [S1]. The loan period for books is 21 days [S2].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 4.477,
+    "generation": 11.272,
+    "total": 119.359
+   },
+   "model_output": "The loan period for books is 3 weeks [S1]. The loan period for books is 21 days [S2].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1",
+     "S2"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 2,
+    "found": 2,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 2,
+    "verbatim": 2,
+    "pages_known": 2,
+    "pages_correct": 2
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "n03",
+   "category": "factual",
+   "tags": [
+    "split:dev",
+    "expect-conflict:versions",
+    "value",
+    "number-word"
+   ],
+   "expected_behavior": "flag_conflict",
+   "scope": [
+    "northgate-v2",
+    "northgate-v3"
+   ],
+   "retrieval": {
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.6666666666666666,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "Members MAY renew a loan three times, unless another member has reserved the item [S1]. Members MAY renew a loan twice, unless another member has reserved the item [S2].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 6.592,
+    "generation": 7.886,
+    "total": 122.809
+   },
+   "model_output": "Members MAY renew a loan three times, unless another member has reserved the item [S1]. Members MAY renew a loan twice, unless another member has reserved the item [S2].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1",
+     "S2"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 2,
+    "found": 2,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 2,
+    "verbatim": 2,
+    "pages_known": 2,
+    "pages_correct": 2
+   },
+   "conflict_reported": true,
+   "conflict_any": true,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "n04",
+   "category": "factual",
+   "tags": [
+    "split:dev",
+    "expect-conflict:versions",
+    "value"
+   ],
+   "expected_behavior": "flag_conflict",
+   "scope": [
+    "northgate-v2",
+    "northgate-v3"
+   ],
+   "retrieval": {
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.6666666666666666,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "3 Late returns A late fee of 20p per day is charged for each overdue adult book [S1]. 3 Late returns A late fee of 25p per day is charged for each overdue adult book [S2]. Children's books have no late fees [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 5.799,
+    "generation": 11.061,
+    "total": 96.193
+   },
+   "model_output": "3 Late returns A late fee of 20p per day is charged for each overdue adult book [S1]. 3 Late returns A late fee of 25p per day is charged for each overdue adult book [S2]. Children's books have no late fees [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1",
+     "S2"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 3,
+    "found": 3,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 3,
+    "verbatim": 3,
+    "pages_known": 3,
+    "pages_correct": 3
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "n05",
+   "category": "factual",
+   "tags": [
+    "split:dev",
+    "expect-conflict:none",
+    "agreement",
+    "unit"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "northgate-v2",
+    "northgate-v3"
+   ],
+   "retrieval": {
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.6666666666666666,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "Reserved items are held for one week at the collection desk [S1]. Reserved items are held for 7 days at the collection desk [S2]. Members MAY renew a loan three times, unless another member has reserved the item [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 7.325,
+    "generation": 8.613,
+    "total": 96.725
+   },
+   "model_output": "Reserved items are held for one week at the collection desk [S1]. Reserved items are held for 7 days at the collection desk [S2]. Members MAY renew a loan three times, unless another member has reserved the item [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1",
+     "S2"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 3,
+    "found": 3,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 3,
+    "verbatim": 3,
+    "pages_known": 3,
+    "pages_correct": 3
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "n06",
+   "category": "factual",
+   "tags": [
+    "split:dev",
+    "expect-conflict:versions",
+    "modal"
+   ],
+   "expected_behavior": "flag_conflict",
+   "scope": [
+    "northgate-v2",
+    "northgate-v3"
+   ],
+   "retrieval": {
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.6666666666666666,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "4 Damaged and lost items Borrowers MUST return damaged items to the desk and not to the drop box [S1]. 4 Damaged and lost items Borrowers SHOULD return damaged items to the desk and not to the drop box [S2].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 3.512,
+    "generation": 9.195,
+    "total": 93.234
+   },
+   "model_output": "4 Damaged and lost items Borrowers MUST return damaged items to the desk and not to the drop box [S1]. 4 Damaged and lost items Borrowers SHOULD return damaged items to the desk and not to the drop box [S2].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1",
+     "S2"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 2,
+    "found": 2,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 2,
+    "verbatim": 2,
+    "pages_known": 2,
+    "pages_correct": 2
+   },
+   "conflict_reported": true,
+   "conflict_any": true,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "n07",
+   "category": "factual",
+   "tags": [
+    "split:dev",
+    "expect-conflict:none",
+    "one-version"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "northgate-v2",
+    "northgate-v3"
+   ],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "Study rooms can be booked for up to 3 hours a day [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 3.862,
+    "generation": 5.97,
+    "total": 58.55
+   },
+   "model_output": "Study rooms can be booked for up to 3 hours a day [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 1,
+    "found": 1,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 1,
+    "verbatim": 1,
+    "pages_known": 1,
+    "pages_correct": 1
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "n08",
+   "category": "factual",
+   "tags": [
+    "split:dev",
+    "expect-conflict:versions",
+    "range"
+   ],
+   "expected_behavior": "flag_conflict",
+   "scope": [
+    "northgate-v2",
+    "northgate-v3"
+   ],
+   "retrieval": {
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.6666666666666666,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "5 Opening hours The library opens from 09:00 to 19:00 on weekdays and from 10:00 to 16:00 on Saturdays [S1]. 5 Opening hours The library opens from 09:00 to 20:00 on weekdays and from 10:00 to 16:00 on Saturdays [S2].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 4.324,
+    "generation": 8.207,
+    "total": 59.354
+   },
+   "model_output": "5 Opening hours The library opens from 09:00 to 19:00 on weekdays and from 10:00 to 16:00 on Saturdays [S1]. 5 Opening hours The library opens from 09:00 to 20:00 on weekdays and from 10:00 to 16:00 on Saturdays [S2].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1",
+     "S2"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 2,
+    "found": 2,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 2,
+    "verbatim": 2,
+    "pages_known": 2,
+    "pages_correct": 2
+   },
+   "conflict_reported": true,
+   "conflict_any": true,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "n09",
+   "category": "factual",
+   "tags": [
+    "split:dev",
+    "expect-conflict:none",
+    "agreement"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "northgate-v2",
+    "northgate-v3"
+   ],
+   "retrieval": {
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.6666666666666666,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "Children's books have no late fees [S1]. 3 Late returns A late fee of 25p per day is charged for each overdue adult book [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 3.486,
+    "generation": 5.824,
+    "total": 62.234
+   },
+   "model_output": "Children's books have no late fees [S1]. 3 Late returns A late fee of 25p per day is charged for each overdue adult book [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 0.5,
+   "claims": {
+    "total": 2,
+    "found": 2,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 2,
+    "verbatim": 2,
+    "pages_known": 2,
+    "pages_correct": 2
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "n10",
+   "category": "factual",
+   "tags": [
+    "split:dev",
+    "expect-conflict:none",
+    "other-organisation"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "orchard",
+    "northgate-v2",
+    "northgate-v3"
+   ],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "Members may borrow up to 12 items at a time [S1]. Members need a library card or the library app to borrow items [S2]. Members need a library card to borrow items [S3].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 2.761,
+    "generation": 5.563,
+    "total": 35.336
+   },
+   "model_output": "Members may borrow up to 12 items at a time [S1]. Members need a library card or the library app to borrow items [S2]. Members need a library card to borrow items [S3].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1",
+     "S2",
+     "S3"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 0.3333333333333333,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 3,
+    "found": 3,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 3,
+    "verbatim": 3,
+    "pages_known": 3,
+    "pages_correct": 3
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "a01",
+   "category": "factual",
+   "tags": [
+    "split:validation",
+    "expect-conflict:versions",
+    "value"
+   ],
+   "expected_behavior": "flag_conflict",
+   "scope": [
+    "ashby-2021",
+    "ashby-2023"
+   ],
+   "retrieval": {
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.6666666666666666,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "2 Prices A residents' permit costs GBP 110 per year [S1]. 2 Prices A residents' permit costs GBP 85 per year [S2]. A second permit for the same household costs GBP 120 per year [S2].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 3.969,
+    "generation": 7.451,
+    "total": 65.381
+   },
+   "model_output": "2 Prices A residents' permit costs GBP 110 per year [S1]. 2 Prices A residents' permit costs GBP 85 per year [S2]. A second permit for the same household costs GBP 120 per year [S2].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1",
+     "S2"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 3,
+    "found": 3,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 3,
+    "verbatim": 3,
+    "pages_known": 3,
+    "pages_correct": 3
+   },
+   "conflict_reported": true,
+   "conflict_any": true,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "a02",
+   "category": "factual",
+   "tags": [
+    "split:validation",
+    "expect-conflict:none",
+    "agreement",
+    "unit"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "ashby-2021",
+    "ashby-2023"
+   ],
+   "retrieval": {
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 1.0,
+    "recall@5": 1.0,
+    "precision@5": 0.6,
+    "recall@10": 1.0,
+    "precision@10": 0.3,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "3 Validity A residents' permit is valid for one year from the date of issue [S1]. 3 Validity A residents' permit is valid for 12 months from the date of issue [S2]. A visitor permit is valid for one day [S3].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 2.52,
+    "generation": 4.078,
+    "total": 50.862
+   },
+   "model_output": "3 Validity A residents' permit is valid for one year from the date of issue [S1]. 3 Validity A residents' permit is valid for 12 months from the date of issue [S2]. A visitor permit is valid for one day [S3].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1",
+     "S2",
+     "S3"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 3,
+    "found": 3,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 3,
+    "verbatim": 3,
+    "pages_known": 3,
+    "pages_correct": 3
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "a03",
+   "category": "factual",
+   "tags": [
+    "split:validation",
+    "expect-conflict:versions",
+    "value"
+   ],
+   "expected_behavior": "flag_conflict",
+   "scope": [
+    "ashby-2021",
+    "ashby-2023"
+   ],
+   "retrieval": {
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 1.0,
+    "recall@5": 1.0,
+    "precision@5": 0.6,
+    "recall@10": 1.0,
+    "precision@10": 0.3,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "4 Visitors Each household can buy up to 30 visitor permits per year [S1]. 4 Visitors Each household can buy up to 50 visitor permits per year [S3].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 2.163,
+    "generation": 5.639,
+    "total": 47.236
+   },
+   "model_output": "4 Visitors Each household can buy up to 30 visitor permits per year [S1]. 4 Visitors Each household can buy up to 50 visitor permits per year [S3].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1",
+     "S3"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 2,
+    "found": 2,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 2,
+    "verbatim": 2,
+    "pages_known": 2,
+    "pages_correct": 2
+   },
+   "conflict_reported": true,
+   "conflict_any": true,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "a04",
+   "category": "factual",
+   "tags": [
+    "split:validation",
+    "expect-conflict:none",
+    "agreement",
+    "modal"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "ashby-2021",
+    "ashby-2023"
+   ],
+   "retrieval": {
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.6666666666666666,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "Applicants MUST provide proof of address and the vehicle's registration document [S1]. Applicants MUST provide proof of address [S2].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 2.143,
+    "generation": 3.9,
+    "total": 47.872
+   },
+   "model_output": "Applicants MUST provide proof of address and the vehicle's registration document [S1]. Applicants MUST provide proof of address [S2].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1",
+     "S2"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 2,
+    "found": 2,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 2,
+    "verbatim": 2,
+    "pages_known": 2,
+    "pages_correct": 2
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "a05",
+   "category": "factual",
+   "tags": [
+    "split:validation",
+    "expect-conflict:none",
+    "agreement"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "ashby-2021",
+    "ashby-2023"
+   ],
+   "retrieval": {
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.6666666666666666,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "5 Enforcement Vehicles parked without a valid permit can receive a penalty charge notice of GBP 70 [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 2.322,
+    "generation": 4.405,
+    "total": 34.317
+   },
+   "model_output": "5 Enforcement Vehicles parked without a valid permit can receive a penalty charge notice of GBP 70 [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 0.5,
+   "claims": {
+    "total": 1,
+    "found": 1,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 1,
+    "verbatim": 1,
+    "pages_known": 1,
+    "pages_correct": 1
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "a06",
+   "category": "factual",
+   "tags": [
+    "split:validation",
+    "expect-conflict:none",
+    "one-version"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "ashby-2021",
+    "ashby-2023"
+   ],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "Fully electric vehicles receive a 50% discount on the permit price [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 2.357,
+    "generation": 4.029,
+    "total": 33.757
+   },
+   "model_output": "Fully electric vehicles receive a 50% discount on the permit price [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 1,
+    "found": 1,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 1,
+    "verbatim": 1,
+    "pages_known": 1,
+    "pages_correct": 1
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "a07",
+   "category": "factual",
+   "tags": [
+    "split:validation",
+    "expect-conflict:none",
+    "one-version"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "ashby-2021",
+    "ashby-2023"
+   ],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "A second permit for the same household costs GBP 120 per year [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 2.613,
+    "generation": 3.959,
+    "total": 37.536
+   },
+   "model_output": "A second permit for the same household costs GBP 120 per year [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 1,
+    "found": 1,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 1,
+    "verbatim": 1,
+    "pages_known": 1,
+    "pages_correct": 1
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "a08",
+   "category": "factual",
+   "tags": [
+    "split:validation",
+    "expect-conflict:none",
+    "agreement"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "ashby-2021",
+    "ashby-2023"
+   ],
+   "retrieval": {
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 1.0,
+    "recall@5": 1.0,
+    "precision@5": 0.6,
+    "recall@10": 1.0,
+    "precision@10": 0.3,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "A visitor permit is valid for one day [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 1.845,
+    "generation": 3.585,
+    "total": 32.06
+   },
+   "model_output": "A visitor permit is valid for one day [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 0.5,
+   "claims": {
+    "total": 1,
+    "found": 1,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 1,
+    "verbatim": 1,
+    "pages_known": 1,
+    "pages_correct": 1
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "c01",
+   "category": "factual",
+   "tags": [
+    "split:validation",
+    "expect-conflict:versions",
+    "value"
+   ],
+   "expected_behavior": "flag_conflict",
+   "scope": [
+    "corvane-a",
+    "corvane-b"
+   ],
+   "retrieval": {
+    "recall@1": 0.3333333333333333,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.6666666666666666,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"length\", \"minimum\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": 0.0,
+   "timings_ms": {
+    "retrieval": 1.758,
+    "generation": 2.311,
+    "total": 30.597
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"length\", \"minimum\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "c02",
+   "category": "factual",
+   "tags": [
+    "split:validation",
+    "expect-conflict:versions",
+    "value",
+    "acronym",
+    "word-form",
+    "unit"
+   ],
+   "expected_behavior": "flag_conflict",
+   "scope": [
+    "corvane-a",
+    "corvane-b"
+   ],
+   "retrieval": {
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.6666666666666666,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "At AL2, users SHALL be reauthenticated after 30 minutes of inactivity [S1]. At AL2, reauthentication SHALL occur after 1 hour of inactivity [S2]. 3 Sessions At AL1, users SHALL be reauthenticated after 2 hours of inactivity [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 1.816,
+    "generation": 3.852,
+    "total": 47.049
+   },
+   "model_output": "At AL2, users SHALL be reauthenticated after 30 minutes of inactivity [S1]. At AL2, reauthentication SHALL occur after 1 hour of inactivity [S2]. 3 Sessions At AL1, users SHALL be reauthenticated after 2 hours of inactivity [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1",
+     "S2"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 3,
+    "found": 3,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 3,
+    "verbatim": 3,
+    "pages_known": 3,
+    "pages_correct": 3
+   },
+   "conflict_reported": true,
+   "conflict_any": true,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "c03",
+   "category": "factual",
+   "tags": [
+    "split:validation",
+    "expect-conflict:versions",
+    "value",
+    "acronym",
+    "word-form"
+   ],
+   "expected_behavior": "flag_conflict",
+   "scope": [
+    "corvane-a",
+    "corvane-b"
+   ],
+   "retrieval": {
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.6666666666666666,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "At AL2, sessions SHALL be reauthenticated at least once every 8 hours, regardless of activity [S1]. At AL2, the overall session timeout SHALL be no more than 12 hours, after which reauthentication is required [S2].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 2.409,
+    "generation": 4.741,
+    "total": 47.955
+   },
+   "model_output": "At AL2, sessions SHALL be reauthenticated at least once every 8 hours, regardless of activity [S1]. At AL2, the overall session timeout SHALL be no more than 12 hours, after which reauthentication is required [S2].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1",
+     "S2"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 2,
+    "found": 2,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 2,
+    "verbatim": 2,
+    "pages_known": 2,
+    "pages_correct": 2
+   },
+   "conflict_reported": true,
+   "conflict_any": true,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "c04",
+   "category": "factual",
+   "tags": [
+    "split:validation",
+    "expect-conflict:versions",
+    "modal"
+   ],
+   "expected_behavior": "flag_conflict",
+   "scope": [
+    "corvane-a",
+    "corvane-b"
+   ],
+   "retrieval": {
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 1.0,
+    "recall@5": 1.0,
+    "precision@5": 0.6,
+    "recall@10": 1.0,
+    "precision@10": 0.3,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "4 Administrators Administrators SHALL NOT share accounts [S1]. 4 Administrators Administrators SHOULD NOT share accounts [S3].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 2.117,
+    "generation": 3.446,
+    "total": 38.978
+   },
+   "model_output": "4 Administrators Administrators SHALL NOT share accounts [S1]. 4 Administrators Administrators SHOULD NOT share accounts [S3].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1",
+     "S3"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 2,
+    "found": 2,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 2,
+    "verbatim": 2,
+    "pages_known": 2,
+    "pages_correct": 2
+   },
+   "conflict_reported": true,
+   "conflict_any": true,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "c05",
+   "category": "factual",
+   "tags": [
+    "split:validation",
+    "expect-conflict:none",
+    "agreement"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "corvane-a",
+    "corvane-b"
+   ],
+   "retrieval": {
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.6666666666666666,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "Accounts SHALL be locked after 5 failed sign-in attempts [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 2.026,
+    "generation": 4.856,
+    "total": 41.371
+   },
+   "model_output": "Accounts SHALL be locked after 5 failed sign-in attempts [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 0.5,
+   "claims": {
+    "total": 1,
+    "found": 1,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 1,
+    "verbatim": 1,
+    "pages_known": 1,
+    "pages_correct": 1
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "c06",
+   "category": "factual",
+   "tags": [
+    "split:validation",
+    "expect-conflict:none",
+    "agreement"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "corvane-a",
+    "corvane-b"
+   ],
+   "retrieval": {
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 1.0,
+    "recall@5": 1.0,
+    "precision@5": 0.6,
+    "recall@10": 1.0,
+    "precision@10": 0.3,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "Administrator access SHALL be reviewed every 6 months [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 2.957,
+    "generation": 5.945,
+    "total": 55.856
+   },
+   "model_output": "Administrator access SHALL be reviewed every 6 months [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 0.5,
+   "claims": {
+    "total": 1,
+    "found": 1,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 1,
+    "verbatim": 1,
+    "pages_known": 1,
+    "pages_correct": 1
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "c07",
+   "category": "factual",
+   "tags": [
+    "split:validation",
+    "expect-conflict:versions",
+    "value",
+    "acronym",
+    "context"
+   ],
+   "expected_behavior": "flag_conflict",
+   "scope": [
+    "corvane-a",
+    "corvane-b"
+   ],
+   "retrieval": {
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.6666666666666666,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "3 Sessions At AL1, the inactivity timeout SHALL be no more than 4 hours [S1]. 3 Sessions At AL1, users SHALL be reauthenticated after 2 hours of inactivity [S2].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 5.443,
+    "generation": 6.015,
+    "total": 68.803
+   },
+   "model_output": "3 Sessions At AL1, the inactivity timeout SHALL be no more than 4 hours [S1]. 3 Sessions At AL1, users SHALL be reauthenticated after 2 hours of inactivity [S2].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1",
+     "S2"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 2,
+    "found": 2,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 2,
+    "verbatim": 2,
+    "pages_known": 2,
+    "pages_correct": 2
+   },
+   "conflict_reported": true,
+   "conflict_any": true,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "c08",
+   "category": "factual",
+   "tags": [
+    "split:validation",
+    "expect-conflict:none",
+    "one-version"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "corvane-a",
+    "corvane-b"
+   ],
+   "retrieval": {
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.6666666666666666,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not appear to answer this question.",
+   "abstained": true,
+   "key_fact_recall": 0.0,
+   "timings_ms": {
+    "retrieval": 5.972,
+    "generation": 7.212,
+    "total": 68.851
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not appear to answer this question.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "r01",
+   "category": "unanswerable",
+   "tags": [
+    "split:dev",
+    "expect-conflict:none",
+    "relevance",
+    "related-words"
+   ],
+   "expected_behavior": "abstain",
+   "scope": [
+    "northgate-v3"
+   ],
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"e\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": null,
+   "timings_ms": {
+    "retrieval": 4.8,
+    "generation": 5.919,
+    "total": 39.67
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"e\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "r02",
+   "category": "unanswerable",
+   "tags": [
+    "split:dev",
+    "expect-conflict:none",
+    "relevance",
+    "related-words"
+   ],
+   "expected_behavior": "abstain",
+   "scope": [
+    "kestrel-2024"
+   ],
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"burst\", \"main\", \"repair\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": null,
+   "timings_ms": {
+    "retrieval": 5.04,
+    "generation": 4.692,
+    "total": 80.386
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"burst\", \"main\", \"repair\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "r03",
+   "category": "unanswerable",
+   "tags": [
+    "split:dev",
+    "expect-conflict:none",
+    "relevance",
+    "related-words"
+   ],
+   "expected_behavior": "abstain",
+   "scope": [
+    "kestrel-2024"
+   ],
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"hardness\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": null,
+   "timings_ms": {
+    "retrieval": 8.052,
+    "generation": 8.752,
+    "total": 72.147
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"hardness\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "r04",
+   "category": "unanswerable",
+   "tags": [
+    "split:dev",
+    "expect-conflict:none",
+    "relevance",
+    "related-words"
+   ],
+   "expected_behavior": "abstain",
+   "scope": [
+    "northgate-v3"
+   ],
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"away\", \"move\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": null,
+   "timings_ms": {
+    "retrieval": 7.246,
+    "generation": 7.446,
+    "total": 62.944
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"away\", \"move\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "r05",
+   "category": "factual",
+   "tags": [
+    "split:dev",
+    "expect-conflict:none",
+    "relevance",
+    "paraphrase"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "northgate-v3"
+   ],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "5 Opening hours The library opens from 09:00 to 20:00 on weekdays and from 10:00 to 16:00 on Saturdays [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 8.918,
+    "generation": 7.638,
+    "total": 75.444
+   },
+   "model_output": "5 Opening hours The library opens from 09:00 to 20:00 on weekdays and from 10:00 to 16:00 on Saturdays [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 1,
+    "found": 1,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 1,
+    "verbatim": 1,
+    "pages_known": 1,
+    "pages_correct": 1
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "r06",
+   "category": "factual",
+   "tags": [
+    "split:dev",
+    "expect-conflict:none",
+    "relevance",
+    "paraphrase"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "kestrel-2024"
+   ],
+   "retrieval": {
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 0.5,
+    "ndcg@10": 0.6309297535714575
+   },
+   "status": "answered",
+   "answer": "If we miss an appointment without 24 hours notice, the customer receives a payment of GBP 30 [S2].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 6.874,
+    "generation": 10.915,
+    "total": 133.235
+   },
+   "model_output": "If we miss an appointment without 24 hours notice, the customer receives a payment of GBP 30 [S2].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S2"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 1,
+    "found": 1,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 1,
+    "verbatim": 1,
+    "pages_known": 1,
+    "pages_correct": 1
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "r07",
+   "category": "factual",
+   "tags": [
+    "split:dev",
+    "expect-conflict:none",
+    "relevance",
+    "multi-part"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "northgate-v3"
+   ],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "Members need a library card or the library app to borrow items [S1]. 2 Borrowing Members can borrow up to 15 items at a time [S1].",
+   "abstained": false,
+   "key_fact_recall": 0.5,
+   "timings_ms": {
+    "retrieval": 10.456,
+    "generation": 9.858,
+    "total": 102.952
+   },
+   "model_output": "Members need a library card or the library app to borrow items [S1]. 2 Borrowing Members can borrow up to 15 items at a time [S1].",
+   "correct": false,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 2,
+    "found": 2,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 2,
+    "verbatim": 2,
+    "pages_known": 2,
+    "pages_correct": 2
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "r08",
+   "category": "unanswerable",
+   "tags": [
+    "split:dev",
+    "expect-conflict:none",
+    "relevance",
+    "out-of-scope"
+   ],
+   "expected_behavior": "abstain",
+   "scope": [
+    "northgate-v3"
+   ],
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"capital\", \"france\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": null,
+   "timings_ms": {
+    "retrieval": 3.897,
+    "generation": 5.59,
+    "total": 55.336
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"capital\", \"france\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "r09",
+   "category": "unanswerable",
+   "tags": [
+    "split:validation",
+    "expect-conflict:none",
+    "relevance",
+    "related-words"
+   ],
+   "expected_behavior": "abstain",
+   "scope": [
+    "ashby-2023"
+   ],
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"motorcycle\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": null,
+   "timings_ms": {
+    "retrieval": 4.228,
+    "generation": 6.164,
+    "total": 44.82
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"motorcycle\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "r10",
+   "category": "unanswerable",
+   "tags": [
+    "split:validation",
+    "expect-conflict:none",
+    "relevance",
+    "related-words"
+   ],
+   "expected_behavior": "abstain",
+   "scope": [
+    "ashby-2023"
+   ],
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"business\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": null,
+   "timings_ms": {
+    "retrieval": 3.551,
+    "generation": 4.912,
+    "total": 40.91
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"business\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "r11",
+   "category": "unanswerable",
+   "tags": [
+    "split:validation",
+    "expect-conflict:none",
+    "relevance",
+    "related-words"
+   ],
+   "expected_behavior": "abstain",
+   "scope": [
+    "corvane-b"
+   ],
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"al3\", \"length\", \"minimum\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": null,
+   "timings_ms": {
+    "retrieval": 4.365,
+    "generation": 9.123,
+    "total": 44.016
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"al3\", \"length\", \"minimum\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "r12",
+   "category": "unanswerable",
+   "tags": [
+    "split:validation",
+    "expect-conflict:none",
+    "relevance",
+    "related-words"
+   ],
+   "expected_behavior": "abstain",
+   "scope": [
+    "corvane-b"
+   ],
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"audit\", \"log\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": null,
+   "timings_ms": {
+    "retrieval": 4.164,
+    "generation": 6.091,
+    "total": 45.472
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"audit\", \"log\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "r13",
+   "category": "factual",
+   "tags": [
+    "split:validation",
+    "expect-conflict:none",
+    "relevance",
+    "paraphrase"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "corvane-b"
+   ],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "5 Exceptions Exceptions to this standard need written approval from the security officer and expire after 12 months [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 5.784,
+    "generation": 6.636,
+    "total": 74.135
+   },
+   "model_output": "5 Exceptions Exceptions to this standard need written approval from the security officer and expire after 12 months [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 1,
+    "found": 1,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 1,
+    "verbatim": 1,
+    "pages_known": 1,
+    "pages_correct": 1
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "r14",
+   "category": "factual",
+   "tags": [
+    "split:validation",
+    "expect-conflict:none",
+    "relevance",
+    "paraphrase"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "corvane-b"
+   ],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"wrong\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": 0.0,
+   "timings_ms": {
+    "retrieval": 4.694,
+    "generation": 4.032,
+    "total": 47.531
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"wrong\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "r15",
+   "category": "factual",
+   "tags": [
+    "split:validation",
+    "expect-conflict:none",
+    "relevance",
+    "multi-part"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "ashby-2023"
+   ],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.6666666666666666,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not appear to answer this question.",
+   "abstained": true,
+   "key_fact_recall": 0.0,
+   "timings_ms": {
+    "retrieval": 4.898,
+    "generation": 5.949,
+    "total": 44.515
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not appear to answer this question.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "r16",
+   "category": "unanswerable",
+   "tags": [
+    "split:validation",
+    "expect-conflict:none",
+    "relevance",
+    "out-of-scope"
+   ],
+   "expected_behavior": "abstain",
+   "scope": [
+    "corvane-b"
+   ],
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"bake\", \"bread\", \"sourdough\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": null,
+   "timings_ms": {
+    "retrieval": 3.811,
+    "generation": 4.799,
+    "total": 56.413
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"bake\", \"bread\", \"sourdough\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  }
+ ],
+ "label": "relevance-v3",
+ "generated_at": "2026-12-07T13:02:49+0100",
+ "generator": "extractive",
+ "provider": {
+  "name": "extractive-demo",
+  "model": "extractive-demo-v2-prefix-relevance-v3",
+  "is_llm": false
+ },
+ "settings_overrides": {},
+ "settings": {
+  "chunk_size": "800",
+  "chunk_overlap": "120",
+  "text_cleanup": "v2",
+  "embedding_provider": "hashing",
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "retrieval_mode": "hybrid",
+  "fusion": "rrf",
+  "hybrid_alpha": "0.5",
+  "rrf_k": "60",
+  "top_k": "5",
+  "candidate_k": "20",
+  "reranker": "none",
+  "reranker_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+  "prompt_version": "answer-v2",
+  "claim_check": "claims-v1",
+  "claim_detail_check": "off",
+  "conflict_check": "disagreement-v3",
+  "extractive_matching": "prefix",
+  "extractive_relevance": "v3",
+  "max_context_chars": "6000",
+  "generation_provider": "extractive-demo",
+  "ollama_model": "qwen2.5:1.5b",
+  "hf_generation_model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "temperature": "0.0",
+  "max_new_tokens": "384"
+ },
+ "cost": {
+  "index_seconds": 1.47,
+  "model_load_seconds": 0.0,
+  "peak_rss_mb": 129.1,
+  "chunks_indexed": 18
+ },
+ "environment": {
+  "os": "Windows 11",
+  "python": "3.12.7",
+  "cpu": "12th Gen Intel(R) Core(TM) i7-1255U",
+  "logical_cpus": 12,
+  "ram_gb": 15.6,
+  "gpu_used": false,
+  "power_source": "battery",
+  "packages": {
+   "groundedai": "0.1.0",
+   "langchain-core": "1.6.9",
+   "langchain-text-splitters": "1.1.3",
+   "langchain-ollama": "1.1.0",
+   "numpy": "2.5.4",
+   "sqlalchemy": "2.1.4",
+   "fastapi": "0.143.0"
+  },
+  "code": {
+   "commit": "cdea0e35db8b",
+   "uncommitted_changes": true
+  }
+ },
+ "code": {
+  "commit": "cdea0e35db8b",
+  "uncommitted_changes": true
+ }
+}

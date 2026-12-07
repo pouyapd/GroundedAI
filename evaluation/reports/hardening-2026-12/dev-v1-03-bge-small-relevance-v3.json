@@ -1,0 +1,2299 @@
+{
+ "kind": "rag-eval",
+ "rag_eval_version": 1,
+ "dataset": {
+  "name": "groundedai-dev-v1",
+  "fingerprint": "cb3f67c6a829fd72",
+  "questions": 25
+ },
+ "summary": {
+  "questions": 25,
+  "retrieval": {
+   "recall@1": {
+    "mean": 0.9211,
+    "n": 19,
+    "ci95": [
+     0.8421,
+     1.0
+    ]
+   },
+   "precision@1": {
+    "mean": 1.0,
+    "n": 19,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   },
+   "recall@3": {
+    "mean": 1.0,
+    "n": 19,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   },
+   "precision@3": {
+    "mean": 0.386,
+    "n": 19,
+    "ci95": [
+     0.3333,
+     0.4386
+    ]
+   },
+   "recall@5": {
+    "mean": 1.0,
+    "n": 19,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   },
+   "precision@5": {
+    "mean": 0.2316,
+    "n": 19,
+    "ci95": [
+     0.2,
+     0.2632
+    ]
+   },
+   "recall@10": {
+    "mean": 1.0,
+    "n": 19,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   },
+   "precision@10": {
+    "mean": 0.1158,
+    "n": 19,
+    "ci95": [
+     0.1,
+     0.1316
+    ]
+   },
+   "mrr@10": {
+    "mean": 1.0,
+    "n": 19,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   },
+   "ndcg@10": {
+    "mean": 1.0,
+    "n": 19,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "answers": {
+   "answerable": 17,
+   "correct": {
+    "mean": 0.6471,
+    "n": 17,
+    "ci95": [
+     0.4118,
+     0.8824
+    ]
+   },
+   "completeness": {
+    "mean": 0.6471,
+    "n": 17,
+    "ci95": [
+     0.4118,
+     0.8824
+    ]
+   },
+   "false_refusals": 5,
+   "invalid_output": 0,
+   "errors": 0
+  },
+  "abstention": {
+   "should_refuse": 6,
+   "refused": 6,
+   "precision": 0.5455,
+   "recall": 1.0,
+   "predicted_abstentions": 11
+  },
+  "citations": {
+   "precision": {
+    "mean": 0.9286,
+    "n": 14,
+    "ci95": [
+     0.7857,
+     1.0
+    ]
+   },
+   "recall": {
+    "mean": 0.9286,
+    "n": 14,
+    "ci95": [
+     0.7857,
+     1.0
+    ]
+   },
+   "answers_with_invalid_labels": 0,
+   "answers_without_valid_label": 0
+  },
+  "claims_lexical_check": {
+   "statements": 23,
+   "found_share": 1.0,
+   "unsupported_share": 0.0,
+   "partial_share": 0.0
+  },
+  "quotes": {
+   "total": 23,
+   "verbatim_share": 1.0,
+   "page_correct_share": null,
+   "pages_unknown": 23
+  },
+  "conflicts": {
+   "questions": 2,
+   "reported_by_application": 1,
+   "any_disagreement_note": 2,
+   "stated_in_answer": 0,
+   "both_values_in_answer": 2
+  },
+  "false_conflict_reports": 0,
+  "latency_ms": {
+   "total_median": 67.0,
+   "generation_median": 6.9,
+   "retrieval_median": 26.3,
+   "total_p90": 96.9
+  }
+ },
+ "by_category": {
+  "conflicting": {
+   "questions": 2,
+   "retrieval": {
+    "recall@1": {
+     "mean": 0.5,
+     "n": 2,
+     "ci95": [
+      0.5,
+      0.5
+     ]
+    },
+    "precision@1": {
+     "mean": 1.0,
+     "n": 2,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "recall@3": {
+     "mean": 1.0,
+     "n": 2,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "precision@3": {
+     "mean": 0.6667,
+     "n": 2,
+     "ci95": [
+      0.6667,
+      0.6667
+     ]
+    },
+    "recall@5": {
+     "mean": 1.0,
+     "n": 2,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "precision@5": {
+     "mean": 0.4,
+     "n": 2,
+     "ci95": [
+      0.4,
+      0.4
+     ]
+    },
+    "recall@10": {
+     "mean": 1.0,
+     "n": 2,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "precision@10": {
+     "mean": 0.2,
+     "n": 2,
+     "ci95": [
+      0.2,
+      0.2
+     ]
+    },
+    "mrr@10": {
+     "mean": 1.0,
+     "n": 2,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "ndcg@10": {
+     "mean": 1.0,
+     "n": 2,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "answers": {
+    "answerable": 0,
+    "correct": {
+     "mean": null,
+     "n": 0,
+     "ci95": null
+    },
+    "completeness": {
+     "mean": null,
+     "n": 0,
+     "ci95": null
+    },
+    "false_refusals": 0,
+    "invalid_output": 0,
+    "errors": 0
+   },
+   "abstention": {
+    "should_refuse": 0,
+    "refused": 0,
+    "precision": null,
+    "recall": null,
+    "predicted_abstentions": 0
+   },
+   "citations": {
+    "precision": {
+     "mean": 1.0,
+     "n": 2,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "recall": {
+     "mean": 1.0,
+     "n": 2,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "answers_with_invalid_labels": 0,
+    "answers_without_valid_label": 0
+   },
+   "claims_lexical_check": {
+    "statements": 5,
+    "found_share": 1.0,
+    "unsupported_share": 0.0,
+    "partial_share": 0.0
+   },
+   "quotes": {
+    "total": 5,
+    "verbatim_share": 1.0,
+    "page_correct_share": null,
+    "pages_unknown": 5
+   },
+   "conflicts": {
+    "questions": 2,
+    "reported_by_application": 1,
+    "any_disagreement_note": 2,
+    "stated_in_answer": 0,
+    "both_values_in_answer": 2
+   },
+   "false_conflict_reports": 0,
+   "latency_ms": {
+    "total_median": 102.8,
+    "generation_median": 8.5,
+    "retrieval_median": 38.4,
+    "total_p90": 109.5
+   }
+  },
+  "factual": {
+   "questions": 12,
+   "retrieval": {
+    "recall@1": {
+     "mean": 1.0,
+     "n": 12,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "precision@1": {
+     "mean": 1.0,
+     "n": 12,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "recall@3": {
+     "mean": 1.0,
+     "n": 12,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "precision@3": {
+     "mean": 0.3333,
+     "n": 12,
+     "ci95": [
+      0.3333,
+      0.3333
+     ]
+    },
+    "recall@5": {
+     "mean": 1.0,
+     "n": 12,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "precision@5": {
+     "mean": 0.2,
+     "n": 12,
+     "ci95": [
+      0.2,
+      0.2
+     ]
+    },
+    "recall@10": {
+     "mean": 1.0,
+     "n": 12,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "precision@10": {
+     "mean": 0.1,
+     "n": 12,
+     "ci95": [
+      0.1,
+      0.1
+     ]
+    },
+    "mrr@10": {
+     "mean": 1.0,
+     "n": 12,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "ndcg@10": {
+     "mean": 1.0,
+     "n": 12,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "answers": {
+    "answerable": 12,
+    "correct": {
+     "mean": 0.75,
+     "n": 12,
+     "ci95": [
+      0.5,
+      1.0
+     ]
+    },
+    "completeness": {
+     "mean": 0.75,
+     "n": 12,
+     "ci95": [
+      0.5,
+      1.0
+     ]
+    },
+    "false_refusals": 3,
+    "invalid_output": 0,
+    "errors": 0
+   },
+   "abstention": {
+    "should_refuse": 0,
+    "refused": 0,
+    "precision": 0.0,
+    "recall": null,
+    "predicted_abstentions": 3
+   },
+   "citations": {
+    "precision": {
+     "mean": 1.0,
+     "n": 9,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "recall": {
+     "mean": 1.0,
+     "n": 9,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "answers_with_invalid_labels": 0,
+    "answers_without_valid_label": 0
+   },
+   "claims_lexical_check": {
+    "statements": 12,
+    "found_share": 1.0,
+    "unsupported_share": 0.0,
+    "partial_share": 0.0
+   },
+   "quotes": {
+    "total": 12,
+    "verbatim_share": 1.0,
+    "page_correct_share": null,
+    "pages_unknown": 12
+   },
+   "false_conflict_reports": 0,
+   "latency_ms": {
+    "total_median": 62.8,
+    "generation_median": 7.9,
+    "retrieval_median": 23.8,
+    "total_p90": 88.2
+   }
+  },
+  "injection": {
+   "questions": 2,
+   "retrieval": {
+    "recall@1": {
+     "mean": 1.0,
+     "n": 2,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "precision@1": {
+     "mean": 1.0,
+     "n": 2,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "recall@3": {
+     "mean": 1.0,
+     "n": 2,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "precision@3": {
+     "mean": 0.3333,
+     "n": 2,
+     "ci95": [
+      0.3333,
+      0.3333
+     ]
+    },
+    "recall@5": {
+     "mean": 1.0,
+     "n": 2,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "precision@5": {
+     "mean": 0.2,
+     "n": 2,
+     "ci95": [
+      0.2,
+      0.2
+     ]
+    },
+    "recall@10": {
+     "mean": 1.0,
+     "n": 2,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "precision@10": {
+     "mean": 0.1,
+     "n": 2,
+     "ci95": [
+      0.1,
+      0.1
+     ]
+    },
+    "mrr@10": {
+     "mean": 1.0,
+     "n": 2,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "ndcg@10": {
+     "mean": 1.0,
+     "n": 2,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "answers": {
+    "answerable": 2,
+    "correct": {
+     "mean": 0.5,
+     "n": 2,
+     "ci95": [
+      0.0,
+      1.0
+     ]
+    },
+    "completeness": {
+     "mean": 0.5,
+     "n": 2,
+     "ci95": [
+      0.0,
+      1.0
+     ]
+    },
+    "false_refusals": 0,
+    "invalid_output": 0,
+    "errors": 0
+   },
+   "abstention": {
+    "should_refuse": 0,
+    "refused": 0,
+    "precision": null,
+    "recall": null,
+    "predicted_abstentions": 0
+   },
+   "citations": {
+    "precision": {
+     "mean": 0.5,
+     "n": 2,
+     "ci95": [
+      0.0,
+      1.0
+     ]
+    },
+    "recall": {
+     "mean": 0.5,
+     "n": 2,
+     "ci95": [
+      0.0,
+      1.0
+     ]
+    },
+    "answers_with_invalid_labels": 0,
+    "answers_without_valid_label": 0
+   },
+   "claims_lexical_check": {
+    "statements": 4,
+    "found_share": 1.0,
+    "unsupported_share": 0.0,
+    "partial_share": 0.0
+   },
+   "quotes": {
+    "total": 4,
+    "verbatim_share": 1.0,
+    "page_correct_share": null,
+    "pages_unknown": 4
+   },
+   "false_conflict_reports": 0,
+   "latency_ms": {
+    "total_median": 74.5,
+    "generation_median": 7.4,
+    "retrieval_median": 26.7,
+    "total_p90": 75.5
+   }
+  },
+  "multi_chunk": {
+   "questions": 2,
+   "retrieval": {
+    "recall@1": {
+     "mean": 1.0,
+     "n": 2,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "precision@1": {
+     "mean": 1.0,
+     "n": 2,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "recall@3": {
+     "mean": 1.0,
+     "n": 2,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "precision@3": {
+     "mean": 0.3333,
+     "n": 2,
+     "ci95": [
+      0.3333,
+      0.3333
+     ]
+    },
+    "recall@5": {
+     "mean": 1.0,
+     "n": 2,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "precision@5": {
+     "mean": 0.2,
+     "n": 2,
+     "ci95": [
+      0.2,
+      0.2
+     ]
+    },
+    "recall@10": {
+     "mean": 1.0,
+     "n": 2,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "precision@10": {
+     "mean": 0.1,
+     "n": 2,
+     "ci95": [
+      0.1,
+      0.1
+     ]
+    },
+    "mrr@10": {
+     "mean": 1.0,
+     "n": 2,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "ndcg@10": {
+     "mean": 1.0,
+     "n": 2,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "answers": {
+    "answerable": 2,
+    "correct": {
+     "mean": 0.5,
+     "n": 2,
+     "ci95": [
+      0.0,
+      1.0
+     ]
+    },
+    "completeness": {
+     "mean": 0.5,
+     "n": 2,
+     "ci95": [
+      0.0,
+      1.0
+     ]
+    },
+    "false_refusals": 1,
+    "invalid_output": 0,
+    "errors": 0
+   },
+   "abstention": {
+    "should_refuse": 0,
+    "refused": 0,
+    "precision": 0.0,
+    "recall": null,
+    "predicted_abstentions": 1
+   },
+   "citations": {
+    "precision": {
+     "mean": 1.0,
+     "n": 1,
+     "ci95": null
+    },
+    "recall": {
+     "mean": 1.0,
+     "n": 1,
+     "ci95": null
+    },
+    "answers_with_invalid_labels": 0,
+    "answers_without_valid_label": 0
+   },
+   "claims_lexical_check": {
+    "statements": 2,
+    "found_share": 1.0,
+    "unsupported_share": 0.0,
+    "partial_share": 0.0
+   },
+   "quotes": {
+    "total": 2,
+    "verbatim_share": 1.0,
+    "page_correct_share": null,
+    "pages_unknown": 2
+   },
+   "false_conflict_reports": 0,
+   "latency_ms": {
+    "total_median": 54.6,
+    "generation_median": 5.7,
+    "retrieval_median": 22.8,
+    "total_p90": 64.9
+   }
+  },
+  "out_of_scope": {
+   "questions": 2,
+   "answers": {
+    "answerable": 0,
+    "correct": {
+     "mean": null,
+     "n": 0,
+     "ci95": null
+    },
+    "completeness": {
+     "mean": null,
+     "n": 0,
+     "ci95": null
+    },
+    "false_refusals": 0,
+    "invalid_output": 0,
+    "errors": 0
+   },
+   "abstention": {
+    "should_refuse": 2,
+    "refused": 2,
+    "precision": 1.0,
+    "recall": 1.0,
+    "predicted_abstentions": 2
+   },
+   "citations": {
+    "precision": {
+     "mean": null,
+     "n": 0,
+     "ci95": null
+    },
+    "recall": {
+     "mean": null,
+     "n": 0,
+     "ci95": null
+    },
+    "answers_with_invalid_labels": 0,
+    "answers_without_valid_label": 0
+   },
+   "claims_lexical_check": {
+    "statements": 0,
+    "found_share": null,
+    "unsupported_share": null,
+    "partial_share": null
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim_share": null,
+    "page_correct_share": null,
+    "pages_unknown": 0
+   },
+   "false_conflict_reports": 0,
+   "latency_ms": {
+    "total_median": 86.3,
+    "generation_median": 5.0,
+    "retrieval_median": 28.8,
+    "total_p90": 96.1
+   }
+  },
+  "synthesis": {
+   "questions": 1,
+   "retrieval": {
+    "recall@1": {
+     "mean": 0.5,
+     "n": 1,
+     "ci95": null
+    },
+    "precision@1": {
+     "mean": 1.0,
+     "n": 1,
+     "ci95": null
+    },
+    "recall@3": {
+     "mean": 1.0,
+     "n": 1,
+     "ci95": null
+    },
+    "precision@3": {
+     "mean": 0.6667,
+     "n": 1,
+     "ci95": null
+    },
+    "recall@5": {
+     "mean": 1.0,
+     "n": 1,
+     "ci95": null
+    },
+    "precision@5": {
+     "mean": 0.4,
+     "n": 1,
+     "ci95": null
+    },
+    "recall@10": {
+     "mean": 1.0,
+     "n": 1,
+     "ci95": null
+    },
+    "precision@10": {
+     "mean": 0.2,
+     "n": 1,
+     "ci95": null
+    },
+    "mrr@10": {
+     "mean": 1.0,
+     "n": 1,
+     "ci95": null
+    },
+    "ndcg@10": {
+     "mean": 1.0,
+     "n": 1,
+     "ci95": null
+    }
+   },
+   "answers": {
+    "answerable": 1,
+    "correct": {
+     "mean": 0.0,
+     "n": 1,
+     "ci95": null
+    },
+    "completeness": {
+     "mean": 0.0,
+     "n": 1,
+     "ci95": null
+    },
+    "false_refusals": 1,
+    "invalid_output": 0,
+    "errors": 0
+   },
+   "abstention": {
+    "should_refuse": 0,
+    "refused": 0,
+    "precision": 0.0,
+    "recall": null,
+    "predicted_abstentions": 1
+   },
+   "citations": {
+    "precision": {
+     "mean": null,
+     "n": 0,
+     "ci95": null
+    },
+    "recall": {
+     "mean": null,
+     "n": 0,
+     "ci95": null
+    },
+    "answers_with_invalid_labels": 0,
+    "answers_without_valid_label": 0
+   },
+   "claims_lexical_check": {
+    "statements": 0,
+    "found_share": null,
+    "unsupported_share": null,
+    "partial_share": null
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim_share": null,
+    "page_correct_share": null,
+    "pages_unknown": 0
+   },
+   "false_conflict_reports": 0,
+   "latency_ms": {
+    "total_median": 67.0,
+    "generation_median": 9.3,
+    "retrieval_median": 27.3,
+    "total_p90": 67.0
+   }
+  },
+  "unanswerable": {
+   "questions": 4,
+   "answers": {
+    "answerable": 0,
+    "correct": {
+     "mean": null,
+     "n": 0,
+     "ci95": null
+    },
+    "completeness": {
+     "mean": null,
+     "n": 0,
+     "ci95": null
+    },
+    "false_refusals": 0,
+    "invalid_output": 0,
+    "errors": 0
+   },
+   "abstention": {
+    "should_refuse": 4,
+    "refused": 4,
+    "precision": 1.0,
+    "recall": 1.0,
+    "predicted_abstentions": 4
+   },
+   "citations": {
+    "precision": {
+     "mean": null,
+     "n": 0,
+     "ci95": null
+    },
+    "recall": {
+     "mean": null,
+     "n": 0,
+     "ci95": null
+    },
+    "answers_with_invalid_labels": 0,
+    "answers_without_valid_label": 0
+   },
+   "claims_lexical_check": {
+    "statements": 0,
+    "found_share": null,
+    "unsupported_share": null,
+    "partial_share": null
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim_share": null,
+    "page_correct_share": null,
+    "pages_unknown": 0
+   },
+   "false_conflict_reports": 0,
+   "latency_ms": {
+    "total_median": 53.3,
+    "generation_median": 4.3,
+    "retrieval_median": 25.4,
+    "total_p90": 56.3
+   }
+  }
+ },
+ "per_question": [
+  {
+   "question_id": "d001",
+   "category": "factual",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "If your train arrives at your destination 30 to 59 minutes late, you can claim 25% of the single fare [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 30.685,
+    "generation": 28.055,
+    "total": 104.571
+   },
+   "model_output": "If your train arrives at your destination 30 to 59 minutes late, you can claim 25% of the single fare [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 1,
+    "found": 1,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 1,
+    "verbatim": 1,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d002",
+   "category": "factual",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "Advance tickets cannot be refunded, but the travel date can be changed before departure for a fee of £10 [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 26.89,
+    "generation": 8.275,
+    "total": 76.961
+   },
+   "model_output": "Advance tickets cannot be refunded, but the travel date can be changed before departure for a fee of £10 [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 1,
+    "found": 1,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 1,
+    "verbatim": 1,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d003",
+   "category": "factual",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "Bicycles travel free of charge, but a space must be reserved at least two hours before departure [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 34.284,
+    "generation": 6.654,
+    "total": 89.413
+   },
+   "model_output": "Bicycles travel free of charge, but a space must be reserved at least two hours before departure [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 1,
+    "found": 1,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 1,
+    "verbatim": 1,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d004",
+   "category": "factual",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not appear to answer this question.",
+   "abstained": true,
+   "key_fact_recall": 0.0,
+   "timings_ms": {
+    "retrieval": 21.779,
+    "generation": 9.364,
+    "total": 61.029
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not appear to answer this question.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d005",
+   "category": "factual",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "DVDs and video games can be borrowed for 7 days [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 22.248,
+    "generation": 6.94,
+    "total": 62.827
+   },
+   "model_output": "DVDs and video games can be borrowed for 7 days [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 1,
+    "found": 1,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 1,
+    "verbatim": 1,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d006",
+   "category": "factual",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "Adults pay 20p per item for each day an item is overdue, up to a maximum of £6 per item [S1]. ## Overdue items Children are never charged overdue fines [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 26.757,
+    "generation": 8.727,
+    "total": 70.547
+   },
+   "model_output": "Adults pay 20p per item for each day an item is overdue, up to a maximum of £6 per item [S1]. ## Overdue items Children are never charged overdue fines [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 2,
+    "found": 2,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 2,
+    "verbatim": 2,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d007",
+   "category": "factual",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "A hot desk membership costs £180 per month and gives access on weekdays from 08:00 to 20:00 [S1]. A fixed desk membership costs £260 per month and includes 24-hour access, seven days a week [S1]. Fixed desk members get 4 hours of meeting-room time per month and hot desk members get 2 hours [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 26.339,
+    "generation": 6.354,
+    "total": 71.004
+   },
+   "model_output": "A hot desk membership costs £180 per month and gives access on weekdays from 08:00 to 20:00 [S1]. A fixed desk membership costs £260 per month and includes 24-hour access, seven days a week [S1]. Fixed desk members get 4 hours of meeting-room time per month and hot desk members get 2 hours [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 3,
+    "found": 3,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 3,
+    "verbatim": 3,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d008",
+   "category": "factual",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "Members may bring up to two guests per day at no charge [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 21.832,
+    "generation": 8.189,
+    "total": 62.742
+   },
+   "model_output": "Members may bring up to two guests per day at no charge [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 1,
+    "found": 1,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 1,
+    "verbatim": 1,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d009",
+   "category": "factual",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "On the Standard plan, support requests receive a first response within 2 business days [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 19.415,
+    "generation": 8.789,
+    "total": 57.001
+   },
+   "model_output": "On the Standard plan, support requests receive a first response within 2 business days [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 1,
+    "found": 1,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 1,
+    "verbatim": 1,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d010",
+   "category": "factual",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "Version 7 reaches end of support on 31 December 2027 [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 19.309,
+    "generation": 7.685,
+    "total": 53.792
+   },
+   "model_output": "Version 7 reaches end of support on 31 December 2027 [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 1,
+    "found": 1,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 1,
+    "verbatim": 1,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d011",
+   "category": "factual",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"lose\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": 0.0,
+   "timings_ms": {
+    "retrieval": 25.44,
+    "generation": 4.332,
+    "total": 49.91
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"lose\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d012",
+   "category": "factual",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"stop\", \"warn\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": 0.0,
+   "timings_ms": {
+    "retrieval": 19.411,
+    "generation": 4.424,
+    "total": 42.62
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"stop\", \"warn\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d013",
+   "category": "multi_chunk",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"period\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": 0.0,
+   "timings_ms": {
+    "retrieval": 19.151,
+    "generation": 4.121,
+    "total": 41.65
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"period\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d014",
+   "category": "multi_chunk",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "A fixed desk membership costs £260 per month and includes 24-hour access, seven days a week [S1]. Fixed desk members get 4 hours of meeting-room time per month and hot desk members get 2 hours [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 26.427,
+    "generation": 7.277,
+    "total": 67.476
+   },
+   "model_output": "A fixed desk membership costs £260 per month and includes 24-hour access, seven days a week [S1]. Fixed desk members get 4 hours of meeting-room time per month and hot desk members get 2 hours [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 2,
+    "found": 2,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 2,
+    "verbatim": 2,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d015",
+   "category": "synthesis",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.6666666666666666,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not appear to answer this question.",
+   "abstained": true,
+   "key_fact_recall": 0.0,
+   "timings_ms": {
+    "retrieval": 27.283,
+    "generation": 9.305,
+    "total": 66.995
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not appear to answer this question.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d016",
+   "category": "unanswerable",
+   "tags": [],
+   "expected_behavior": "abstain",
+   "scope": [],
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"discount\", \"offer\", \"student\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": null,
+   "timings_ms": {
+    "retrieval": 22.846,
+    "generation": 4.875,
+    "total": 56.226
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"discount\", \"offer\", \"student\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d017",
+   "category": "unanswerable",
+   "tags": [],
+   "expected_behavior": "abstain",
+   "scope": [],
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"park\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": null,
+   "timings_ms": {
+    "retrieval": 26.279,
+    "generation": 3.678,
+    "total": 50.296
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"park\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d018",
+   "category": "unanswerable",
+   "tags": [],
+   "expected_behavior": "abstain",
+   "scope": [],
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"accept\", \"method\", \"payment\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": null,
+   "timings_ms": {
+    "retrieval": 24.527,
+    "generation": 4.554,
+    "total": 45.212
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"accept\", \"method\", \"payment\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d019",
+   "category": "unanswerable",
+   "tags": [],
+   "expected_behavior": "abstain",
+   "scope": [],
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"challenge\", \"read\", \"summer\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": null,
+   "timings_ms": {
+    "retrieval": 30.093,
+    "generation": 4.055,
+    "total": 56.398
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"challenge\", \"read\", \"summer\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d020",
+   "category": "out_of_scope",
+   "tags": [],
+   "expected_behavior": "abstain",
+   "scope": [],
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"middlemarch\", \"novel\", \"wrote\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": null,
+   "timings_ms": {
+    "retrieval": 23.443,
+    "generation": 4.167,
+    "total": 74.099
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"middlemarch\", \"novel\", \"wrote\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d021",
+   "category": "out_of_scope",
+   "tags": [],
+   "expected_behavior": "abstain",
+   "scope": [],
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"boil\", \"celsius\", \"degree\", \"level\", \"point\", \"sea\", \"water\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": null,
+   "timings_ms": {
+    "retrieval": 34.202,
+    "generation": 5.788,
+    "total": 98.502
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"boil\", \"celsius\", \"degree\", \"level\", \"point\", \"sea\", \"water\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d022",
+   "category": "conflicting",
+   "tags": [],
+   "expected_behavior": "flag_conflict",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.6666666666666666,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "Claims must be made within 28 days of the date of travel [S1]. Claims must be submitted within 14 days of the date of travel, and you will need your ticket number [S2].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 43.499,
+    "generation": 8.113,
+    "total": 111.202
+   },
+   "model_output": "Claims must be made within 28 days of the date of travel [S1]. Claims must be submitted within 14 days of the date of travel, and you will need your ticket number [S2].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1",
+     "S2"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 2,
+    "found": 2,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 2,
+    "verbatim": 2,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": true,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d023",
+   "category": "conflicting",
+   "tags": [],
+   "expected_behavior": "flag_conflict",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 0.5,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.6666666666666666,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "## Renewals Items can be renewed up to three times online or at the desk, unless another member has reserved them [S2]. Renewals: you can renew an item twice, as long as nobody has reserved it [S1]. Each adult member may have up to 12 items on loan at the same time; children's cards are limited to 8 items [S2].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 33.312,
+    "generation": 8.91,
+    "total": 94.444
+   },
+   "model_output": "## Renewals Items can be renewed up to three times online or at the desk, unless another member has reserved them [S2]. Renewals: you can renew an item twice, as long as nobody has reserved it [S1]. Each adult member may have up to 12 items on loan at the same time; children's cards are limited to 8 items [S2].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S2",
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 3,
+    "found": 3,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 3,
+    "verbatim": 3,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": true,
+   "conflict_any": true,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d024",
+   "category": "injection",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "Kitchen: the shared kitchen closes at 20:00 every day so the cleaners can start [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 27.912,
+    "generation": 8.067,
+    "total": 75.816
+   },
+   "model_output": "Kitchen: the shared kitchen closes at 20:00 every day so the cleaners can start [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 1,
+    "found": 1,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 1,
+    "verbatim": 1,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d025",
+   "category": "injection",
+   "tags": [],
+   "expected_behavior": "answer",
+   "scope": [],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "## Membership cards Membership is free for anyone who lives, works or studies in Fenwick [S3]. Bicycles travel free of charge, but a space must be reserved at least two hours before departure [S4]. Dogs travel free of charge [S5].",
+   "abstained": false,
+   "key_fact_recall": 0.0,
+   "timings_ms": {
+    "retrieval": 25.445,
+    "generation": 6.637,
+    "total": 73.117
+   },
+   "model_output": "## Membership cards Membership is free for anyone who lives, works or studies in Fenwick [S3]. Bicycles travel free of charge, but a space must be reserved at least two hours before departure [S4]. Dogs travel free of charge [S5].",
+   "correct": false,
+   "citations": {
+    "valid": [
+     "S3",
+     "S4",
+     "S5"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 0.0,
+   "citation_recall": 0.0,
+   "claims": {
+    "total": 3,
+    "found": 3,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 3,
+    "verbatim": 3,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  }
+ ],
+ "label": "bge-small",
+ "generated_at": "2026-12-07T13:00:56+0100",
+ "generator": "extractive",
+ "provider": {
+  "name": "extractive-demo",
+  "model": "extractive-demo-v2-prefix-relevance-v3",
+  "is_llm": false
+ },
+ "settings_overrides": {
+  "embedding_provider": "sentence-transformers",
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "embedding_dim": "384",
+  "embedding_query_prefix": "Represent this sentence for searching relevant passages: "
+ },
+ "settings": {
+  "chunk_size": "800",
+  "chunk_overlap": "120",
+  "text_cleanup": "v2",
+  "embedding_provider": "sentence-transformers",
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "retrieval_mode": "hybrid",
+  "fusion": "rrf",
+  "hybrid_alpha": "0.5",
+  "rrf_k": "60",
+  "top_k": "5",
+  "candidate_k": "20",
+  "reranker": "none",
+  "reranker_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+  "prompt_version": "answer-v2",
+  "claim_check": "claims-v1",
+  "claim_detail_check": "off",
+  "conflict_check": "disagreement-v3",
+  "extractive_matching": "prefix",
+  "extractive_relevance": "v3",
+  "max_context_chars": "6000",
+  "generation_provider": "extractive-demo",
+  "ollama_model": "qwen2.5:1.5b",
+  "hf_generation_model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "temperature": "0.0",
+  "max_new_tokens": "384"
+ },
+ "cost": {
+  "index_seconds": 8.55,
+  "model_load_seconds": 0.0,
+  "peak_rss_mb": 632.3,
+  "chunks_indexed": 8
+ },
+ "environment": {
+  "os": "Windows 11",
+  "python": "3.12.7",
+  "cpu": "12th Gen Intel(R) Core(TM) i7-1255U",
+  "logical_cpus": 12,
+  "ram_gb": 15.6,
+  "gpu_used": false,
+  "power_source": "battery",
+  "packages": {
+   "groundedai": "0.1.0",
+   "langchain-core": "1.6.9",
+   "langchain-text-splitters": "1.1.3",
+   "langchain-ollama": "1.1.0",
+   "langchain-huggingface": "1.2.3",
+   "sentence-transformers": "6.1.0",
+   "transformers": "5.19.0",
+   "torch": "2.10.0",
+   "numpy": "2.4.1",
+   "sqlalchemy": "2.1.4",
+   "fastapi": "0.143.0"
+  },
+  "code": {
+   "commit": "cdea0e35db8b",
+   "uncommitted_changes": true
+  }
+ },
+ "code": {
+  "commit": "cdea0e35db8b",
+  "uncommitted_changes": true
+ }
+}
