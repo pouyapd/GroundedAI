@@ -99,7 +99,7 @@ sequenceDiagram
 | `services` | Ingestion, QA, evaluation and status services; the dependency container |
 | `evaluation` | Dataset loading, relevance judgments, metrics, benchmark runners, report writing |
 | `observability` | JSON logging with request ids, in-process metrics, ASGI middleware |
-| `security` | API-key check, token-bucket rate limiter |
+| `security` | API keys and tenants (`keys.py`: operator and member keys, compared by SHA-256 digest), the caller's `Principal` (tenant, role), token-bucket rate limiter |
 | `api` | FastAPI routes, dependencies, exception handlers |
 
 Route handlers only parse input and call a service. Services receive their collaborators
@@ -149,6 +149,23 @@ Hugging Face, and the test/demo models) and the text splitter. Retrieval, citati
 metrics and business rules are plain Python and are tested without LangChain mocks. LangGraph is
 not used: the workflow is a fixed pipeline with no branching agent state.
 
+**Tenants scope every read.** A key resolves to a `Principal(tenant, role)`. The operator key
+(`GROUNDEDAI_API_KEY`) is the `default` tenant's admin; member keys
+(`GROUNDEDAI_TENANT_API_KEYS`) belong to one tenant each. `DocumentRepository` takes the tenant
+and filters every query by `documents.tenant_id`, and both search back-ends join chunks to their
+document and filter by the same tenant before ranking (pgvector uses `hnsw.iterative_scan`, so the
+filter cannot cut the result below `top_k`). Another tenant's document is indistinguishable from
+an unknown id (404). Document ids hash the tenant name in, except for the `default` tenant, whose
+ids are unchanged, so the same file can exist once per tenant. Server-wide data (metrics,
+`query_events`, evaluation runs, bulk re-indexing) needs the admin role.
+
+**A relevance gate before extractive answers.** The extractive generator refuses when a content
+word of the question appears in no retrieved passage or title (`generation/relevance.py`).
+Version v3 (the default) leaves out closed-class function words and framing verbs and lets a word
+match an identifier made of it and digits ("IP" in "IP65"). The gate is lexical: it keeps
+unanswerable questions refused and refuses answerable questions worded differently from the
+document. Language models do not go through it.
+
 **No silent fallback.** If the configured model is unavailable the API returns `503
 model_unavailable` with setup guidance. It never answers with a different model.
 
@@ -187,7 +204,7 @@ adding information; the request id already correlates log lines.
 
 | Table | Purpose |
 |---|---|
-| `documents` | One row per uploaded file: content hash (unique), status, error, page/char/chunk counts, embedding model id, chunking settings, attempts |
+| `documents` | One row per uploaded file: tenant (`tenant_id`, migration 0003), content hash (unique per tenant), status, error, page/char/chunk counts, pages without a text layer (migration 0004), embedding model id, chunking settings, attempts |
 | `chunks` | Text, character span, page span, text hash, embedding; `ON DELETE CASCADE` from documents |
 | `chunks_fts` (SQLite) | FTS5 external-content index on `chunks.text`, kept in sync by triggers |
 | `chunks.tsv` (PostgreSQL) | Generated `tsvector` column with a GIN index; HNSW index on `embedding` |
@@ -211,8 +228,21 @@ instead). The pgvector column dimension is fixed when the migration runs
 | NumPy | Vector maths for the SQLite vector search |
 | langchain-core, langchain-text-splitters, langchain-ollama | Prompt/chain/model interfaces, chunking, Ollama client |
 | httpx | Provider health checks |
+| cryptography | AES decryption in pypdf, for PDFs that open without a password but are encrypted |
 | psycopg, pgvector (extra `postgres`) | PostgreSQL driver and vector type |
 | sentence-transformers, transformers, langchain-huggingface (extra `ml`) | Local embeddings, reranker, local transformer generation |
 | React, Vite, TypeScript (front end) | UI; charts are hand-written SVG, no chart library |
 
 Exact versions are pinned in `backend/requirements/*.txt` and `frontend/package-lock.json`.
+
+## The browser demo
+
+The online demo runs the same backend package in the visitor's browser: Pyodide (CPython
+compiled to WebAssembly) in a Web Worker starts the FastAPI application and calls it through
+httpx's ASGI transport (`groundedai/browser.py`, `frontend/src/browser/`). SQLite and the stored
+files live under `/data` in Emscripten's in-memory file system. If the visitor chooses to keep
+documents, `/data` is mounted on IndexedDB (IDBFS): it is read at start-up and saved after every
+request that changes data, after SQLite's write-ahead log has been checkpointed into the
+database file. Switching the choice off or resetting the demo stops the worker, deletes that
+IndexedDB database and starts a new runtime with the two sample PDFs. The optional language
+model (WebLLM) and NLI meaning check run in the page and in their own worker.

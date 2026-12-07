@@ -20,7 +20,7 @@
 
 The [live demo](https://pouyapd.github.io/GroundedAI/) is the real application running in your
 browser tab (Python compiled to WebAssembly). No account and no server: what you type or upload
-stays in the tab.
+stays in your browser.
 
 <p align="center">
   <img src="docs/images/demo-checks-meaning.png" width="860"
@@ -70,11 +70,12 @@ WebLLM, ONNX Runtime Web, pytest, Playwright, Docker, GitHub Actions.
 
 | | |
 |---|---|
-| **Implemented and tested** | upload checks and PDF extraction with pages; hybrid retrieval (BM25 + vectors, RRF); three generators; citation-label check; lexical claim check with exact quotes; optional added-detail flag (off by default); question-relevance check and refusal (extractive); disagreement check across documents and editions; safe bulk re-indexing; browser demo with an optional in-page language model and an optional NLI meaning check |
-| **Evaluated** | synthetic sets (development, 56-question evaluation, 30 held-out conflict cases); real NIST PDFs (53 test questions, 108 hand-written test claims, validation and fictional-edition sets), each change compared with the previous defaults ([round 3](docs/RELIABILITY_V3.md), [round 2](docs/RESEARCH_EVALUATION.md)); LoRA fine-tuning of Qwen2.5-1.5B-Instruct on a free Colab T4, base against adapter ([results](#lora-fine-tuning-of-the-answer-model-november-2026)): format and refusals improved, correctness on real PDFs fell, so the adapter is not used |
+| **Implemented and tested** | upload checks and PDF extraction with pages; hybrid retrieval (BM25 + vectors, RRF); three generators; citation-label check; lexical claim check with exact quotes; optional added-detail flag (off by default); question-relevance check and refusal (extractive); disagreement check across documents and editions; safe bulk re-indexing; per-tenant API keys with document isolation and operator-only endpoints; pages without a text layer named in refusals; browser demo with an optional in-page language model, an optional NLI meaning check and optional storage of documents in the browser; an answer-quality regression gate in CI |
+| **Evaluated** | public EU medical-device documents (MDR and MDCG guidance: 24 development and 37 held-out test questions, [results](#eu-medical-device-documents-december-2026)); synthetic sets (development, 56-question evaluation, 30 held-out conflict cases); real NIST PDFs (53 test questions, 108 hand-written test claims, validation and fictional-edition sets), each change compared with the previous defaults ([round 3](docs/RELIABILITY_V3.md), [round 2](docs/RESEARCH_EVALUATION.md)); LoRA fine-tuning of Qwen2.5-1.5B-Instruct on a free Colab T4, base against adapter ([results](#lora-fine-tuning-of-the-answer-model-november-2026)): format and refusals improved, correctness on real PDFs fell, so the adapter is not used |
 | **Deployed** | the browser demo on GitHub Pages ([live](https://pouyapd.github.io/GroundedAI/)); the API on Render's free tier with a free Neon PostgreSQL + pgvector database ([cloud API](#cloud-api)), key-protected, checked end to end on the live URL |
 | **Incomplete** | the meaning check is not part of the server API |
-| **Known weaknesses** | real version changes between two NIST editions are still missed (0 of 4); the extractive relevance check refuses too many answerable test questions (10 of 40); small, single-author datasets ([all limitations](#limitations)) |
+| **Known weaknesses** | the extractive relevance check refuses many answerable questions worded differently from the document (14 of 33 on the held-out MDR test, 10 of 40 on NIST); 14 of 33 held-out MDR questions answered correctly; real version changes between two NIST editions are still missed (0 of 4); keys per tenant, no user accounts; small, single-author datasets ([all limitations](docs/KNOWN_LIMITATIONS.md)) |
+| **Readiness** | not production-ready for confidential or regulated documents; suitable for demonstrations on public documents and local use ([release readiness](docs/RELEASE_READINESS.md)) |
 
 ## Live demo
 
@@ -92,8 +93,10 @@ WebLLM, ONNX Runtime Web, pytest, Playwright, Docker, GitHub Actions.
   ONNX Runtime Web (about 111 MB once, then cached; about 0.6 GB of memory while on). It marks
   each statement as entailed, contradicted or not entailed by the closest passage sentences.
 - **Limits.** The first load takes about 15–60 s. The demo uses a hashing embedder (word
-  overlap, not meaning); data stays in the tab and is gone after a reload. Details:
-  [docs/ONLINE_DEMO.md](docs/ONLINE_DEMO.md).
+  overlap, not meaning). Your documents stay in the browser: by default they are gone after a
+  reload; tick *Keep my documents in this browser after a reload* to keep them in this
+  browser's storage until you switch it off or reset the demo. Details:
+  [docs/ONLINE_DEMO.md](docs/ONLINE_DEMO.md), [docs/PRIVACY.md](docs/PRIVACY.md).
 
 ## Cloud API
 
@@ -248,6 +251,28 @@ once, with the frozen prompt.
 Full tables and methodology: [docs/EVALUATION.md](docs/EVALUATION.md). Reproduce:
 [docs/EVALUATION.md#reproducing](docs/EVALUATION.md#reproducing).
 
+### EU medical-device documents (December 2026)
+
+Questions on public EU documents, written from the PDF text before any run: 24 for development
+(MDCG 2019-11 Rev.1, MDCG 2020-1) and 37 held out for one test run (Regulation (EU) 2017/745 as
+published in 2017, MDCG 2021-24 Rev.1). Default settings: extractive generator, hashing
+embedder, relevance check v3.
+
+| | Development | Held-out test |
+|---|---|---|
+| Answerable questions answered correctly | 12 of 20 | 14 of 33 |
+| Refused although answerable | 4 | 14 |
+| Unanswerable questions refused | 4 of 4 | 4 of 4 |
+| Quotes found verbatim on the page given | 100% | 100% |
+| Evidence among the top 5 passages | 65% | 68% |
+
+The test result is lower than development. All 14 false refusals came from the lexical relevance
+check (a question word such as "deadline" or "maker" that the text does not use, or evidence that
+was not retrieved), and 5 answers quoted real text that did not answer the question. How to use
+GroundedAI on these documents, and what not to use it for:
+[docs/REGULATORY_WORKFLOW.md](docs/REGULATORY_WORKFLOW.md). Details:
+[docs/EVALUATION.md](docs/EVALUATION.md#eu-medical-device-benchmark-2026-12).
+
 ### Real PDFs (November 2026)
 
 Ten public NIST publications, split by document: three for testing (two versions of SP 800-63B
@@ -360,8 +385,10 @@ Full write-up, the hypotheses and every figure:
   most changes between fictional editions. The causes (retrieval, changed terminology) are in
   [docs/RELIABILITY_V3.md](docs/RELIABILITY_V3.md#a-version-aware-disagreement).
 - **The relevance check is lexical and strict.** It fixed refusals of unanswerable questions but
-  made the extractive generator refuse 10 of 40 answerable test questions (3 before), because
-  words such as "maximum" or "month" are treated as asked words.
+  makes the extractive generator refuse answerable questions whose words the document does not
+  use: 10 of 40 on the NIST test (3 before the check), 14 of 33 on the held-out MDR test.
+  Version v3 (December 2026) stopped refusals caused by words such as "whose" or "regarded" on
+  the development sets and changed nothing on the NIST test.
 - **The evaluation data is small.** The synthetic sets are lexically easy; the real-PDF set has
   53 questions on three documents of one publisher, labelled by one person. GroundedAI does not
   eliminate hallucinations or guarantee that an answer is correct.
@@ -372,8 +399,13 @@ Full write-up, the hypotheses and every figure:
   the format and refused reliably but answered fewer real-document questions correctly (one
   run, one seed, 40 answerable test questions). The meaning check's browser numbers come from
   one laptop.
-- **No OCR, tables or images;** text processing is English-focused. A quote's page is the
-  page on which it starts.
+- **No OCR, tables or images;** pages without a text layer are not searched, and refusals
+  name them. Text processing is English-focused. A quote's page is the page on which it starts.
+- **Tenants, not users.** API keys separate tenants' documents; there are no user accounts,
+  per-document permissions or read audit log, and nothing is encrypted at rest by the
+  application.
+
+All limitations with their measurements: [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md).
 
 ## Future work
 
@@ -453,8 +485,11 @@ All settings use the `GROUNDEDAI_` prefix ([`.env.example`](.env.example) lists 
 | `CLAIM_CHECK` | `claims-v1` | `claims-v2` |
 | `CONFLICT_CHECK` | `disagreement-v1` | `disagreement-v2`, `figures-v1` |
 | `UNVERIFIED_ANSWERS` | `label` | `withhold`: return "not enough evidence" when no statement is found |
+| `EXTRACTIVE_RELEVANCE` | `v3` | `v2`, `v1` (earlier relevance gates) |
+| `MAX_PDF_PAGES`, `MAX_UPLOAD_BYTES`, `MAX_PARSE_SECONDS` | `300`, 10 MB, `120` | any limit |
 | `DATABASE_URL` | SQLite in `./data` | a PostgreSQL URL (pgvector) |
-| `API_KEY`, `ENV` | none, `development` | required for `ENV=production` |
+| `API_KEY`, `ENV` | none, `development` | required for `ENV=production`; the operator key |
+| `TENANT_API_KEYS` | none | member keys, `tenant=key` or `tenant=sha256:<hex>`, comma-separated |
 
 The HTTP API (`POST /api/v1/query` and the document, retrieval, evaluation and health
 endpoints) is documented in [docs/API.md](docs/API.md); a CLI covers the same tasks.
@@ -467,11 +502,16 @@ cd frontend && npm run lint && npm run typecheck && npm test && npm run build
 python scripts/dev_postgres.py -- python -m pytest backend/tests -m postgres   # real PostgreSQL, no Docker
 python scripts/e2e_browser.py      # browser journey; needs playwright (not a project dependency)
 python scripts/e2e_demo.py         # the online demo in a browser (see docs/ONLINE_DEMO.md)
+python scripts/eval_gate.py        # answer quality on the development sets against recorded limits
 ```
 
 The default suite is offline: SQLite, deterministic providers and a fake Ollama HTTP server.
 No model, key or network is needed.
 
+- **Hardening round (2026-12-07, branch `upgrade/hardening-2026-12`, development laptop, not
+  yet in CI):** backend 650 passed and 11 skipped, plus 11 PostgreSQL + pgvector tests;
+  front end 114; browser journey 24 of 24; online demo 20 of 20; answer-quality gate 61 of 61
+  limits; `pip-audit` and `npm audit` clean ([details](docs/TESTING.md#hardening-round-2026-12-07-branch-upgradehardening-2026-12-development-laptop)).
 - **Latest CI on `main` (2026-11-16, commit `33ad95b`, [run 43980548263](https://github.com/pouyapd/GroundedAI/actions/runs/43980548263)):** all 8 jobs passed; backend 596 tests passed and 8 skipped on Python 3.12 and on 3.13, 8 PostgreSQL + pgvector tests, 103 front-end tests.
 - **Research and live-demo check (2026-11-13):** the recorded CI run passed all 8 jobs; backend, PostgreSQL, front-end, security, Docker and browser-demo checks are detailed in [docs/TESTING.md](docs/TESTING.md). The deployed demo passed 16 of 16 browser checks, and 19 of 19 with the in-page model. The live test also checked 22 questions on three real PDFs and verified all 64 displayed quotes against their stated pages ([full report](docs/RESEARCH_EVALUATION.md#live-demo-after-deployment-2026-11-13)).
 - **Earlier full run (2026-10-19):**
@@ -495,9 +535,13 @@ Details: [docs/TESTING.md](docs/TESTING.md).
   and chunks. Question text is not logged unless you enable it.
 - **Prompt injection is reduced, not prevented.** Documents reach the model as data, and
   instruction-like passages are flagged and never count as evidence.
-- **Single-tenant.** One API key, no per-user permissions.
+- **Tenants, not users.** The operator key and member keys per tenant
+  (`GROUNDEDAI_TENANT_API_KEYS`); each key sees only its tenant's documents. No user accounts or
+  per-document permissions.
+- **Nothing leaves the machine by default.** If an Ollama server at a network address is
+  configured, the status says that questions and passages are sent to it.
 
-Details: [docs/SECURITY.md](docs/SECURITY.md).
+Details: [docs/SECURITY.md](docs/SECURITY.md), [docs/PRIVACY.md](docs/PRIVACY.md).
 
 ## Repository layout
 

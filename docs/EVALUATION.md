@@ -9,6 +9,72 @@ GroundedAI evaluates retrieval and answers offline, on a version-controlled data
 deterministic metrics. No judge model is used. All numbers below come from report files in
 `evaluation/reports/published/`; nothing was typed in by hand.
 
+> The EU medical-device benchmark and the regression gate (December 2026) are described in the
+> next section; their reports are in `evaluation/reports/hardening-2026-12/`.
+
+## EU medical-device benchmark (2026-12)
+
+**Datasets.** Two sets of questions on public EU documents, written by one person from the PDF
+text on 2026-12-07, before any retrieval or answer run:
+
+| Set | Split | Documents | Questions |
+|---|---|---|---|
+| `groundedai-mdr-dev-v1` | development | MDCG 2019-11 Rev.1 (software qualification and classification), MDCG 2020-1 (clinical evaluation of software) | 24: 15 factual, 4 unanswerable, 4 paraphrases, 1 multi-part |
+| `groundedai-mdr-test-v1` | held-out test | Regulation (EU) 2017/745 as published in OJ L 117 (175 pages, not the consolidated text), MDCG 2021-24 Rev.1 (classification) | 37: 27 factual, 4 unanswerable, 4 paraphrases, 2 multi-part |
+
+The PDFs are not committed. `python scripts/fetch_regulatory_corpus.py` downloads them from
+the EU Publications Office and health.ec.europa.eu and refuses a file whose SHA-256 differs.
+`python scripts/check_dataset_evidence.py` checks that every evidence quote is in the extracted
+text of its document, on the page given, with both text clean-up versions.
+
+**Rules.** Every decision (relevance v3, keeping the hashing embedder) was made on the
+development set and the other development and validation sets. The test set was run once, with
+the settings fixed beforehand, at commit `c94d648` on mains power.
+
+| Run | Recall@1 | Recall@5 | MRR@10 | Answerable correct | False refusals | Unanswerable refused | Quotes verbatim / right page | Median latency | Power | Commit |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Development, relevance v2 (before) | 0.25 | 0.65 | 0.45 | 10 of 20 (0.50) | 7 | 4 of 4 | 100% / 100% | 29 ms | battery | `ea67fbb`+ |
+| Development, relevance v3 | 0.25 | 0.65 | 0.45 | 12 of 20 (0.60) | 4 | 4 of 4 | 100% / 100% | 40 ms | battery | `cdea0e3`+ |
+| Development, bge-small and relevance v3 | 0.60 | 0.80 | 0.69 | 12 of 20 (0.60) | 4 | 4 of 4 | 100% / 100% | 115 ms | battery | `cdea0e3`+ |
+| **Test (held out), final settings** | 0.41 | 0.68 | 0.56 | **14 of 33 (0.42)** | **14** | 4 of 4 | 100% / 100% | 85 ms | mains | `c94d648` |
+
+"+" marks runs made with uncommitted changes (the benchmark files, then the relevance-v3 code,
+committed as `cdea0e3` and `d4fa7d0`). The regression gate's run at commit `c94d648` reproduced
+the relevance-v3 figures exactly. Latency on battery power is not comparable with mains power.
+
+**What the test run shows.** The development set overstated quality: 0.42 of answerable test
+questions were answered correctly, against 0.60 in development (95% interval on the test:
+0.24 to 0.61). All 14 false refusals came from the relevance gate: in 8 the evidence had been
+retrieved but a question word ("deadline", "maximum", "maker", "define", "differ") was not in
+the text, and in 6 the evidence was not in the top 5. Five answers quoted real text that did not
+answer the question. No word list or setting was changed because of these results; an unbiased
+check of any change would need a new test split.
+
+**The protected NIST test** (`groundedai-nist-v1`, used in earlier rounds) gave the same result
+with the final settings as in reliability round 3: 25 of 40 answerable questions correct, 10
+false refusals, 4 of 6 unanswerable questions refused (report `nist-test-v1-final.json`).
+
+**bge-small.** Better ranking (recall@1 0.25 to 0.60 on MDR development) did not raise correct
+answers with the extractive generator (0.60 both), and on NIST validation it fell from 0.667
+to 0.600. With about 590 MiB more memory and 2 to 4 times the latency, the hashing embedder stays
+the default.
+
+### Regression gate
+
+`python scripts/eval_gate.py` runs the development and validation sets with the application's
+defaults and compares each report with limits in `evaluation/gates/regression.json`, recorded at
+commit `c94d648`:
+
+* no loss allowed on safety metrics: abstention recall, verbatim and page-correct quotes, invalid
+  citation labels, false conflict reports, errors;
+* at most one question lost on quality metrics: answers correct, false refusals, recall@5,
+  conflicts reported.
+
+CI runs the three sets whose documents are in the repository (`synthetic-v1`, `dev-v1`,
+`versions-v1`); `--sets all` adds the downloaded MDR and NIST development sets. The held-out test
+sets are never part of the gate. New limits need `--write-limits --reason "..."`, so a change of
+limits shows in review.
+
 ## Engineering challenges in detail
 
 The README summarises these in one table. Each challenge below gives the evidence behind it;

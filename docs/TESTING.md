@@ -7,8 +7,10 @@
 | Unit | `backend/tests/unit` | figures with units and number words, the claim check (citation forms, labels before text, wrong and missing sources, figure-only answers, instruction text), the disagreement check (conflicts, different dates and groups, agreement, incomplete evidence, a requirement and its denial), text utilities, upload validation, PDF/text parsing, chunking, embeddings, fusion, citations and support checks, context assembly, injection heuristics, extractive generator, evaluation metrics, configuration, rate limiter, metrics registry, dataset integrity, CLI |
 | Integration | `backend/tests/integration` | Alembic migrations (upgrade, downgrade, schema matches models), ingestion lifecycle (failure, retry, re-ingest, delete without orphans, crash recovery), SQLite search and hybrid retrieval, reranking, QA service failure modes (timeout, busy, provider errors, invalid citations, hallucinated numbers, citation-marker-only replies), what reaches the model (documents only as data, conflict and injection notes, answer-v1 unchanged), LangChain retriever adapter, Ollama integration against a fake Ollama HTTP server (including model digest and server version), evaluation runners on the bundled dataset |
 | PostgreSQL | `backend/tests/integration/test_postgres.py` | migrations with pgvector/tsvector/HNSW, all retrieval modes, hostile queries, cascade delete (runs when `GROUNDEDAI_TEST_POSTGRES_URL` is set) |
-| API | `backend/tests/api` | every endpoint, status codes, error shape, validation, size limits, API key, rate limiting, CORS, security headers, request ids, OpenAPI paths, metrics, evaluation runs |
+| API | `backend/tests/api` | every endpoint, status codes, error shape, validation, size limits, API key, rate limiting, CORS, security headers, request ids, OpenAPI paths, metrics, evaluation runs; tenants (`test_tenancy_api.py`: another tenant's document answers 404 on every route, search in all three modes, operator-only endpoints, failed-key limit, access log); the status note for an Ollama server at a network address |
 | End to end | `backend/tests/e2e` | upload PDF → ask → cited answer with page → abstention → delete → metrics, through HTTP only; the sample-PDF journey (extracted text, a quote on page 2 of a one-chunk 3-page PDF, a question the selected document cannot answer, isolation between two documents, deletion); three application starts on one data directory (documents, chunks, answers, claims and disagreements unchanged; re-ingest and delete kept) |
+| Online demo | `scripts/e2e_demo.py` (CI job "Online demo in a browser") | the browser demo in Chromium: the in-browser backend, sample questions, quote and page, refusal, damaged and uploaded PDFs, keeping documents after a reload (off by default, restored, deleted when switched off), reset, phone-sized layout, console errors (20 checks) |
+| Answer quality | `scripts/eval_gate.py` (CI: the three offline sets) | development and validation sets against recorded limits: no loss on safety metrics, at most one question on quality metrics (`evaluation/gates/regression.json`) |
 | Browser | `scripts/e2e_browser.py` (not in CI) | the same journey in Chromium against a real local server and the built UI: damaged, text-less and unsupported files, upload, Ask from the documents table, quote and page, citation highlight, not-in-document question, switching documents, repeated questions, deletion, console errors (24 checks) |
 | Front end | `frontend/src/test` | claim check and disagreement panel (quotes, statuses, withheld answer, no repeated warnings), scoring-version-4 tiles and re-checked reports, the hashing-embedder note, citation rendering, answer view states, abstention, LLM vs demo labels, offline backend, model unavailable, question flow, empty documents, evaluation report rendering (invalid outputs, latency, category names), static demo replay and expected-result comparison, upload validation, formatting |
 | Build/config | CI | lint, type checks, front-end build (live and demo), Docker image build and container smoke test, Compose validation, dependency audits |
@@ -37,7 +39,48 @@ npm run lint && npm run typecheck && npm test && npm run build
 
 # browser journey against a real server (needs: pip install playwright && playwright install chromium)
 cd .. && python scripts/e2e_browser.py --screenshots /tmp/shots
+
+# the online demo in a browser (needs the runtime and the browser build)
+python scripts/build_browser_runtime.py build
+(cd frontend && npm run build:browser) && python scripts/e2e_demo.py
+
+# answer-quality gate (offline sets; --sets all after the fetch scripts)
+python scripts/eval_gate.py
 ```
+
+`npm run build`, `build:demo` and `build:browser` all write `frontend/dist`. Build the server UI
+(`npm run build`) right before `e2e_browser.py` and the browser build right before
+`e2e_demo.py`; with the wrong build the first check times out.
+
+On Windows, run `npx vitest run` from PowerShell or cmd. Under Git Bash, vitest sometimes
+fails every file with "Vitest failed to find the current suite"; the same tests pass from
+PowerShell and on Linux.
+
+## Hardening round (2026-12-07; branch `upgrade/hardening-2026-12`; development laptop)
+
+Windows 11, Python 3.12.7, Node 24. Not yet run in CI: the branch has not been pushed.
+
+| Check | Result |
+|---|---|
+| Backend (`pytest`, SQLite) | 650 passed, 11 skipped (the PostgreSQL tests); 596 passed and 8 skipped on `main` before the round |
+| PostgreSQL + pgvector (`scripts/dev_postgres.py`) | 11 passed |
+| ruff, ruff format, strict mypy | clean |
+| Front end (`vitest`, PowerShell) | 114 passed; lint, type check and the app, demo and browser builds pass |
+| Browser journey (`e2e_browser.py`) | 24 of 24 |
+| Online demo (`e2e_demo.py`) | 20 of 20, including the new checks for keeping documents after a reload |
+| Answer-quality gate (`eval_gate.py --sets all`) | 61 of 61 limits on six sets |
+| `pip-audit` (prod, dev, ml) | no known vulnerabilities (CPU torch skipped: not on PyPI) |
+| `npm audit` (all dependencies) | 0 vulnerabilities after updating development tooling |
+
+Found by these tests and fixed in the round:
+
+* **A question asked while the demo reset never got an answer.** The new restart deleted the
+  stored documents before starting the new runtime; in that gap, calls went to the stopped
+  worker. The demo check timed out on the phone-size question after *Reset demo*; a unit test
+  with a runtime that refuses calls after it stops reproduced it. The ready promise is now
+  replaced before anything is awaited.
+* **Other tenants' uploads logged a false "deleted before processing"** (PostgreSQL test of the
+  tenant change): processing ended with a lookup scoped to the default tenant.
 
 ## Added-detail rule made optional (2026-11-15)
 

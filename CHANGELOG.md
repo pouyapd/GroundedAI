@@ -2,6 +2,31 @@
 
 ## Unreleased
 
+### Hardening round (2026-12-07)
+
+Branch `upgrade/hardening-2026-12`; report: `docs/HARDENING_REPORT_2026-12.md`.
+
+- **Security:** per-tenant member keys (`GROUNDEDAI_TENANT_API_KEYS`) next to the operator key;
+  documents carry a tenant and every document, question and retrieval route and both search
+  back-ends filter by it (migration 0003); metrics, bulk re-indexing and evaluation runs need the
+  operator key; failed keys are rate limited per client address; `GET /api/v1/whoami`. The status
+  says when questions or document text go to an Ollama server at a network address.
+- **Documents:** pages without a text layer are recorded (migration 0004), listed per document
+  and named in refusals; text extraction has a time limit (`GROUNDEDAI_MAX_PARSE_SECONDS`);
+  AES-encrypted PDFs without a password are read; word-processor placeholder titles are ignored.
+- **Answers:** relevance gate v3 (the default) no longer refuses over function words and framing
+  verbs. Development sets: false refusals 7 → 4 (MDR), 6 → 5, 14 → 13, no correct refusal lost.
+- **Browser demo:** optional *Keep my documents in this browser after a reload* (IndexedDB, off by
+  default; deleted when switched off or on reset).
+- **Front end:** the header names the workspace; member keys do not see operator screens.
+- **Evaluation:** EU medical-device benchmark (24 development and 37 held-out test questions on
+  MDR 2017/745 and MDCG guidance, PDFs fetched with SHA-256 checks, evidence validated);
+  held-out result 14 of 33 answerable questions correct, 14 false refusals, 4 of 4 refusals
+  right. `scripts/eval_gate.py` checks the development sets against recorded limits in CI.
+- **Dependencies:** `cryptography` 51.0.1 added; `filelock` 4.3.3; front-end development tools
+  updated (cross-spawn, undici, zod, eslint, typescript-eslint); `pip-audit` and `npm audit` clean.
+- **Docs:** new PRIVACY, KNOWN_LIMITATIONS, RELEASE_READINESS and REGULATORY_WORKFLOW pages.
+
 ### LoRA fine-tuning results (2026-11-17)
 
 - **Documented:** the first complete LoRA run (Qwen2.5-1.5B-Instruct, rank 16, free Colab Tesla

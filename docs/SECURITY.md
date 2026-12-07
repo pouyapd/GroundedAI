@@ -11,7 +11,9 @@ rather than a public issue.
   publishes ports on `127.0.0.1` only. In development mode no API key is required.
 * **Before exposing the service to other machines:** set `GROUNDEDAI_ENV=production` and a
   random `GROUNDEDAI_API_KEY` of at least 24 characters (the app refuses to start in production
-  without one), restrict `GROUNDEDAI_CORS_ORIGINS` to your UI origin (wildcards are refused in
+  without one). It is the operator key. Give every other team or customer its own member key in
+  `GROUNDEDAI_TENANT_API_KEYS` (`tenant=key` or `tenant=sha256:<hex>`, comma-separated), never
+  the operator key. Restrict `GROUNDEDAI_CORS_ORIGINS` to your UI origin (wildcards are refused in
   production), and put a TLS-terminating reverse proxy in front. Do not publish the API without
   authentication: uploads and questions use CPU, disk and model time.
 * **Secrets** come only from environment variables or an untracked `.env` file.
@@ -21,16 +23,18 @@ rather than a public issue.
 
 | Area | Control | Tested in |
 |---|---|---|
-| Authentication | `X-API-Key` on all data endpoints when a key is set; constant-time comparison | `tests/api/test_security_api.py` |
-| Abuse control | Token-bucket rate limits for questions, uploads and evaluation runs (`Retry-After` on 429); bounded concurrent generations with a queue timeout; generation timeout | `test_security_api.py`, `test_qa_service.py` |
+| Authentication | `X-API-Key` on all data endpoints when a key is set; keys are compared by SHA-256 digest in constant time; a malformed or unsafe key list stops the start-up without echoing a key | `tests/api/test_security_api.py`, `tests/api/test_tenancy_api.py` |
+| Tenant isolation | Each key belongs to one tenant. Documents carry `tenant_id`; every document, question and retrieval route and both search back-ends (SQLite FTS5 + NumPy, PostgreSQL tsvector + pgvector) filter by the caller's tenant. Another tenant's document answers 404 like an unknown id | `test_tenancy_api.py`, `test_postgres.py` |
+| Authorisation | Metrics, bulk re-indexing and evaluation runs need the operator key (403 for member keys) | `test_tenancy_api.py` |
+| Abuse control | Token-bucket rate limits for questions, uploads, reads (list, inspect, delete) and evaluation runs (`Retry-After` on 429); wrong or missing keys are limited per client address; bounded concurrent generations with a queue timeout; generation timeout; PDF text extraction stops after `GROUNDEDAI_MAX_PARSE_SECONDS` (default 120 s) | `test_security_api.py`, `test_tenancy_api.py`, `test_qa_service.py`, `test_parsers.py` |
 | Uploads | Extension allow-list, declared content type must match, PDF magic bytes, text must be UTF-8 and not binary, size limit checked on `Content-Length` and while streaming, page and character limits | `test_validation.py`, `test_documents_api.py`, `test_parsers.py` |
 | Paths | Stored files are named from the server-generated id and an allow-listed extension; the user's filename is display-only and sanitised | `test_validation.py`, `test_documents_api.py` |
-| Parsing | pypdf in pure Python; malformed, encrypted or oversized PDFs fail with a safe message; no document content is executed | `test_parsers.py` |
+| Parsing | pypdf in pure Python; malformed, password-protected or oversized PDFs fail with a safe message; PDFs that open without a password but are AES-encrypted are read (the `cryptography` package); no document content is executed | `test_parsers.py` |
 | SQL | ORM or bound parameters only; user text is reduced to word tokens before FTS5 `MATCH` / `to_tsquery`, so search operators cannot be injected | `test_search_and_retrieval.py`, `test_postgres.py` |
 | Errors | One JSON error shape; stack traces, paths and rejected input are never returned | `test_security_api.py`, `test_query_api.py` |
 | Headers | `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Cross-Origin-Opener-Policy`, a strict Content-Security-Policy for the UI and `default-src 'none'` for the API | `test_health_and_system.py` |
 | CORS | Explicit origin list; no credentials | `test_security_api.py` |
-| Logging | Question text is not logged (`GROUNDEDAI_LOG_QUERY_TEXT=false`) and not stored; `query_events` holds outcomes and timings only; log fields named like secrets are redacted | `test_qa_service.py` |
+| Logging | Question text is not logged (`GROUNDEDAI_LOG_QUERY_TEXT=false`) and not stored; `query_events` holds outcomes and timings only; the access log names the tenant, never the key; log fields named like secrets are redacted | `test_qa_service.py`, `test_tenancy_api.py` |
 | Dependencies | `pip-audit` on the pinned Python locks and `npm audit` on the front end in CI | `.github/workflows/ci.yml` |
 | Container | Non-root user, no build tools in the runtime image, health check | `Dockerfile` |
 
@@ -64,9 +68,15 @@ proof of safety.
 ## Known limitations
 
 * Rate limits are per process and in memory. With several workers or replicas, use a shared
-  limiter at the reverse proxy or gateway.
-* There are no user accounts or per-user document permissions: everyone with the API key sees
-  all documents. Do not upload documents that the key holders must not read.
+  limiter at the reverse proxy or gateway. They are per tenant (and per client address for
+  failed keys), not per person.
+* Tenants, not users. A key is shared by everyone who holds it; there are no user accounts,
+  roles inside a tenant, per-document permissions, key expiry or rotation endpoint, or audit log
+  of who read what. Keys are set in environment variables and take effect on restart. Do not
+  give one key to people who must not see each other's documents.
+* The operator key also works as the `default` tenant's document key. Keep it for operations.
+* The usage counters (`query_events`, `/api/v1/metrics`) are server-wide, not per tenant; that is
+  why only the operator key may read them.
 * Uploaded files and the database are not encrypted at rest by the application; use disk
   encryption on the host.
 * The lexical support and claim checks cannot detect wrong meaning (negation, swapped entities)
@@ -127,8 +137,13 @@ candidate, and the content of every commit on all branches.
 * **No server, no credentials.** The demo is static files; the application runs in the
   visitor's browser. No API key, token or secret is built into the site, and the Pages
   workflow uses only the job token GitHub issues for deployment.
-* **Visitor data stays in the tab.** Uploaded files and questions are processed in a Web Worker
-  and kept in memory; nothing is sent to this project. A reload or *Reset demo* deletes them.
+* **Visitor data stays in the browser.** Uploaded files and questions are processed in a Web
+  Worker and kept in memory; nothing is sent to this project. A reload or *Reset demo* deletes
+  them, unless the visitor ticks *Keep my documents in this browser after a reload* (off by
+  default, added 2026-12-07): then the database and uploaded files are also saved in this
+  browser's IndexedDB on that device, unencrypted, until the visitor switches it off or uses
+  *Reset demo*, which delete the stored copy. Anyone with access to that browser profile can read
+  them.
 * **Third parties the browser contacts:** jsDelivr (the pinned Pyodide release and its
   packages), and, only if the visitor chooses the language model, Hugging Face (model weights)
   and GitHub (the model's WebGPU library, through the MLC project's URLs). Their own privacy
@@ -138,3 +153,28 @@ candidate, and the content of every commit on all branches.
   release. The CDN files themselves are not hash-checked in the browser.
 * **Headers.** GitHub Pages does not allow custom response headers, so the demo has no Content
   Security Policy. It renders documents as text, never as HTML.
+
+## Hardening review (2026-12-07, branch `upgrade/hardening-2026-12`)
+
+Before this round one shared API key gave every holder every document, and the server-wide
+metrics and bulk re-indexing were open to any key. Changed:
+
+* Per-tenant member keys, document isolation in every route and in both search back-ends, and
+  operator-only metrics, re-indexing and evaluation runs (above). Found while testing on
+  PostgreSQL and fixed: processing ended with a lookup scoped to the default tenant, so other
+  tenants' uploads logged a false "deleted before processing".
+* pgvector: filtered HNSW scans use `hnsw.iterative_scan` (pgvector 0.8 or later), so a tenant or
+  document filter cannot cut results below `top_k`.
+* Failed keys are rate limited per client address; listing, inspecting and deleting documents
+  have their own limit.
+* Text extraction has a time limit, pages without a text layer are recorded and named in
+  refusals, and AES-encrypted PDFs without a password are read instead of rejected.
+* Dependency locks: `cryptography` 51.0.1 (47.0.0 and 49.0.0 have advisories
+  GHSA-537c-gmf6-5ccf and PYSEC-2026-3552) and `filelock` 4.3.3 in the dev and ML locks.
+  `pip-audit` on prod, dev and ml was clean at that commit.
+
+Still open before confidential documents can be processed by a shared deployment: user
+accounts or single sign-on, per-document permissions, key rotation without a restart, an audit
+log of reads, encryption at rest, retention and deletion policies, and an external security
+review. None of these exist. The browser demo and a local installation on the user's own machine
+do not need them.

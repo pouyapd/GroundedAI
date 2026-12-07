@@ -42,8 +42,11 @@ flowchart LR
   0.6 GB more memory; switching it off frees it. It is a model's judgement, not proof.
   Measurements: [RELIABILITY_V3.md](RELIABILITY_V3.md#c-meaning-check-nli-in-the-browser).
 - **Data.** Two synthetic sample PDFs from [`examples/`](../examples) are indexed at start-up.
-  Visitors can upload their own files; everything stays in the tab and is gone after a reload
-  or *Reset demo*.
+  Visitors can upload their own files; nothing is sent to a server. By default everything is
+  kept in memory and gone after a reload or *Reset demo*. With *Keep my documents in this
+  browser after a reload* (off by default) the demo's data directory is also saved in this
+  browser's IndexedDB after every change and restored on the next visit; switching it off or
+  *Reset demo* deletes the stored copy ([PRIVACY.md](PRIVACY.md#the-browser-demo)).
 - **Supply chain.** Pyodide comes from its pinned release on jsDelivr. The other wheels are
   served from the site itself, with versions and SHA-256 hashes pinned in
   [`frontend/browser-runtime.lock.json`](../frontend/browser-runtime.lock.json); nothing is
@@ -56,7 +59,7 @@ flowchart LR
 |---|---|---|
 | Generator | extractive (default) or Qwen2.5-1.5B, 4-bit MLC build, in the browser | extractive, Ollama (any model) or transformers |
 | Embeddings | hashing embedder (word overlap, no model) | hashing or sentence-transformers (bge-small) |
-| Storage | SQLite in the tab's memory, reset on reload | SQLite or PostgreSQL + pgvector, persistent |
+| Storage | SQLite in the tab's memory; optionally kept in the browser's IndexedDB | SQLite or PostgreSQL + pgvector, persistent |
 | Generation timeout | none (no threads in WebAssembly) | configurable |
 | Evaluation runs | not available; the Evaluation tab shows the recorded reports | `groundedai eval …` and the API |
 | First load | about 15–40 s (Python runtime, ~30 MB, cached afterwards) | instant |
