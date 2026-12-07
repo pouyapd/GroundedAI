@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import asyncio
 import json
+import shutil
+import sqlite3
 from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import Any
@@ -173,6 +175,34 @@ def test_the_status_names_the_generator_chosen_in_the_page(tmp_path: Path) -> No
         assert after["provider"] == PAGE_PROVIDER
         assert after["model"] == "Qwen2.5-0.5B-Instruct-q4f16_1-MLC"
         assert after["is_llm"] is True
+
+    _run(tmp_path, scenario)
+
+
+def test_a_checkpoint_leaves_every_change_in_the_database_file(tmp_path: Path) -> None:
+    # The page keeps a copy of the data directory in IndexedDB when the visitor asks for it.
+    # After a checkpoint the database file alone holds every committed change.
+    async def scenario(demo: BrowserDemo) -> None:
+        document_id = await _upload(demo, FERRY)
+        database = tmp_path / "data" / "groundedai.db"
+        wal = database.with_name("groundedai.db-wal")
+        assert wal.exists()
+        assert wal.stat().st_size > 0  # the upload is still in the log
+        demo.checkpoint()
+        assert wal.stat().st_size == 0
+        copy = tmp_path / "copy" / "groundedai.db"
+        copy.parent.mkdir()
+        shutil.copyfile(database, copy)  # the file only, without the log
+        connection = sqlite3.connect(copy)
+        try:
+            ids = [row[0] for row in connection.execute("SELECT id FROM documents")]
+            chunks = connection.execute(
+                "SELECT count(*) FROM chunks WHERE document_id = ?", (document_id,)
+            ).fetchone()[0]
+        finally:
+            connection.close()
+        assert ids == [document_id]
+        assert chunks > 0
 
     _run(tmp_path, scenario)
 

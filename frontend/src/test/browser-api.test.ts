@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ApiError } from "../api/client";
-import { BrowserApi, type RequestBody, type RuntimeLike } from "../browser/BrowserApi";
+import { BrowserApi, type RequestBody, type RuntimeLike, type RuntimeOptions } from "../browser/BrowserApi";
 import type { PreparedQuery, WireResponse } from "../browser/protocol";
 import { ANSWER } from "./fixtures";
 
@@ -11,16 +11,37 @@ function wire(status: number, body: unknown): WireResponse {
   return { status, headers: [["content-type", "application/json"]], body: encoder.encode(JSON.stringify(body)) };
 }
 
-/** A runtime that records requests and answers like the Python side would. */
+/** A runtime that records requests and answers like the Python side would. Like a stopped
+ * worker, it answers nothing after terminate(); here the call fails instead of waiting forever. */
 class FakeRuntime implements RuntimeLike {
   readonly ready = Promise.resolve();
   readonly calls: RequestBody[] = [];
+  private terminated = false;
   constructor(private readonly reply: (request: RequestBody) => unknown) {}
   call<T>(request: RequestBody): Promise<T> {
+    if (this.terminated) return Promise.reject(new Error(`${request.kind} sent to a stopped runtime`));
     this.calls.push(request);
     return Promise.resolve(this.reply(request) as T);
   }
-  terminate() {}
+  terminate() {
+    this.terminated = true;
+  }
+}
+
+/** IndexedDB whose deletions finish in a later task, as in a browser. */
+function stubIndexedDb(): string[] {
+  const deleted: string[] = [];
+  vi.stubGlobal("indexedDB", {
+    deleteDatabase(name: string) {
+      const request: { onsuccess?: () => void; onerror?: () => void; onblocked?: () => void } = {};
+      setTimeout(() => {
+        deleted.push(name);
+        request.onsuccess?.();
+      }, 5);
+      return request;
+    },
+  });
+  return deleted;
 }
 
 function stubSamples() {
@@ -129,8 +150,93 @@ describe("BrowserApi", () => {
     expect(runtimes).toHaveLength(2);
   });
 
+  it("answers a question asked during a reset from the new runtime", async () => {
+    const deleted = stubIndexedDb();
+    const { api, runtimes } = makeApi(server);
+    await api.whenReady();
+    const resetting = api.reset();
+    const result = await api.query({ question: "How much?", document_ids: ["doc_1"] });
+    await resetting;
+    expect(result.answer).toBe(ANSWER.answer);
+    expect(deleted).toEqual(["/data"]);
+    expect(runtimes).toHaveLength(2);
+    const asked = (runtime: FakeRuntime | undefined) =>
+      runtime?.calls.some((call) => call.kind === "fetch" && call.path === "/api/v1/query");
+    expect(asked(runtimes[0])).toBe(false);
+    expect(asked(runtimes[1])).toBe(true);
+  });
+
   it("does not offer evaluation runs", () => {
     const { api } = makeApi(server);
     expect(() => api.startEvaluationRun()).toThrow(ApiError);
+  });
+});
+
+describe("documents kept in this browser", () => {
+  function makeKeepingApi(handler: (request: RequestBody) => unknown) {
+    stubSamples();
+    const runtimes: FakeRuntime[] = [];
+    const options: (RuntimeOptions | undefined)[] = [];
+    const api = new BrowserApi("/demo/", (_url, _onStage, runtimeOptions) => {
+      const runtime = new FakeRuntime(handler);
+      runtimes.push(runtime);
+      options.push(runtimeOptions);
+      return runtime;
+    });
+    created.push(api);
+    return { api, runtimes, options };
+  }
+
+  afterEach(() => localStorage.clear());
+
+  it("is off unless the visitor chose it", async () => {
+    const { api, options } = makeKeepingApi(server);
+    await api.whenReady();
+    expect(api.keepDocuments).toBe(false);
+    expect(options[0]?.persist).toBe(false);
+  });
+
+  it("asks the runtime to save from now on, and remembers the choice", async () => {
+    const { api, runtimes, options } = makeKeepingApi(server);
+    await api.whenReady();
+    await api.setKeepDocuments(true);
+    expect(first(runtimes).calls).toContainEqual({ kind: "persist", on: true });
+    expect(localStorage.getItem("groundedai.demo.keepDocuments")).toBe("on");
+    expect(runtimes).toHaveLength(1); // switching on does not restart the demo
+    const next = makeKeepingApi(server);
+    await next.api.whenReady();
+    expect(next.options[0]?.persist).toBe(true);
+    expect(options[0]?.persist).toBe(false);
+  });
+
+  it("switching off deletes the stored copy and starts again", async () => {
+    localStorage.setItem("groundedai.demo.keepDocuments", "on");
+    const { api, runtimes, options } = makeKeepingApi(server);
+    await api.whenReady();
+    await api.setKeepDocuments(false);
+    expect(localStorage.getItem("groundedai.demo.keepDocuments")).toBeNull();
+    expect(runtimes).toHaveLength(2);
+    expect(options[1]?.persist).toBe(false);
+  });
+
+  it("accepts samples that are already stored after a reload", async () => {
+    localStorage.setItem("groundedai.demo.keepDocuments", "on");
+    const duplicate = wire(409, { error: { code: "duplicate_document", message: "Already uploaded.", details: {} } });
+    const { api } = makeKeepingApi((request) =>
+      request.kind === "fetch" && request.path === "/api/v1/documents" && request.method === "POST"
+        ? duplicate
+        : server(request),
+    );
+    await expect(api.whenReady()).resolves.toBeUndefined();
+  });
+
+  it("still fails on other upload errors while loading the samples", async () => {
+    const broken = wire(422, { error: { code: "document_parse_error", message: "Damaged.", details: {} } });
+    const { api } = makeKeepingApi((request) =>
+      request.kind === "fetch" && request.path === "/api/v1/documents" && request.method === "POST"
+        ? broken
+        : server(request),
+    );
+    await expect(api.whenReady()).rejects.toBeInstanceOf(ApiError);
   });
 });

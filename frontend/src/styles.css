@@ -1086,6 +1086,15 @@ th.num {
   max-width: 72ch;
 }
 
+.keep-documents {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
 .demo-status {
   display: flex;
   flex-wrap: wrap;

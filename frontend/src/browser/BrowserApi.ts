@@ -10,7 +10,13 @@ import { PAGE_MODEL } from "./gpu";
 import { checkMeaning } from "../nli/check";
 import { NliModel } from "./nliModel";
 import { PageModel } from "./pageModel";
-import type { PreparedQuery, WireResponse, WorkerMessage, WorkerRequest } from "./protocol";
+import {
+  STORED_DATA_DATABASE,
+  type PreparedQuery,
+  type WireResponse,
+  type WorkerMessage,
+  type WorkerRequest,
+} from "./protocol";
 
 export type Generator = "extractive" | "webllm";
 export type RequestBody = WorkerRequest extends infer R ? (R extends { id: number } ? Omit<R, "id"> : never) : never;
@@ -19,6 +25,49 @@ export interface RuntimeState {
   phase: "starting" | "ready" | "failed";
   stage: string;
   error?: string;
+  /** The last attempt to save the documents in this browser, when the visitor keeps them. */
+  stored?: { saved: boolean; detail: string };
+}
+
+export interface RuntimeOptions {
+  /** Keep the documents in this browser's IndexedDB after a reload. */
+  persist: boolean;
+  onStorage?: (saved: boolean, detail: string) => void;
+}
+
+const KEEP_DOCUMENTS = "groundedai.demo.keepDocuments";
+
+function readKeepDocuments(): boolean {
+  try {
+    return localStorage.getItem(KEEP_DOCUMENTS) === "on";
+  } catch {
+    return false;
+  }
+}
+
+function writeKeepDocuments(on: boolean): void {
+  try {
+    if (on) localStorage.setItem(KEEP_DOCUMENTS, "on");
+    else localStorage.removeItem(KEEP_DOCUMENTS);
+  } catch {
+    // Storage unavailable: the choice lasts for this page only.
+  }
+}
+
+/** Deletes the documents kept in this browser. Call it after the runtime has stopped, so that
+ * no open connection blocks the deletion. */
+export function deleteStoredDocuments(): Promise<void> {
+  return new Promise((resolve) => {
+    if (typeof indexedDB === "undefined") return resolve();
+    try {
+      const request = indexedDB.deleteDatabase(STORED_DATA_DATABASE);
+      request.onsuccess = () => resolve();
+      request.onerror = () => resolve();
+      request.onblocked = () => resolve();
+    } catch {
+      resolve();
+    }
+  });
 }
 
 /** What BrowserApi needs from the worker (tests replace it). */
@@ -28,7 +77,11 @@ export interface RuntimeLike {
   terminate(): void;
 }
 
-export type RuntimeFactory = (runtimeUrl: string, onStage: (stage: string) => void) => RuntimeLike;
+export type RuntimeFactory = (
+  runtimeUrl: string,
+  onStage: (stage: string) => void,
+  options?: RuntimeOptions,
+) => RuntimeLike;
 
 /** The worker that runs the Python application, with request/response matching. */
 class Runtime implements RuntimeLike {
@@ -37,11 +90,12 @@ class Runtime implements RuntimeLike {
   private readonly pending = new Map<number, { resolve: (value: unknown) => void; reject: (error: Error) => void }>();
   readonly ready: Promise<void>;
 
-  constructor(runtimeUrl: string, onStage: (stage: string) => void) {
+  constructor(runtimeUrl: string, onStage: (stage: string) => void, options: RuntimeOptions = { persist: false }) {
     this.worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
     this.worker.onmessage = (event: MessageEvent<WorkerMessage>) => {
       const message = event.data;
       if (message.kind === "progress") return onStage(message.stage);
+      if (message.kind === "storage") return options.onStorage?.(message.saved, message.detail);
       const waiting = this.pending.get(message.id);
       if (!waiting) return;
       this.pending.delete(message.id);
@@ -53,7 +107,7 @@ class Runtime implements RuntimeLike {
       for (const waiting of this.pending.values()) waiting.reject(error);
       this.pending.clear();
     };
-    this.ready = this.call({ kind: "init", runtimeUrl }).then(() => undefined);
+    this.ready = this.call({ kind: "init", runtimeUrl, persist: options.persist }).then(() => undefined);
   }
 
   call<T>(request: RequestBody, transfer: Transferable[] = []): Promise<T> {
@@ -98,11 +152,12 @@ export class BrowserApi implements Api {
   private seeded: Promise<void>;
   private listeners = new Set<(state: RuntimeState) => void>();
   private state: RuntimeState = { phase: "starting", stage: "Starting" };
+  private keep = readKeepDocuments();
   generator: Generator = "extractive";
 
   constructor(
     base = import.meta.env.BASE_URL,
-    private readonly createRuntime: RuntimeFactory = (url, onStage) => new Runtime(url, onStage),
+    private readonly createRuntime: RuntimeFactory = (url, onStage, options) => new Runtime(url, onStage, options),
   ) {
     this.runtimeUrl = new URL(`${base}runtime/`, window.location.href).href;
     this.recorded = new StaticDemoApi(`${base}demo`);
@@ -135,7 +190,43 @@ export class BrowserApi implements Api {
 
   private boot(): RuntimeLike {
     this.setState({ phase: "starting", stage: "Starting the demo" });
-    return this.createRuntime(this.runtimeUrl, (stage) => this.setState({ phase: "starting", stage }));
+    return this.createRuntime(this.runtimeUrl, (stage) => this.setState({ phase: "starting", stage }), {
+      persist: this.keep,
+      onStorage: (saved, detail) => this.setState({ ...this.state, stored: { saved, detail } }),
+    });
+  }
+
+  /** Whether the visitor keeps their documents in this browser after a reload. */
+  get keepDocuments(): boolean {
+    return this.keep;
+  }
+
+  /** On: the documents are saved in this browser's IndexedDB from now on and restored after a
+   * reload. Off: the stored copy is deleted and the demo starts again with the samples only. */
+  async setKeepDocuments(on: boolean): Promise<void> {
+    writeKeepDocuments(on);
+    this.keep = on;
+    if (on) {
+      await this.seeded;
+      await this.runtime.call({ kind: "persist", on: true });
+      return;
+    }
+    await this.restart();
+  }
+
+  /** Stops the runtime, deletes the copy kept in this browser and starts again with the samples.
+   * `seeded` is replaced before anything is awaited, so a call made meanwhile waits for the new
+   * runtime instead of reaching the stopped one (which would never answer). */
+  private restart(): Promise<void> {
+    this.runtime.terminate();
+    this.setState({ phase: "starting", stage: "Starting the demo" });
+    this.seeded = deleteStoredDocuments().then(() => {
+      this.runtime = this.boot();
+      this.live = this.liveApi();
+      return this.seed();
+    });
+    this.seeded.catch(() => undefined);
+    return this.seeded;
   }
 
   private liveApi(): LiveApi {
@@ -162,7 +253,12 @@ export class BrowserApi implements Api {
       const manifest = (await (await fetch(`${this.runtimeUrl}manifest.json`)).json()) as { samples: string[] };
       for (const name of manifest.samples) {
         const blob = await (await fetch(`${this.runtimeUrl}samples/${name}`)).blob();
-        await this.live.uploadDocument(new File([blob], name, { type: "application/pdf" }));
+        try {
+          await this.live.uploadDocument(new File([blob], name, { type: "application/pdf" }));
+        } catch (error) {
+          // Restored from this browser's storage: the sample is already indexed.
+          if (!(error instanceof ApiError && error.code === "duplicate_document")) throw error;
+        }
       }
       if (this.generator === "webllm") await this.runtime.call({ kind: "select", generator: "webllm", model: PAGE_MODEL.id });
       this.setState({ phase: "ready", stage: "Ready" });
@@ -172,14 +268,10 @@ export class BrowserApi implements Api {
     }
   }
 
-  /** Starts again: a new runtime with only the sample documents. The model stays loaded. */
+  /** Starts again: a new runtime with only the sample documents, and documents kept in this
+   * browser are deleted. The model stays loaded. */
   reset(): Promise<void> {
-    this.runtime.terminate();
-    this.runtime = this.boot();
-    this.live = this.liveApi();
-    this.seeded = this.seed();
-    this.seeded.catch(() => undefined);
-    return this.seeded;
+    return this.restart();
   }
 
   async selectGenerator(generator: Generator): Promise<void> {

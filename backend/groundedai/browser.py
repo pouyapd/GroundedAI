@@ -156,6 +156,15 @@ class BrowserDemo:
         response = await self.client.request(method, path, headers=headers, content=body)
         return response.status_code, list(response.headers.multi_items()), response.content
 
+    def checkpoint(self) -> None:
+        """Write SQLite's write-ahead log into the database file, so that a copy of the data
+        directory (the page keeps one in IndexedDB) holds every committed change."""
+        engine = self.services.engine
+        if engine.dialect.name != "sqlite":
+            return
+        with engine.connect() as connection:
+            connection.exec_driver_sql("PRAGMA wal_checkpoint(TRUNCATE)")
+
     def select_generator(self, name: str, model: str | None = None) -> None:
         """``extractive`` (the default demo generator) or ``webllm`` (a model in the page)."""
         if name not in ("extractive", PAGE_PROVIDER):

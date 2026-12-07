@@ -17,6 +17,8 @@ export function DemoPanel({ api }: { api: BrowserApi }) {
   const [modelError, setModelError] = useState<string | null>(null);
   const [resetting, setResetting] = useState(false);
   const [meaning, setMeaning] = useState(api.meaningCheck);
+  const [keep, setKeep] = useState(api.keepDocuments);
+  const [changingKeep, setChangingKeep] = useState(false);
   const [nliProgress, setNliProgress] = useState<{ fraction: number; text: string } | null>(null);
   const [nliError, setNliError] = useState<string | null>(null);
 
@@ -68,6 +70,20 @@ export function DemoPanel({ api }: { api: BrowserApi }) {
     if (!on) api.nli.unload(); // frees the model's memory; switching on again reads the cache
   }
 
+  async function toggleKeep(on: boolean) {
+    setChangingKeep(true);
+    setKeep(on);
+    try {
+      await api.setKeepDocuments(on);
+    } finally {
+      setChangingKeep(false);
+      if (!on) {
+        resetDemo(); // the stored documents were deleted and the demo started again
+        refreshStatus();
+      }
+    }
+  }
+
   async function reset() {
     setResetting(true);
     try {
@@ -93,7 +109,22 @@ export function DemoPanel({ api }: { api: BrowserApi }) {
           <p className="demo-lead">
             This page runs the complete GroundedAI backend in your browser: upload checks, PDF extraction, hybrid
             retrieval, the prompt and the claim check, as Python compiled to WebAssembly. Two sample PDFs are
-            loaded. Your questions and any file you upload stay in this tab.
+            loaded. Your questions and any file you upload stay in this browser and are never sent to a server.
+          </p>
+          <label className="keep-documents">
+            <input
+              type="checkbox"
+              checked={keep}
+              disabled={starting || changingKeep}
+              onChange={(event) => void toggleKeep(event.target.checked)}
+            />{" "}
+            Keep my documents in this browser after a reload
+          </label>
+          <p className="small muted" style={{ margin: "2px 0 0" }}>
+            {keep
+              ? "Stored in this browser's IndexedDB on this device. Switch off, or use Reset demo, to delete them."
+              : "Off: documents are kept in memory and gone when you close or reload the tab."}
+            {keep && runtime.stored && !runtime.stored.saved ? ` Saving failed: ${runtime.stored.detail}` : ""}
           </p>
         </div>
         <button type="button" className="btn btn-small" onClick={() => void reset()} disabled={starting || resetting}>

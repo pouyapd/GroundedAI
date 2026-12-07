@@ -178,7 +178,45 @@ def run(page: Any, url: str, checks: Checks, shots: Path | None, work: Path) -> 
     page.wait_for_selector("text=Passages used as evidence", timeout=ANSWER_TIMEOUT_MS)
     checks.check("the uploaded PDF answers a question", "18 euros" in _answer_card(page))
 
+    # Keeping documents after a reload is the visitor's choice (IndexedDB, off by default).
+    keep = "label.keep-documents input"
+    checks.check("keeping documents in the browser is off by default", not page.is_checked(keep))
+    page.check(keep)
+    page.wait_for_selector("text=Stored in this browser's IndexedDB", timeout=ANSWER_TIMEOUT_MS)
+    # The box is disabled until the first save has finished.
+    page.wait_for_selector(f"{keep}:not([disabled])", timeout=ANSWER_TIMEOUT_MS)
+    page.goto(url)
+    page.wait_for_selector("button.chip-example", timeout=BOOT_TIMEOUT_MS)
+    page.wait_for_function(
+        "document.querySelectorAll('#scope option').length === 4", timeout=BOOT_TIMEOUT_MS
+    )
+    checks.check(
+        "with 'keep documents' on, an uploaded PDF is still there after a reload",
+        "Kestrel Bay" in page.inner_text("#scope") and page.is_checked(keep),
+    )
+    page.select_option("#scope", label="Kestrel Bay Kayak Club - Member Notes")
+    page.fill("#question", "How much does a single kayak cost?")
+    page.click("button[type=submit]:has-text('Ask question')")
+    page.wait_for_selector("text=Passages used as evidence", timeout=ANSWER_TIMEOUT_MS)
+    checks.check("the restored PDF answers a question", "18 euros" in _answer_card(page))
+    page.uncheck(keep)
+    page.wait_for_function(
+        "document.querySelectorAll('#scope option').length === 3", timeout=BOOT_TIMEOUT_MS
+    )
+    page.goto(url)
+    page.wait_for_selector("button.chip-example", timeout=BOOT_TIMEOUT_MS)
+    page.wait_for_function(
+        "document.querySelectorAll('#scope option').length === 3", timeout=BOOT_TIMEOUT_MS
+    )
+    checks.check(
+        "switching it off deletes the stored documents",
+        "Kestrel Bay" not in page.inner_text("#scope") and not page.is_checked(keep),
+    )
+
     page.click("button:has-text('Reset demo')")
+    # The status line shows while the new runtime starts and loads the samples.
+    page.wait_for_selector(".demo-status", timeout=ANSWER_TIMEOUT_MS)
+    page.wait_for_selector(".demo-status", state="detached", timeout=BOOT_TIMEOUT_MS)
     page.wait_for_selector("button.chip-example", timeout=BOOT_TIMEOUT_MS)
     page.wait_for_function(
         "document.querySelectorAll('#scope option').length === 3", timeout=BOOT_TIMEOUT_MS

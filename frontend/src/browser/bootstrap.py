@@ -48,5 +48,10 @@ def handle_select(generator, model):
     demo.select_generator(generator, None if _missing(model) else str(model))
 
 
-to_js({"fetch": handle_fetch, "prepare": handle_prepare, "answer": handle_answer, "select": handle_select},
+def handle_checkpoint():
+    demo.checkpoint()
+
+
+to_js({"fetch": handle_fetch, "prepare": handle_prepare, "answer": handle_answer, "select": handle_select,
+       "checkpoint": handle_checkpoint},
       dict_converter=js.Object.fromEntries)
