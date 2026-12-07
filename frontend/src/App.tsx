@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react
 
 import { ApiError, getStoredApiKey, LiveApi, storeApiKey, type Api } from "./api/client";
 import { StaticDemoApi, type DemoManifest } from "./api/demo";
-import type { SystemStatus } from "./api/types";
+import type { SystemStatus, WhoAmI } from "./api/types";
 import { Banner } from "./components/Banner";
 import { AppContext } from "./context";
 import { AskPage } from "./pages/AskPage";
@@ -72,6 +72,7 @@ export function App({ api: injected }: { api?: Api }) {
   const [tab, setTab] = useState<TabId>(tabFromHash);
   const [status, setStatus] = useState<SystemStatus | null>(null);
   const [statusError, setStatusError] = useState<ApiError | null>(null);
+  const [whoami, setWhoami] = useState<WhoAmI | null>(null);
   const [manifest, setManifest] = useState<DemoManifest | null>(null);
   const [keyDialog, setKeyDialog] = useState(false);
   const [askScope, setAskScope] = useState("all");
@@ -98,6 +99,11 @@ export function App({ api: injected }: { api?: Api }) {
       .catch((error: unknown) => {
         setStatusError(error instanceof ApiError ? error : new ApiError(0, "unknown", String(error)));
       });
+    // Unknown until a valid key is entered; the pages then treat the caller as a member.
+    api
+      .whoami()
+      .then(setWhoami)
+      .catch(() => setWhoami(null));
   }, [api]);
 
   useEffect(() => {
@@ -116,8 +122,8 @@ export function App({ api: injected }: { api?: Api }) {
   }, []);
 
   const contextValue = useMemo(
-    () => ({ api, status, statusError, refreshStatus, askScope, setAskScope, askAbout, demoVersion, resetDemo }),
-    [api, status, statusError, refreshStatus, askScope, askAbout, demoVersion, resetDemo],
+    () => ({ api, status, statusError, whoami, refreshStatus, askScope, setAskScope, askAbout, demoVersion, resetDemo }),
+    [api, status, statusError, whoami, refreshStatus, askScope, askAbout, demoVersion, resetDemo],
   );
   const needsKey = status?.auth_required === true && !getStoredApiKey();
 
@@ -148,6 +154,12 @@ export function App({ api: injected }: { api?: Api }) {
             ))}
           </nav>
           <div className="header-actions">
+            {status?.multi_tenant && whoami ? (
+              <span className="small secondary" title="Documents and questions are kept separate for each workspace">
+                Workspace: <strong>{whoami.tenant}</strong>
+                {whoami.role === "admin" ? " (operator)" : ""}
+              </span>
+            ) : null}
             {api.mode !== "live" ? (
               <a className="btn btn-small" href="https://github.com/pouyapd/GroundedAI" rel="noopener">
                 Source on GitHub

@@ -1,12 +1,14 @@
 import { createContext, useContext } from "react";
 
 import type { Api, ApiError } from "./api/client";
-import type { SystemStatus } from "./api/types";
+import type { SystemStatus, WhoAmI } from "./api/types";
 
 export interface AppContextValue {
   api: Api;
   status: SystemStatus | null;
   statusError: ApiError | null;
+  /** The caller's tenant and role; null until known (or when no key has been entered yet). */
+  whoami: WhoAmI | null;
   refreshStatus: () => void;
   /** Which documents the Ask page searches: "all" or one document id. */
   askScope: string;

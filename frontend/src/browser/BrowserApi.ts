@@ -3,7 +3,7 @@
  * which runs in this browser tab (Pyodide in a Web Worker) instead of on a server. The
  * evaluation dashboards show the recorded reports bundled with the static demo.
  */
-import { ApiError, LiveApi, toApiError, type Api } from "../api/client";
+import { ApiError, LiveApi, LOCAL_OPERATOR, toApiError, type Api } from "../api/client";
 import { StaticDemoApi } from "../api/demo";
 import type { AnswerResponse, DocumentOut, QueryRequest } from "../api/types";
 import { PAGE_MODEL } from "./gpu";
@@ -220,6 +220,9 @@ export class BrowserApi implements Api {
   }
   async metrics() {
     return (await this.ready()).metrics();
+  }
+  async whoami() {
+    return LOCAL_OPERATOR;
   }
 
   async query(request: QueryRequest): Promise<AnswerResponse> {

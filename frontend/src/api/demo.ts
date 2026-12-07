@@ -1,4 +1,4 @@
-import { ApiError, type Api } from "./client";
+import { ApiError, LOCAL_OPERATOR, type Api } from "./client";
 import type {
   AnswerResponse,
   AnswerStatus,
@@ -204,6 +204,9 @@ export class StaticDemoApi implements Api {
   }
   metrics() {
     return this.load<OperationalMetrics>("metrics.json");
+  }
+  async whoami() {
+    return LOCAL_OPERATOR;
   }
   async listReports() {
     const index = await this.load<{ items: ReportListItem[] }>("reports/index.json");

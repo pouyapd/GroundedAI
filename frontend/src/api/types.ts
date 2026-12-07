@@ -23,6 +23,15 @@ export interface DocumentOut {
   source_stored?: boolean | null;
   /** For a ready document: recorded index settings that differ from the current ones (added 2026-11-15). */
   index_differences?: IndexDifference[] | null;
+  /** PDF pages without extractable text, which are not searched: OCR is not supported (added 2026-12-07). */
+  pages_without_text?: number[] | null;
+}
+
+/** GET /whoami: whose documents this key sees, and whether it is the operator key (added 2026-12-07). */
+export interface WhoAmI {
+  tenant: string;
+  role: "admin" | "member";
+  auth_required: boolean;
 }
 
 export interface IndexDifference {
@@ -296,6 +305,8 @@ export interface SystemStatus {
   environment: string;
   demo_mode: boolean;
   auth_required: boolean;
+  /** Several tenants with their own keys and documents (added 2026-12-07). */
+  multi_tenant?: boolean;
   database_backend: string;
   embedding: ComponentStatus;
   generation: ComponentStatus;

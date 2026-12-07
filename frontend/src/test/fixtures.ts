@@ -146,6 +146,7 @@ export function fakeApi(overrides: Partial<Api> = {}): Api {
   return {
     mode: "live",
     systemStatus: vi.fn().mockResolvedValue(STATUS),
+    whoami: vi.fn().mockResolvedValue({ tenant: "default", role: "admin", auth_required: false }),
     listDocuments: vi.fn().mockResolvedValue(documentPage(READY_DOCUMENTS)),
     listChunks: vi.fn().mockResolvedValue({ items: [], total: 0, offset: 0, limit: 50 }),
     uploadDocument: vi.fn(),

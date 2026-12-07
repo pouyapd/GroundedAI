@@ -7,7 +7,7 @@ import { Banner, EmptyState, Loading } from "../components/Banner";
 import { ErrorBanner } from "../components/ErrorBanner";
 import { differenceText, ReindexPanel } from "../components/ReindexPanel";
 import { useApp } from "../context";
-import { formatBytes, formatDate, pageRange } from "../lib/format";
+import { formatBytes, formatDate, pageList, pageRange } from "../lib/format";
 
 const PAGE_SIZE = 20;
 
@@ -20,7 +20,7 @@ export function validateFile(file: File, allowed: string[], maxBytes: number): s
 }
 
 export function DocumentsPage() {
-  const { api, status, askAbout } = useApp();
+  const { api, status, askAbout, whoami } = useApp();
   const readOnly = api.mode === "static-demo";
   const [page, setPage] = useState<Page<DocumentOut> | null>(null);
   const [offset, setOffset] = useState(0);
@@ -205,7 +205,9 @@ export function DocumentsPage() {
       )}
 
       {loadError ? <ErrorBanner error={loadError} onRetry={load} /> : null}
-      <ReindexPanel api={api} reloadToken={reloadToken} readOnly={readOnly} onFinished={load} />
+      {whoami?.role === "admin" ? (
+        <ReindexPanel api={api} reloadToken={reloadToken} readOnly={readOnly} onFinished={load} />
+      ) : null}
 
       <section className="card" aria-labelledby="docs-heading">
         <div className="card-header">
@@ -311,6 +313,12 @@ function DocumentRow({
           {doc.index_differences && doc.index_differences.length > 0 ? (
             <div className="small" style={{ color: "var(--warning-ink)" }}>
               Indexed with older settings: {doc.index_differences.map(differenceText).join("; ")}
+            </div>
+          ) : null}
+          {doc.status === "ready" && doc.pages_without_text && doc.pages_without_text.length > 0 ? (
+            <div className="small" style={{ color: "var(--warning-ink)" }}>
+              Not searched: {pageList(doc.pages_without_text)} {doc.pages_without_text.length === 1 ? "has" : "have"} no
+              text layer (scanned image, figure or blank page); OCR is not supported.
             </div>
           ) : null}
           {doc.status === "failed" && doc.error_message ? (

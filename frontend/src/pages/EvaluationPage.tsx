@@ -11,7 +11,7 @@ import { formatDate, formatMs, formatPercent } from "../lib/format";
 type Selected = { source: "published"; id: string } | { source: "run"; run: EvaluationRun };
 
 export function EvaluationPage() {
-  const { api } = useApp();
+  const { api, whoami } = useApp();
   const [reports, setReports] = useState<ReportListItem[] | null>(null);
   const [selected, setSelected] = useState<Selected | null>(null);
   const [fetched, setFetched] = useState<{ id: string; report: Report } | null>(null);
@@ -112,7 +112,13 @@ export function EvaluationPage() {
             </select>
           </div>
           {api.mode === "live" ? (
-            <button type="button" className="btn" onClick={() => void startRun()} disabled={running}>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => void startRun()}
+              disabled={running || whoami?.role !== "admin"}
+              title={whoami?.role !== "admin" ? "Evaluation runs need the operator key." : undefined}
+            >
               {running ? <span className="spinner" /> : null} Evaluate this instance
             </button>
           ) : null}

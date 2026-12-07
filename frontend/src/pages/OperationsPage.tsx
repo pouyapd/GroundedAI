@@ -9,12 +9,15 @@ import { useApp } from "../context";
 import { formatDuration, formatMs, formatPercent } from "../lib/format";
 
 export function OperationsPage() {
-  const { api, status } = useApp();
+  const { api, status, whoami } = useApp();
+  // Server-wide counters cover every tenant, so only the operator key may read them.
+  const operator = whoami?.role === "admin";
   const [metrics, setMetrics] = useState<OperationalMetrics | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [showTable, setShowTable] = useState(false);
 
   const load = useCallback(() => {
+    if (!operator) return;
     api
       .metrics()
       .then((value) => {
@@ -22,7 +25,7 @@ export function OperationsPage() {
         setError(null);
       })
       .catch(setError);
-  }, [api]);
+  }, [api, operator]);
 
   useEffect(() => {
     load();
@@ -41,7 +44,7 @@ export function OperationsPage() {
             and timings only; the question text is not stored.
           </p>
         </div>
-        {api.mode === "live" ? (
+        {api.mode === "live" && operator ? (
           <button type="button" className="btn btn-small" onClick={load}>
             Refresh
           </button>
@@ -53,8 +56,15 @@ export function OperationsPage() {
           These values were recorded when the static demo was exported. A running server shows live values here.
         </Banner>
       ) : null}
+      {!operator ? (
+        <Banner tone="info" title="Counters need the operator key">
+          The counters on this page cover every workspace on the server, so they are shown to the operator key only.
+          {whoami ? ` This key belongs to the workspace “${whoami.tenant}”.` : ""} The providers below apply to all
+          workspaces.
+        </Banner>
+      ) : null}
       {error ? <ErrorBanner error={error} onRetry={load} /> : null}
-      {!metrics && !error ? <Loading /> : null}
+      {operator && !metrics && !error ? <Loading /> : null}
 
       {metrics ? (
         <>

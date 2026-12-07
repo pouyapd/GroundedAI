@@ -10,6 +10,7 @@ import type {
   Report,
   ReportListItem,
   SystemStatus,
+  WhoAmI,
 } from "./types";
 
 /** Chunks fetched per request (the API allows at most 100). */
@@ -41,6 +42,8 @@ export interface Api {
    * static-demo: recorded answers only. */
   readonly mode: "live" | "browser" | "static-demo";
   systemStatus(): Promise<SystemStatus>;
+  /** The caller's tenant and role. Metrics, re-indexing and evaluation runs need the operator (admin) key. */
+  whoami(): Promise<WhoAmI>;
   listDocuments(offset: number, limit: number): Promise<Page<DocumentOut>>;
   listChunks(documentId: string, offset?: number): Promise<Page<ChunkOut>>;
   uploadDocument(file: File, title?: string): Promise<DocumentOut>;
@@ -56,6 +59,9 @@ export interface Api {
   startEvaluationRun(): Promise<EvaluationRun>;
   getEvaluationRun(runId: string): Promise<EvaluationRun>;
 }
+
+/** The demos run without keys: the visitor is the operator of the only workspace. */
+export const LOCAL_OPERATOR: WhoAmI = { tenant: "default", role: "admin", auth_required: false };
 
 const API_KEY_STORAGE = "groundedai.apiKey";
 
@@ -125,6 +131,9 @@ export class LiveApi implements Api {
 
   systemStatus() {
     return this.request<SystemStatus>("/system/status");
+  }
+  whoami() {
+    return this.request<WhoAmI>("/whoami");
   }
   listDocuments(offset: number, limit: number) {
     return this.request<Page<DocumentOut>>(`/documents?offset=${offset}&limit=${limit}`);

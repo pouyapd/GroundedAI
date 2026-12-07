@@ -40,6 +40,28 @@ export function pageRange(start: number | null, end: number | null): string {
   return `pp. ${start}–${end}`;
 }
 
+/** "page 4", "pages 2, 5-7": runs of consecutive pages collapsed; long lists end with "…". */
+export function pageList(pages: number[], max = 12): string {
+  const ordered = [...new Set(pages)].sort((a, b) => a - b);
+  if (ordered.length === 0) return "";
+  const runs: string[] = [];
+  let start = ordered[0] as number;
+  let previous = start;
+  for (const page of [...ordered.slice(1), null]) {
+    if (page !== null && page === previous + 1) {
+      previous = page;
+      continue;
+    }
+    runs.push(start === previous ? `${start}` : `${start}–${previous}`);
+    if (page !== null) {
+      start = page;
+      previous = page;
+    }
+  }
+  const label = ordered.length === 1 ? "page" : "pages";
+  return runs.length > max ? `${label} ${runs.slice(0, max).join(", ")}, …` : `${label} ${runs.join(", ")}`;
+}
+
 export function formatDuration(seconds: number): string {
   if (seconds < 60) return `${Math.round(seconds)} s`;
   if (seconds < 3600) return `${Math.round(seconds / 60)} min`;
