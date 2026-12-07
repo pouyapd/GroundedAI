@@ -500,6 +500,30 @@ class IngestionService:
                 raise NotFound(f"Document {document_id} does not exist.")
             return row
 
+    def document_pages(
+        self, document_id: str, tenant: str = DEFAULT_TENANT
+    ) -> tuple[DocumentRow, list[tuple[int | None, str]]]:
+        """A ready document of ``tenant`` and the text of each page, read again from its stored
+        file with the current limits and text clean-up (the index keeps passages, not pages)."""
+        row = self.get(document_id, tenant)
+        if row.status != DocumentStatus.READY:
+            raise Conflict(
+                f"Document {document_id} is not ready (status: {row.status}).",
+                details={"status": str(row.status)},
+            )
+        extension = _EXTENSION_BY_MEDIA_TYPE[row.media_type]
+        if not self.file_store.exists(row.id, extension):
+            raise Conflict(f"The original file of document {document_id} is no longer stored.")
+        parsed = parse_document(
+            self.file_store.load(row.id, extension),
+            extension,
+            max_pages=self.limits.max_pdf_pages,
+            max_chars=self.limits.max_document_chars,
+            cleanup=self.chunking.text_cleanup,
+            max_seconds=self.limits.max_parse_seconds,
+        )
+        return row, [(page.number, page.text) for page in parsed.pages]
+
     def source_stored(self, row: DocumentRow) -> bool:
         """Whether the original file is still stored (re-ingestion needs it)."""
         return self.file_store.exists(row.id, _EXTENSION_BY_MEDIA_TYPE[row.media_type])

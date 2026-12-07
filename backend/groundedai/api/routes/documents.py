@@ -24,7 +24,8 @@ from groundedai.api.deps import (
     require_api_key,
     require_operator,
 )
-from groundedai.core.errors import NotFound
+from groundedai.comparison.editions import compare
+from groundedai.core.errors import InvalidInput, NotFound
 from groundedai.persistence.db import session_scope
 from groundedai.persistence.models import DocumentRow, DocumentStatus
 from groundedai.persistence.repositories import ChunkRepository, DocumentRepository
@@ -32,9 +33,13 @@ from groundedai.schemas.documents import (
     DOCUMENT_ID_PATTERN,
     ChunkList,
     ChunkOut,
+    ComparedDocumentOut,
     DifferenceCountOut,
     DocumentList,
     DocumentOut,
+    EditionChangeOut,
+    EditionComparisonOut,
+    EditionComparisonRequest,
     IndexDifferenceOut,
     ReindexJobOut,
     ReindexOutcomeOut,
@@ -185,6 +190,73 @@ def start_reindex(services: ServicesDep, background: BackgroundTasks) -> Reindex
     if started and job is not None:
         background.add_task(services.reindex.run, job)
     return _reindex_status(services)
+
+
+COMPARISON_METHOD = (
+    "Sentences of both editions, read again from the stored files, aligned word by word after "
+    "running headers, page numbers, contents pages and footnote markers are left out. Changed "
+    "sentences are paired when their words are at least half alike; a sentence that only moved "
+    "is counted, not listed."
+)
+COMPARISON_LIMITATIONS = [
+    "Textual comparison: it shows what was reworded, added or removed, not whether a change "
+    "matters for a particular device or obligation.",
+    "Tables, figures and scanned pages are compared only as the text the PDF extraction gives "
+    "(nothing for pages without text).",
+    "Signals (figures, obligation words, negation, classes, references) point to changes worth "
+    "reading first; a change without a signal can still change the meaning.",
+    "The comparison does not decide which edition applies; check the publication status of each "
+    "document.",
+]
+
+
+@router.post(
+    "/compare",
+    response_model=EditionComparisonOut,
+    summary="Compare two editions of a document: added, removed and changed passages with pages",
+    responses={404: _ERRORS[404], 409: _ERRORS[409], 422: _ERRORS[422], 429: _ERRORS[429]},
+    dependencies=[Depends(rate_limit("query"))],
+)
+def compare_editions(
+    services: ServicesDep, principal: PrincipalDep, request: EditionComparisonRequest
+) -> EditionComparisonOut:
+    if request.old_document_id == request.new_document_id:
+        raise InvalidInput("Choose two different documents to compare.")
+    old_row, old_pages = services.ingestion.document_pages(
+        request.old_document_id, principal.tenant
+    )
+    new_row, new_pages = services.ingestion.document_pages(
+        request.new_document_id, principal.tenant
+    )
+    result = compare(old_pages, new_pages)
+
+    def described(row: DocumentRow, pages: int) -> ComparedDocumentOut:
+        return ComparedDocumentOut(
+            id=row.id, title=row.title, filename=row.filename, sha256=row.sha256, pages=pages
+        )
+
+    return EditionComparisonOut(
+        old_document=described(old_row, len(old_pages)),
+        new_document=described(new_row, len(new_pages)),
+        counts=result.counts(),
+        unchanged_sentences=result.unchanged,
+        moved_sentences=result.moved,
+        edition_labels=result.edition_labels,
+        changes=[
+            EditionChangeOut(
+                kind=change.kind,
+                old_text=change.old_text,
+                new_text=change.new_text,
+                old_pages=list(change.old_pages),
+                new_pages=list(change.new_pages),
+                similarity=change.similarity,
+                signals=list(change.signals),
+            )
+            for change in result.changes
+        ],
+        method=COMPARISON_METHOD,
+        limitations=COMPARISON_LIMITATIONS,
+    )
 
 
 @router.get(

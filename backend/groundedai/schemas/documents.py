@@ -127,3 +127,46 @@ class ReindexStatus(BaseModel):
     job: ReindexJobOut | None = Field(
         default=None, description="The running job, or the last one since the server started."
     )
+
+
+class EditionComparisonRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    old_document_id: DocumentId = Field(description="The earlier edition")
+    new_document_id: DocumentId = Field(description="The later edition")
+
+
+class ComparedDocumentOut(BaseModel):
+    id: str
+    title: str
+    filename: str
+    sha256: str
+    pages: int
+
+
+class EditionChangeOut(BaseModel):
+    kind: Literal["added", "removed", "modified"]
+    old_text: str = Field(description="Text of the earlier edition (empty when added)")
+    new_text: str = Field(description="Text of the later edition (empty when removed)")
+    old_pages: list[int] = Field(description="Pages of the earlier edition the text is on")
+    new_pages: list[int] = Field(description="Pages of the later edition the text is on")
+    similarity: float = Field(description="Word similarity of a modified pair (0 to 1)")
+    signals: list[str] = Field(
+        description="What differs that often matters: figures, obligation wording, negation, "
+        "device classes, references. A hint for the reviewer, not a judgement."
+    )
+
+
+class EditionComparisonOut(BaseModel):
+    old_document: ComparedDocumentOut
+    new_document: ComparedDocumentOut
+    counts: dict[str, int] = Field(description="Changes by kind: added, removed, modified")
+    unchanged_sentences: int
+    moved_sentences: int = Field(description="Sentences that only moved (not listed as changes)")
+    edition_labels: int = Field(
+        description="Cover lines and sentences whose only difference is an edition label or date "
+        "(not listed as changes)"
+    )
+    changes: list[EditionChangeOut]
+    method: str
+    limitations: list[str]
