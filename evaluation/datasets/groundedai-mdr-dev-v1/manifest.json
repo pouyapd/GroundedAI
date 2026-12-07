@@ -1,0 +1,28 @@
+{
+  "name": "groundedai-mdr-dev-v1",
+  "version": "1.0.0",
+  "license": "Documents: guidance of the Medical Device Coordination Group (MDCG), published by the European Commission on health.ec.europa.eu; reuse of Commission documents is authorised with acknowledgement of the source (Commission Decision 2011/833/EU). They are not committed here and are downloaded by scripts/fetch_regulatory_corpus.py, which checks the SHA-256 hashes below. Questions and labels: MIT, same as the repository.",
+  "description": "Development split of the EU medical-device regulatory benchmark: 24 questions on two public MDCG guidance documents about medical device software, written from the PDF text before any retrieval or model run. Used for choosing settings; never for reporting final quality.",
+  "created": "2026-12-07",
+  "documents": [
+    {
+      "key": "mdcg-2019-11-rev1",
+      "file": "corpus/mdcg_2019_11_rev1_en.pdf",
+      "title": "MDCG 2019-11 Rev.1: Guidance on Qualification and Classification of Software in Regulation (EU) 2017/745 (MDR) and Regulation (EU) 2017/746 (IVDR)",
+      "sha256": "ed60b2084a91648bf483eb6c33641e0635e51bfb9712f889124c279b1885f38d",
+      "description": "MDCG 2019-11, October 2019, revision 1 of June 2025; 36 pages.",
+      "source_url": "https://health.ec.europa.eu/document/download/b45335c5-1679-4c71-a91c-fc7a4d37f12b_en?filename=mdcg_2019_11_en.pdf",
+      "split": "validation"
+    },
+    {
+      "key": "mdcg-2020-1",
+      "file": "corpus/mdcg_2020_1_en.pdf",
+      "title": "MDCG 2020-1: Guidance on Clinical Evaluation (MDR) / Performance Evaluation (IVDR) of Medical Device Software",
+      "sha256": "9d46e8caaee4ca9537525d1f32a98c7cdeaa39d8a0aa4a4f9d074f8688b2a0bf",
+      "description": "MDCG 2020-1, March 2020; 22 pages. Its PDF metadata title is a Word file name, so the manifest title is used.",
+      "source_url": "https://health.ec.europa.eu/system/files/2020-09/md_mdcg_2020_1_guidance_clinic_eva_md_software_en_0.pdf",
+      "split": "validation"
+    }
+  ],
+  "fetch": "python scripts/fetch_regulatory_corpus.py"
+}

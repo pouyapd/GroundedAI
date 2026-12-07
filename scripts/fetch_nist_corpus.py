@@ -39,12 +39,10 @@ def fetch(url: str, target: Path) -> None:
     target.write_bytes(data)
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--check", action="store_true", help="verify only, download nothing")
-    args = parser.parse_args()
+def fetch_manifests(manifests: list[Path], *, check_only: bool) -> int:
+    """Download (with ``check_only``, only verify) every hashed document; returns the problems."""
     problems = 0
-    for manifest_path in MANIFESTS:
+    for manifest_path in manifests:
         if not manifest_path.is_file():
             continue
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -56,7 +54,7 @@ def main() -> int:
             if target.is_file() and sha256(target) == document["sha256"]:
                 print(f"ok        {target.relative_to(ROOT)}")
                 continue
-            if args.check:
+            if check_only:
                 print(f"MISSING   {target.relative_to(ROOT)}")
                 problems += 1
                 continue
@@ -68,7 +66,14 @@ def main() -> int:
                 problems += 1
             else:
                 print(f"ok        {target.relative_to(ROOT)}")
-    return 1 if problems else 0
+    return problems
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--check", action="store_true", help="verify only, download nothing")
+    args = parser.parse_args()
+    return 1 if fetch_manifests(MANIFESTS, check_only=args.check) else 0
 
 
 if __name__ == "__main__":

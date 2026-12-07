@@ -70,6 +70,10 @@ desktop.ini
 evaluation/datasets/groundedai-nist-v1/corpus/
 evaluation/datasets/groundedai-nist-val-v1/corpus/
 evaluation/datasets/groundedai-nist-val-relevance-v1/corpus/
+# EU medical-device documents: downloaded by scripts/fetch_regulatory_corpus.py (hash-checked)
+evaluation/datasets/groundedai-mdr-dev-v1/corpus/
+evaluation/datasets/groundedai-mdr-test-v1/corpus/
+evaluation/datasets/groundedai-mdr-versions-v1/corpus/
 experiments/finetune/corpus/
 experiments/finetune/data/
 experiments/finetune/runs/

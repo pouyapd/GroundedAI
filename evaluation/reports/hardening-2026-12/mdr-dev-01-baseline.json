@@ -1,0 +1,1916 @@
+{
+ "kind": "rag-eval",
+ "rag_eval_version": 1,
+ "dataset": {
+  "name": "groundedai-mdr-dev-v1",
+  "fingerprint": "91a896b2a57b427d",
+  "questions": 24
+ },
+ "summary": {
+  "questions": 24,
+  "retrieval": {
+   "recall@1": {
+    "mean": 0.25,
+    "n": 20,
+    "ci95": [
+     0.1,
+     0.45
+    ]
+   },
+   "precision@1": {
+    "mean": 0.25,
+    "n": 20,
+    "ci95": [
+     0.1,
+     0.45
+    ]
+   },
+   "recall@3": {
+    "mean": 0.6,
+    "n": 20,
+    "ci95": [
+     0.4,
+     0.8
+    ]
+   },
+   "precision@3": {
+    "mean": 0.2167,
+    "n": 20,
+    "ci95": [
+     0.1333,
+     0.3
+    ]
+   },
+   "recall@5": {
+    "mean": 0.65,
+    "n": 20,
+    "ci95": [
+     0.45,
+     0.85
+    ]
+   },
+   "precision@5": {
+    "mean": 0.15,
+    "n": 20,
+    "ci95": [
+     0.09,
+     0.21
+    ]
+   },
+   "recall@10": {
+    "mean": 0.85,
+    "n": 20,
+    "ci95": [
+     0.7,
+     1.0
+    ]
+   },
+   "precision@10": {
+    "mean": 0.095,
+    "n": 20,
+    "ci95": [
+     0.075,
+     0.115
+    ]
+   },
+   "mrr@10": {
+    "mean": 0.4524,
+    "n": 20,
+    "ci95": [
+     0.2949,
+     0.6233
+    ]
+   },
+   "ndcg@10": {
+    "mean": 0.5467,
+    "n": 20,
+    "ci95": [
+     0.4,
+     0.6978
+    ]
+   }
+  },
+  "answers": {
+   "answerable": 20,
+   "correct": {
+    "mean": 0.5,
+    "n": 20,
+    "ci95": [
+     0.3,
+     0.7
+    ]
+   },
+   "completeness": {
+    "mean": 0.5,
+    "n": 20,
+    "ci95": [
+     0.3,
+     0.7
+    ]
+   },
+   "false_refusals": 7,
+   "invalid_output": 0,
+   "errors": 0
+  },
+  "abstention": {
+   "should_refuse": 4,
+   "refused": 4,
+   "precision": 0.3636,
+   "recall": 1.0,
+   "predicted_abstentions": 11
+  },
+  "citations": {
+   "precision": {
+    "mean": 0.3974,
+    "n": 13,
+    "ci95": [
+     0.2051,
+     0.6154
+    ]
+   },
+   "recall": {
+    "mean": 0.6154,
+    "n": 13,
+    "ci95": [
+     0.3846,
+     0.8462
+    ]
+   },
+   "answers_with_invalid_labels": 0,
+   "answers_without_valid_label": 0
+  },
+  "claims_lexical_check": {
+   "statements": 30,
+   "found_share": 0.9667,
+   "unsupported_share": 0.0,
+   "partial_share": 0.0333
+  },
+  "quotes": {
+   "total": 30,
+   "verbatim_share": 1.0,
+   "page_correct_share": 1.0,
+   "pages_unknown": 0
+  },
+  "false_conflict_reports": 0,
+  "latency_ms": {
+   "total_median": 29.2,
+   "generation_median": 3.2,
+   "retrieval_median": 2.5,
+   "total_p90": 43.0
+  }
+ },
+ "by_category": {
+  "factual": {
+   "questions": 19,
+   "retrieval": {
+    "recall@1": {
+     "mean": 0.2632,
+     "n": 19,
+     "ci95": [
+      0.0526,
+      0.4737
+     ]
+    },
+    "precision@1": {
+     "mean": 0.2632,
+     "n": 19,
+     "ci95": [
+      0.0526,
+      0.4737
+     ]
+    },
+    "recall@3": {
+     "mean": 0.5789,
+     "n": 19,
+     "ci95": [
+      0.3684,
+      0.7895
+     ]
+    },
+    "precision@3": {
+     "mean": 0.2105,
+     "n": 19,
+     "ci95": [
+      0.1228,
+      0.2982
+     ]
+    },
+    "recall@5": {
+     "mean": 0.6316,
+     "n": 19,
+     "ci95": [
+      0.4211,
+      0.8421
+     ]
+    },
+    "precision@5": {
+     "mean": 0.1474,
+     "n": 19,
+     "ci95": [
+      0.0947,
+      0.2105
+     ]
+    },
+    "recall@10": {
+     "mean": 0.8421,
+     "n": 19,
+     "ci95": [
+      0.6842,
+      1.0
+     ]
+    },
+    "precision@10": {
+     "mean": 0.0947,
+     "n": 19,
+     "ci95": [
+      0.0737,
+      0.1211
+     ]
+    },
+    "mrr@10": {
+     "mean": 0.4587,
+     "n": 19,
+     "ci95": [
+      0.2856,
+      0.6298
+     ]
+    },
+    "ndcg@10": {
+     "mean": 0.5491,
+     "n": 19,
+     "ci95": [
+      0.3917,
+      0.7042
+     ]
+    }
+   },
+   "answers": {
+    "answerable": 19,
+    "correct": {
+     "mean": 0.5263,
+     "n": 19,
+     "ci95": [
+      0.3158,
+      0.7368
+     ]
+    },
+    "completeness": {
+     "mean": 0.5263,
+     "n": 19,
+     "ci95": [
+      0.3158,
+      0.7368
+     ]
+    },
+    "false_refusals": 6,
+    "invalid_output": 0,
+    "errors": 0
+   },
+   "abstention": {
+    "should_refuse": 0,
+    "refused": 0,
+    "precision": 0.0,
+    "recall": null,
+    "predicted_abstentions": 6
+   },
+   "citations": {
+    "precision": {
+     "mean": 0.3974,
+     "n": 13,
+     "ci95": [
+      0.2051,
+      0.6154
+     ]
+    },
+    "recall": {
+     "mean": 0.6154,
+     "n": 13,
+     "ci95": [
+      0.3846,
+      0.8462
+     ]
+    },
+    "answers_with_invalid_labels": 0,
+    "answers_without_valid_label": 0
+   },
+   "claims_lexical_check": {
+    "statements": 30,
+    "found_share": 0.9667,
+    "unsupported_share": 0.0,
+    "partial_share": 0.0333
+   },
+   "quotes": {
+    "total": 30,
+    "verbatim_share": 1.0,
+    "page_correct_share": 1.0,
+    "pages_unknown": 0
+   },
+   "false_conflict_reports": 0,
+   "latency_ms": {
+    "total_median": 31.2,
+    "generation_median": 3.4,
+    "retrieval_median": 2.4,
+    "total_p90": 45.3
+   }
+  },
+  "multi_chunk": {
+   "questions": 1,
+   "retrieval": {
+    "recall@1": {
+     "mean": 0.0,
+     "n": 1,
+     "ci95": null
+    },
+    "precision@1": {
+     "mean": 0.0,
+     "n": 1,
+     "ci95": null
+    },
+    "recall@3": {
+     "mean": 1.0,
+     "n": 1,
+     "ci95": null
+    },
+    "precision@3": {
+     "mean": 0.3333,
+     "n": 1,
+     "ci95": null
+    },
+    "recall@5": {
+     "mean": 1.0,
+     "n": 1,
+     "ci95": null
+    },
+    "precision@5": {
+     "mean": 0.2,
+     "n": 1,
+     "ci95": null
+    },
+    "recall@10": {
+     "mean": 1.0,
+     "n": 1,
+     "ci95": null
+    },
+    "precision@10": {
+     "mean": 0.1,
+     "n": 1,
+     "ci95": null
+    },
+    "mrr@10": {
+     "mean": 0.3333,
+     "n": 1,
+     "ci95": null
+    },
+    "ndcg@10": {
+     "mean": 0.5,
+     "n": 1,
+     "ci95": null
+    }
+   },
+   "answers": {
+    "answerable": 1,
+    "correct": {
+     "mean": 0.0,
+     "n": 1,
+     "ci95": null
+    },
+    "completeness": {
+     "mean": 0.0,
+     "n": 1,
+     "ci95": null
+    },
+    "false_refusals": 1,
+    "invalid_output": 0,
+    "errors": 0
+   },
+   "abstention": {
+    "should_refuse": 0,
+    "refused": 0,
+    "precision": 0.0,
+    "recall": null,
+    "predicted_abstentions": 1
+   },
+   "citations": {
+    "precision": {
+     "mean": null,
+     "n": 0,
+     "ci95": null
+    },
+    "recall": {
+     "mean": null,
+     "n": 0,
+     "ci95": null
+    },
+    "answers_with_invalid_labels": 0,
+    "answers_without_valid_label": 0
+   },
+   "claims_lexical_check": {
+    "statements": 0,
+    "found_share": null,
+    "unsupported_share": null,
+    "partial_share": null
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim_share": null,
+    "page_correct_share": null,
+    "pages_unknown": 0
+   },
+   "false_conflict_reports": 0,
+   "latency_ms": {
+    "total_median": 28.4,
+    "generation_median": 2.6,
+    "retrieval_median": 2.9,
+    "total_p90": 28.4
+   }
+  },
+  "out_of_scope": {
+   "questions": 1,
+   "answers": {
+    "answerable": 0,
+    "correct": {
+     "mean": null,
+     "n": 0,
+     "ci95": null
+    },
+    "completeness": {
+     "mean": null,
+     "n": 0,
+     "ci95": null
+    },
+    "false_refusals": 0,
+    "invalid_output": 0,
+    "errors": 0
+   },
+   "abstention": {
+    "should_refuse": 1,
+    "refused": 1,
+    "precision": 1.0,
+    "recall": 1.0,
+    "predicted_abstentions": 1
+   },
+   "citations": {
+    "precision": {
+     "mean": null,
+     "n": 0,
+     "ci95": null
+    },
+    "recall": {
+     "mean": null,
+     "n": 0,
+     "ci95": null
+    },
+    "answers_with_invalid_labels": 0,
+    "answers_without_valid_label": 0
+   },
+   "claims_lexical_check": {
+    "statements": 0,
+    "found_share": null,
+    "unsupported_share": null,
+    "partial_share": null
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim_share": null,
+    "page_correct_share": null,
+    "pages_unknown": 0
+   },
+   "false_conflict_reports": 0,
+   "latency_ms": {
+    "total_median": 23.7,
+    "generation_median": 2.7,
+    "retrieval_median": 2.6,
+    "total_p90": 23.7
+   }
+  },
+  "unanswerable": {
+   "questions": 3,
+   "answers": {
+    "answerable": 0,
+    "correct": {
+     "mean": null,
+     "n": 0,
+     "ci95": null
+    },
+    "completeness": {
+     "mean": null,
+     "n": 0,
+     "ci95": null
+    },
+    "false_refusals": 0,
+    "invalid_output": 0,
+    "errors": 0
+   },
+   "abstention": {
+    "should_refuse": 3,
+    "refused": 3,
+    "precision": 1.0,
+    "recall": 1.0,
+    "predicted_abstentions": 3
+   },
+   "citations": {
+    "precision": {
+     "mean": null,
+     "n": 0,
+     "ci95": null
+    },
+    "recall": {
+     "mean": null,
+     "n": 0,
+     "ci95": null
+    },
+    "answers_with_invalid_labels": 0,
+    "answers_without_valid_label": 0
+   },
+   "claims_lexical_check": {
+    "statements": 0,
+    "found_share": null,
+    "unsupported_share": null,
+    "partial_share": null
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim_share": null,
+    "page_correct_share": null,
+    "pages_unknown": 0
+   },
+   "false_conflict_reports": 0,
+   "latency_ms": {
+    "total_median": 25.3,
+    "generation_median": 2.5,
+    "retrieval_median": 2.8,
+    "total_p90": 26.9
+   }
+  }
+ },
+ "per_question": [
+  {
+   "question_id": "d01",
+   "category": "factual",
+   "tags": [
+    "direct"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "mdcg-2019-11-rev1"
+   ],
+   "retrieval": {
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 0.5,
+    "ndcg@10": 0.6309297535714575
+   },
+   "status": "answered",
+   "answer": "Rule 11 – Software for decisions with diagnosis or therapeutic purposes or software intended to monitor physiological processes Rule 11 states: Software intended to provide information which is used to take decisions with diagnosis or therapeutic purposes is classified as class IIa, except if such decisions have an impact that may cause: [S2]. Sub-rule 11a), states that MDSW “which is intended to provide information which is used to take decisions with diagnosis or therapeutic purposes” is classified as class IIa [S3]. The text of Rule 11 can be divided into what are essentially three sub-rules that are applied depending on the intended use/purpose of the MDSW: 11a: (3 first paragraphs of Rule 11) intended to provide information which is used to take decisions with diagnostic or therapeutic purposes; 11b: (Paragraph 4 of Rule 11) intended to monitor physiological processes or parameters; 11c: (Paragraph 5 of Rule 11) all other uses [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 2.703,
+    "generation": 24.416,
+    "total": 63.9
+   },
+   "model_output": "Rule 11 – Software for decisions with diagnosis or therapeutic purposes or software intended to monitor physiological processes Rule 11 states: Software intended to provide information which is used to take decisions with diagnosis or therapeutic purposes is classified as class IIa, except if such decisions have an impact that may cause: [S2]. Sub-rule 11a), states that MDSW “which is intended to provide information which is used to take decisions with diagnosis or therapeutic purposes” is classified as class IIa [S3]. The text of Rule 11 can be divided into what are essentially three sub-rules that are applied depending on the intended use/purpose of the MDSW: 11a: (3 first paragraphs of Rule 11) intended to provide information which is used to take decisions with diagnostic or therapeutic purposes; 11b: (Paragraph 4 of Rule 11) intended to monitor physiological processes or parameters; 11c: (Paragraph 5 of Rule 11) all other uses [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S2",
+     "S3",
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 0.3333333333333333,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 3,
+    "found": 3,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 3,
+    "verbatim": 3,
+    "pages_known": 3,
+    "pages_correct": 3
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d02",
+   "category": "factual",
+   "tags": [
+    "direct"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "mdcg-2019-11-rev1"
+   ],
+   "retrieval": {
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.0,
+    "recall@5": 0.0,
+    "precision@5": 0.0,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 0.1111111111111111,
+    "ndcg@10": 0.3010299956639812
+   },
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"support\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": 0.0,
+   "timings_ms": {
+    "retrieval": 2.109,
+    "generation": 2.299,
+    "total": 28.789
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"support\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d03",
+   "category": "factual",
+   "tags": [
+    "direct"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "mdcg-2019-11-rev1"
+   ],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"whose\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": 0.0,
+   "timings_ms": {
+    "retrieval": 2.466,
+    "generation": 2.985,
+    "total": 23.863
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"whose\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d04",
+   "category": "factual",
+   "tags": [
+    "terminology"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "mdcg-2019-11-rev1"
+   ],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.6666666666666666,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "Note: Software driving or influencing the use of a (hardware) medical device may be qualified as an accessory for a (hardware) medical device [S2]. Software driving or influencing the use of a device Software which is intended to drive or influence the use of a (hardware) medical device and does not have or perform a medical purpose on its own , nor does it create information on its own for one or more of the medical purposes described in the definition of a medical device or an in vitro diagnostic medical device [S1]. This software can, but is not limited to: a) operate, modify the state of, or control the device either through an interface (e.g., software, hardware) or via the operator of this device b) or supply output related to the (hardware) functioning of that device Note: Software that is driving or influencing the use of a medical device is covered by the medical devices regulations either as a part/component of a device or as an accessory for a medical device [S3].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 2.693,
+    "generation": 5.399,
+    "total": 48.267
+   },
+   "model_output": "Note: Software driving or influencing the use of a (hardware) medical device may be qualified as an accessory for a (hardware) medical device [S2]. Software driving or influencing the use of a device Software which is intended to drive or influence the use of a (hardware) medical device and does not have or perform a medical purpose on its own , nor does it create information on its own for one or more of the medical purposes described in the definition of a medical device or an in vitro diagnostic medical device [S1]. This software can, but is not limited to: a) operate, modify the state of, or control the device either through an interface (e.g., software, hardware) or via the operator of this device b) or supply output related to the (hardware) functioning of that device Note: Software that is driving or influencing the use of a medical device is covered by the medical devices regulations either as a part/component of a device or as an accessory for a medical device [S3].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S2",
+     "S1",
+     "S3"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 0.6666666666666666,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 3,
+    "found": 3,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 3,
+    "verbatim": 3,
+    "pages_known": 3,
+    "pages_correct": 3
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d05",
+   "category": "factual",
+   "tags": [
+    "direct"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "mdcg-2019-11-rev1"
+   ],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"place\", \"run\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": 0.0,
+   "timings_ms": {
+    "retrieval": 2.516,
+    "generation": 2.605,
+    "total": 28.281
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"place\", \"run\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d06",
+   "category": "factual",
+   "tags": [
+    "terminology"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "mdcg-2019-11-rev1"
+   ],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "Note: the term “standalone software” which was used under the Medical Devices Directives4, is no longer used in the context of the Medical Device Regulations [S1]. Note: the term “standalone software” which was used under the Medical Devices [S2]. Decision step 1 : if the product is software according to Section 2 ( Definitions and Abbreviations) of this guidance, then it may be a MDSW, proceed to decision step 2; if the product is not software according to the definition of this guidance, then it is not covered by this guidance but may still be covered by the Medical Devices Regulations [S3].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 2.465,
+    "generation": 4.112,
+    "total": 44.5
+   },
+   "model_output": "Note: the term “standalone software” which was used under the Medical Devices Directives4, is no longer used in the context of the Medical Device Regulations [S1]. Note: the term “standalone software” which was used under the Medical Devices [S2]. Decision step 1 : if the product is software according to Section 2 ( Definitions and Abbreviations) of this guidance, then it may be a MDSW, proceed to decision step 2; if the product is not software according to the definition of this guidance, then it is not covered by this guidance but may still be covered by the Medical Devices Regulations [S3].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1",
+     "S2",
+     "S3"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 0.3333333333333333,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 3,
+    "found": 3,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 3,
+    "verbatim": 3,
+    "pages_known": 3,
+    "pages_correct": 3
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d07",
+   "category": "factual",
+   "tags": [
+    "direct"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "mdcg-2019-11-rev1"
+   ],
+   "retrieval": {
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 0.5,
+    "ndcg@10": 0.6309297535714575
+   },
+   "status": "answered",
+   "answer": "Software for the monitoring of medical devices in hospital systems for the purpose of maintenance and repair. f) In vitro diagnostic MDSW f.1.) Laboratory Information Systems (LIS) and Work Area Managers (WAM) Laboratory Information System (LIS) and Work Area Managers (WAM) mean, in this context, systems that support the process from patient sample to patient result [S1]. Modules that are intended to provide additional information that contributes to diagnosis, therapy and follow-up (e.g. generate alarms) are however qualified as medical devices. c.1.2.) Pre-hospital Electrocardiograph (ECG) System A system for managing pre -hospital ECG is a software -based system intended for ambulance services to store and transfer information from patients to a doctor at remote location [S3]. • Medical device, IVD, or AI system claiming interoperability with an EHR system: Where a MDSW claims interoperability with an EHR system, necessitating compliance with both MDR/IVDR and EHDS requirements. c.1.1.) Clinical Information Systems (CIS) / Patient Data Management Systems (PDMS) A CIS/PDMS is a software -based system primarily intended to store and transfer patient [S4].",
+   "abstained": false,
+   "key_fact_recall": 0.0,
+   "timings_ms": {
+    "retrieval": 2.046,
+    "generation": 3.405,
+    "total": 30.267
+   },
+   "model_output": "Software for the monitoring of medical devices in hospital systems for the purpose of maintenance and repair. f) In vitro diagnostic MDSW f.1.) Laboratory Information Systems (LIS) and Work Area Managers (WAM) Laboratory Information System (LIS) and Work Area Managers (WAM) mean, in this context, systems that support the process from patient sample to patient result [S1]. Modules that are intended to provide additional information that contributes to diagnosis, therapy and follow-up (e.g. generate alarms) are however qualified as medical devices. c.1.2.) Pre-hospital Electrocardiograph (ECG) System A system for managing pre -hospital ECG is a software -based system intended for ambulance services to store and transfer information from patients to a doctor at remote location [S3]. • Medical device, IVD, or AI system claiming interoperability with an EHR system: Where a MDSW claims interoperability with an EHR system, necessitating compliance with both MDR/IVDR and EHDS requirements. c.1.1.) Clinical Information Systems (CIS) / Patient Data Management Systems (PDMS) A CIS/PDMS is a software -based system primarily intended to store and transfer patient [S4].",
+   "correct": false,
+   "citations": {
+    "valid": [
+     "S1",
+     "S3",
+     "S4"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 0.0,
+   "citation_recall": 0.0,
+   "claims": {
+    "total": 2,
+    "found": 1,
+    "partial": 1,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 2,
+    "verbatim": 2,
+    "pages_known": 2,
+    "pages_correct": 2
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d08",
+   "category": "factual",
+   "tags": [
+    "direct"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "mdcg-2019-11-rev1"
+   ],
+   "retrieval": {
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 0.5,
+    "ndcg@10": 0.6309297535714575
+   },
+   "status": "answered",
+   "answer": "For example, “Simple search”, which refers to the retrieval of records by matching record metadata against record search criteria or to the retrieval of information does not qualify as MDSW (e.g. library functions ) [S2].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 2.204,
+    "generation": 4.365,
+    "total": 39.449
+   },
+   "model_output": "For example, “Simple search”, which refers to the retrieval of records by matching record metadata against record search criteria or to the retrieval of information does not qualify as MDSW (e.g. library functions ) [S2].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S2"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 1,
+    "found": 1,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 1,
+    "verbatim": 1,
+    "pages_known": 1,
+    "pages_correct": 1
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d09",
+   "category": "factual",
+   "tags": [
+    "entity"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "mdcg-2019-11-rev1"
+   ],
+   "retrieval": {
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 0.5,
+    "ndcg@10": 0.6309297535714575
+   },
+   "status": "answered",
+   "answer": "In addition, s oftware only intended for non -medical purposes (excluding MDR Annex XVI devices), such as invoicing, staff planning, e-mailing, web or voice messaging, data parsing, word processing, and back-up, wellness or fitness apps, do not qualify as MDSW [S2]. However, s oftware which is intended to process, analyse, interpret, calculate, create or modify medical information may be qualified as a MDSW if the creation or modification of that information is governed by a medical intended purpose [S1]. Where not all modules serve a direct medical purpose (e.g., patient record management, scheduling, or communications), but these non -medical functionalities are essential to the medical purpose of an MDSW, the following applies: [S3].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 2.626,
+    "generation": 3.694,
+    "total": 36.625
+   },
+   "model_output": "In addition, s oftware only intended for non -medical purposes (excluding MDR Annex XVI devices), such as invoicing, staff planning, e-mailing, web or voice messaging, data parsing, word processing, and back-up, wellness or fitness apps, do not qualify as MDSW [S2]. However, s oftware which is intended to process, analyse, interpret, calculate, create or modify medical information may be qualified as a MDSW if the creation or modification of that information is governed by a medical intended purpose [S1]. Where not all modules serve a direct medical purpose (e.g., patient record management, scheduling, or communications), but these non -medical functionalities are essential to the medical purpose of an MDSW, the following applies: [S3].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S2",
+     "S1",
+     "S3"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 0.3333333333333333,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 3,
+    "found": 3,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 3,
+    "verbatim": 3,
+    "pages_known": 3,
+    "pages_correct": 3
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d10",
+   "category": "factual",
+   "tags": [
+    "terminology"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "mdcg-2020-1"
+   ],
+   "retrieval": {
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.0,
+    "recall@5": 0.0,
+    "precision@5": 0.0,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 0.1111111111111111,
+    "ndcg@10": 0.3010299956639812
+   },
+   "status": "answered",
+   "answer": "Determination of the valid clinical association / scientific validity In the first step, the manufacturer should verify the association between the output of the MDSW (based on the inputs and algorithms selected) and the targeted physiological/ clinical condition, clinical situation or clinical parameter, as defined in the intended purpose of the MDSW [S2]. VALID CLINICAL ASSOCIATION / SCIENTIFIC VALIDITY [S3]. Example: MDSW that detects heart arrhythmia by analysing auscultation sound obtained by a digital stethoscope requires demonstrating VALID CLINICAL ASSOCIATION of the association between abnormal cardiac sounds and heart arrhythmia [S4].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 1.728,
+    "generation": 3.327,
+    "total": 29.6
+   },
+   "model_output": "Determination of the valid clinical association / scientific validity In the first step, the manufacturer should verify the association between the output of the MDSW (based on the inputs and algorithms selected) and the targeted physiological/ clinical condition, clinical situation or clinical parameter, as defined in the intended purpose of the MDSW [S2]. VALID CLINICAL ASSOCIATION / SCIENTIFIC VALIDITY [S3]. Example: MDSW that detects heart arrhythmia by analysing auscultation sound obtained by a digital stethoscope requires demonstrating VALID CLINICAL ASSOCIATION of the association between abnormal cardiac sounds and heart arrhythmia [S4].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S2",
+     "S3",
+     "S4"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 0.0,
+   "citation_recall": 0.0,
+   "claims": {
+    "total": 3,
+    "found": 3,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 3,
+    "verbatim": 3,
+    "pages_known": 3,
+    "pages_correct": 3
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d11",
+   "category": "factual",
+   "tags": [
+    "terminology"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "mdcg-2020-1"
+   ],
+   "retrieval": {
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.0,
+    "recall@5": 0.0,
+    "precision@5": 0.0,
+    "recall@10": 0.0,
+    "precision@10": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0
+   },
+   "status": "answered",
+   "answer": "Technical Performance /Analytical Performance ................................................................... [S1]. - Segmentation techniques on cross-sectional images correlates well with the actual size and shape [S3]. Validation of the TECHNICAL PERFORMANCE / ANALYTICAL PERFORMANCE is the demonstration of the MDSW’s ability to accurately, reliably and precisely generate the intended output, from the input data [S4].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 1.941,
+    "generation": 2.964,
+    "total": 26.615
+   },
+   "model_output": "Technical Performance /Analytical Performance ................................................................... [S1]. - Segmentation techniques on cross-sectional images correlates well with the actual size and shape [S3]. Validation of the TECHNICAL PERFORMANCE / ANALYTICAL PERFORMANCE is the demonstration of the MDSW’s ability to accurately, reliably and precisely generate the intended output, from the input data [S4].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1",
+     "S3",
+     "S4"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 0.0,
+   "citation_recall": 0.0,
+   "claims": {
+    "total": 3,
+    "found": 3,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 3,
+    "verbatim": 3,
+    "pages_known": 3,
+    "pages_correct": 3
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d12",
+   "category": "factual",
+   "tags": [
+    "direct"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "mdcg-2020-1"
+   ],
+   "retrieval": {
+    "recall@1": 1.0,
+    "precision@1": 1.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0
+   },
+   "status": "answered",
+   "answer": "Since MDSW can be modular in nature, validation of the C LINICAL PERFORMANCE is also permissible on module level when the functionality of the modules is independent of the other modules [S1].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 2.118,
+    "generation": 3.181,
+    "total": 26.272
+   },
+   "model_output": "Since MDSW can be modular in nature, validation of the C LINICAL PERFORMANCE is also permissible on module level when the functionality of the modules is independent of the other modules [S1].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 1,
+    "found": 1,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 1,
+    "verbatim": 1,
+    "pages_known": 1,
+    "pages_correct": 1
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d13",
+   "category": "factual",
+   "tags": [
+    "terminology"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "mdcg-2020-1"
+   ],
+   "retrieval": {
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.0,
+    "recall@5": 0.0,
+    "precision@5": 0.0,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 0.14285714285714285,
+    "ndcg@10": 0.3333333333333333
+   },
+   "status": "answered",
+   "answer": "With a validation of CLINICAL PERFORMANCE, it is demonstrated that users can achieve clinically relevant outputs through predictable and reliable use of the MDSW [S1]. Clinical Performance For the validation of a MDSW’s CLINICAL PERFORMANCE, the manufacturer should demonstrate that the MDSW has been tested for the intended use(s), target population(s), use condition(s), operating- and use environment(s) and with all intended user group(s) [S5]. - USABILITY assessment including the intended user groups in conjunction with the VALID CLINICAL ASSOCIATION and validation of T ECHNICAL PERFORMANCE results has been determined as sufficient to demonstrate conformity with relevant GSPRs [S2].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 2.622,
+    "generation": 3.85,
+    "total": 31.177
+   },
+   "model_output": "With a validation of CLINICAL PERFORMANCE, it is demonstrated that users can achieve clinically relevant outputs through predictable and reliable use of the MDSW [S1]. Clinical Performance For the validation of a MDSW’s CLINICAL PERFORMANCE, the manufacturer should demonstrate that the MDSW has been tested for the intended use(s), target population(s), use condition(s), operating- and use environment(s) and with all intended user group(s) [S5]. - USABILITY assessment including the intended user groups in conjunction with the VALID CLINICAL ASSOCIATION and validation of T ECHNICAL PERFORMANCE results has been determined as sufficient to demonstrate conformity with relevant GSPRs [S2].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S1",
+     "S5",
+     "S2"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 0.0,
+   "citation_recall": 0.0,
+   "claims": {
+    "total": 2,
+    "found": 2,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 2,
+    "verbatim": 2,
+    "pages_known": 2,
+    "pages_correct": 2
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d14",
+   "category": "factual",
+   "tags": [
+    "direct"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "mdcg-2020-1"
+   ],
+   "retrieval": {
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.0,
+    "recall@5": 0.0,
+    "precision@5": 0.0,
+    "recall@10": 0.0,
+    "precision@10": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0
+   },
+   "status": "answered",
+   "answer": "Three key components should be taken into account when compiling CLINICAL EVIDENCE for every MDSW (Figure 1), and each is described below in further detail [S1]. Background Article 61 (1) of the MDR and Article 56 (1) of the IVDR state the following: ‘The manufacturer shall specify and justify the level of CLINICAL EVIDENCE necessary to demonstrate conformity with the relevant general safety and performance requirements [S2]. To determine and justify the level of CLINICAL EVIDENCE, both amount and quality of supporting data should be evaluated [S3].",
+   "abstained": false,
+   "key_fact_recall": 0.0,
+   "timings_ms": {
+    "retrieval": 2.119,
+    "generation": 3.605,
+    "total": 36.317
+   },
+   "model_output": "Three key components should be taken into account when compiling CLINICAL EVIDENCE for every MDSW (Figure 1), and each is described below in further detail [S1]. Background Article 61 (1) of the MDR and Article 56 (1) of the IVDR state the following: ‘The manufacturer shall specify and justify the level of CLINICAL EVIDENCE necessary to demonstrate conformity with the relevant general safety and performance requirements [S2]. To determine and justify the level of CLINICAL EVIDENCE, both amount and quality of supporting data should be evaluated [S3].",
+   "correct": false,
+   "citations": {
+    "valid": [
+     "S1",
+     "S2",
+     "S3"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 0.0,
+   "citation_recall": 0.0,
+   "claims": {
+    "total": 3,
+    "found": 3,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 3,
+    "verbatim": 3,
+    "pages_known": 3,
+    "pages_correct": 3
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d15",
+   "category": "factual",
+   "tags": [
+    "entity"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "mdcg-2020-1"
+   ],
+   "retrieval": {
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.4,
+    "recall@10": 1.0,
+    "precision@10": 0.2,
+    "mrr@10": 0.5,
+    "ndcg@10": 0.6240505200038379
+   },
+   "status": "answered",
+   "answer": "- Confirm with verification and validation tests the basic technical performance such as display, modification, window levelling of images, measurements including confirmation of accuracy, sensitivity and reliability of the MDSW as per the expected performance [S4]. TECHNICAL PERFORMANCE / ANALYTICAL PERFORMANCE is confirmed by the examination and provision of objective evidence that the MDSW specifications conform to user needs and intended uses, and that the requirements implemented can be consistently fulfilled.7 For example, performance verification and validation in the intended computing8 and use environments9,10 can be characterised by the demonstration of [S5].",
+   "abstained": false,
+   "key_fact_recall": 0.0,
+   "timings_ms": {
+    "retrieval": 1.808,
+    "generation": 3.902,
+    "total": 31.839
+   },
+   "model_output": "- Confirm with verification and validation tests the basic technical performance such as display, modification, window levelling of images, measurements including confirmation of accuracy, sensitivity and reliability of the MDSW as per the expected performance [S4]. TECHNICAL PERFORMANCE / ANALYTICAL PERFORMANCE is confirmed by the examination and provision of objective evidence that the MDSW specifications conform to user needs and intended uses, and that the requirements implemented can be consistently fulfilled.7 For example, performance verification and validation in the intended computing8 and use environments9,10 can be characterised by the demonstration of [S5].",
+   "correct": false,
+   "citations": {
+    "valid": [
+     "S4",
+     "S5"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 0.5,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 2,
+    "found": 2,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 2,
+    "verbatim": 2,
+    "pages_known": 2,
+    "pages_correct": 2
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d16",
+   "category": "unanswerable",
+   "tags": [
+    "missing"
+   ],
+   "expected_behavior": "abstain",
+   "scope": [
+    "mdcg-2019-11-rev1",
+    "mdcg-2020-1"
+   ],
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"assess\", \"charge\", \"fee\", \"notifi\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": null,
+   "timings_ms": {
+    "retrieval": 2.825,
+    "generation": 3.141,
+    "total": 27.315
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"assess\", \"charge\", \"fee\", \"notifi\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d17",
+   "category": "out_of_scope",
+   "tags": [
+    "missing",
+    "other-jurisdiction"
+   ],
+   "expected_behavior": "abstain",
+   "scope": [
+    "mdcg-2019-11-rev1",
+    "mdcg-2020-1"
+   ],
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"fda\", \"submission\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": null,
+   "timings_ms": {
+    "retrieval": 2.58,
+    "generation": 2.68,
+    "total": 23.733
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"fda\", \"submission\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d18",
+   "category": "unanswerable",
+   "tags": [
+    "missing"
+   ],
+   "expected_behavior": "abstain",
+   "scope": [
+    "mdcg-2019-11-rev1",
+    "mdcg-2020-1"
+   ],
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"iec\", \"version\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": null,
+   "timings_ms": {
+    "retrieval": 2.798,
+    "generation": 2.426,
+    "total": 25.287
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"iec\", \"version\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d19",
+   "category": "unanswerable",
+   "tags": [
+    "missing"
+   ],
+   "expected_behavior": "abstain",
+   "scope": [
+    "mdcg-2019-11-rev1",
+    "mdcg-2020-1"
+   ],
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"penalty\", \"unqualifi\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": null,
+   "timings_ms": {
+    "retrieval": 2.905,
+    "generation": 2.544,
+    "total": 23.491
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"penalty\", \"unqualifi\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d20",
+   "category": "factual",
+   "tags": [
+    "paraphrase:d07"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "mdcg-2019-11-rev1"
+   ],
+   "retrieval": {
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 0.5,
+    "ndcg@10": 0.6309297535714575
+   },
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"regard\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": 0.0,
+   "timings_ms": {
+    "retrieval": 2.351,
+    "generation": 2.454,
+    "total": 18.552
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"regard\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d21",
+   "category": "factual",
+   "tags": [
+    "paraphrase:d03"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "mdcg-2019-11-rev1"
+   ],
+   "retrieval": {
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.0,
+    "recall@5": 0.0,
+    "precision@5": 0.0,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 0.1,
+    "ndcg@10": 0.2890648263178879
+   },
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"put\", \"sign\", \"watche\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": 0.0,
+   "timings_ms": {
+    "retrieval": 2.965,
+    "generation": 3.279,
+    "total": 31.25
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"put\", \"sign\", \"watche\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d22",
+   "category": "factual",
+   "tags": [
+    "paraphrase:d09"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "mdcg-2019-11-rev1"
+   ],
+   "retrieval": {
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.0,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 0.25,
+    "ndcg@10": 0.43067655807339306
+   },
+   "status": "answered",
+   "answer": "In addition, s oftware only intended for non -medical purposes (excluding MDR Annex XVI devices), such as invoicing, staff planning, e-mailing, web or voice messaging, data parsing, word processing, and back-up, wellness or fitness apps, do not qualify as MDSW [S4].",
+   "abstained": false,
+   "key_fact_recall": 1.0,
+   "timings_ms": {
+    "retrieval": 2.525,
+    "generation": 4.53,
+    "total": 34.407
+   },
+   "model_output": "In addition, s oftware only intended for non -medical purposes (excluding MDR Annex XVI devices), such as invoicing, staff planning, e-mailing, web or voice messaging, data parsing, word processing, and back-up, wellness or fitness apps, do not qualify as MDSW [S4].",
+   "correct": true,
+   "citations": {
+    "valid": [
+     "S4"
+    ],
+    "invalid": []
+   },
+   "citation_precision": 1.0,
+   "citation_recall": 1.0,
+   "claims": {
+    "total": 1,
+    "found": 1,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 1,
+    "verbatim": 1,
+    "pages_known": 1,
+    "pages_correct": 1
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d23",
+   "category": "factual",
+   "tags": [
+    "paraphrase:d14"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "mdcg-2020-1"
+   ],
+   "retrieval": {
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "recall@3": 0.0,
+    "precision@3": 0.0,
+    "recall@5": 0.0,
+    "precision@5": 0.0,
+    "recall@10": 0.0,
+    "precision@10": 0.0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0
+   },
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"piece\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": 0.0,
+   "timings_ms": {
+    "retrieval": 1.993,
+    "generation": 2.506,
+    "total": 23.285
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"piece\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  },
+  {
+   "question_id": "d24",
+   "category": "multi_chunk",
+   "tags": [
+    "multi"
+   ],
+   "expected_behavior": "answer",
+   "scope": [
+    "mdcg-2019-11-rev1"
+   ],
+   "retrieval": {
+    "recall@1": 0.0,
+    "precision@1": 0.0,
+    "recall@3": 1.0,
+    "precision@3": 0.3333333333333333,
+    "recall@5": 1.0,
+    "precision@5": 0.2,
+    "recall@10": 1.0,
+    "precision@10": 0.1,
+    "mrr@10": 0.3333333333333333,
+    "ndcg@10": 0.5
+   },
+   "status": "insufficient_evidence",
+   "answer": "INSUFFICIENT_EVIDENCE: The sources do not mention \"make\", which the question asks about.",
+   "abstained": true,
+   "key_fact_recall": 0.0,
+   "timings_ms": {
+    "retrieval": 2.889,
+    "generation": 2.605,
+    "total": 28.408
+   },
+   "model_output": "INSUFFICIENT_EVIDENCE: The sources do not mention \"make\", which the question asks about.",
+   "correct": false,
+   "citations": {
+    "valid": [],
+    "invalid": []
+   },
+   "claims": {
+    "total": 0,
+    "found": 0,
+    "partial": 0,
+    "unsupported": 0
+   },
+   "quotes": {
+    "total": 0,
+    "verbatim": 0,
+    "pages_known": 0,
+    "pages_correct": 0
+   },
+   "conflict_reported": false,
+   "conflict_any": false,
+   "answer_states_conflict": false
+  }
+ ],
+ "label": "mdr-dev-baseline",
+ "generated_at": "2026-12-07T12:53:02+0100",
+ "generator": "extractive",
+ "provider": {
+  "name": "extractive-demo",
+  "model": "extractive-demo-v2-prefix-relevance-v2",
+  "is_llm": false
+ },
+ "settings_overrides": {},
+ "settings": {
+  "chunk_size": "800",
+  "chunk_overlap": "120",
+  "text_cleanup": "v2",
+  "embedding_provider": "hashing",
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "retrieval_mode": "hybrid",
+  "fusion": "rrf",
+  "hybrid_alpha": "0.5",
+  "rrf_k": "60",
+  "top_k": "5",
+  "candidate_k": "20",
+  "reranker": "none",
+  "reranker_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+  "prompt_version": "answer-v2",
+  "claim_check": "claims-v1",
+  "claim_detail_check": "off",
+  "conflict_check": "disagreement-v3",
+  "extractive_matching": "prefix",
+  "extractive_relevance": "v2",
+  "max_context_chars": "6000",
+  "generation_provider": "extractive-demo",
+  "ollama_model": "qwen2.5:1.5b",
+  "hf_generation_model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "temperature": "0.0",
+  "max_new_tokens": "384"
+ },
+ "cost": {
+  "index_seconds": 3.37,
+  "model_load_seconds": 0.0,
+  "peak_rss_mb": 134.6,
+  "chunks_indexed": 242
+ },
+ "environment": {
+  "os": "Windows 11",
+  "python": "3.12.7",
+  "cpu": "12th Gen Intel(R) Core(TM) i7-1255U",
+  "logical_cpus": 12,
+  "ram_gb": 15.6,
+  "gpu_used": false,
+  "power_source": "battery",
+  "packages": {
+   "groundedai": "0.1.0",
+   "langchain-core": "1.6.9",
+   "langchain-text-splitters": "1.1.3",
+   "langchain-ollama": "1.1.0",
+   "numpy": "2.5.4",
+   "sqlalchemy": "2.1.4",
+   "fastapi": "0.143.0"
+  },
+  "code": {
+   "commit": "ea67fbb938cd",
+   "uncommitted_changes": true
+  }
+ },
+ "code": {
+  "commit": "ea67fbb938cd",
+  "uncommitted_changes": true
+ }
+}
