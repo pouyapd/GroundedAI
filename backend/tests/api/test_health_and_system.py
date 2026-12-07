@@ -36,6 +36,16 @@ def test_system_status_flags_demo_mode(client: TestClient) -> None:
     assert "api_key" not in str(body).lower()
 
 
+def test_system_status_discloses_embeddings_computed_over_the_network(client_factory) -> None:  # type: ignore[no-untyped-def]
+    remote = client_factory(
+        embedding_provider="ollama",
+        embedding_model="nomic-embed-text",
+        ollama_base_url="http://192.0.2.1:11434",
+    )
+    detail = remote.get("/api/v1/system/status").json()["embedding"]["detail"]
+    assert "every uploaded document and every question are sent to it" in detail
+
+
 def test_request_id_is_generated_and_echoed(client: TestClient) -> None:
     generated = client.get("/health").headers["x-request-id"]
     assert len(generated) == 32

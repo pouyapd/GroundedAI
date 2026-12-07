@@ -17,7 +17,7 @@ from langchain_core.language_models.chat_models import BaseChatModel
 
 from groundedai.core.config import Settings
 from groundedai.core.errors import GroundedAIError, ProviderTimeout, ProviderUnavailable
-from groundedai.core.net import http_client_options
+from groundedai.core.net import http_client_options, network_disclosure
 from groundedai.generation.extractive import (
     EXTRACTIVE_MODEL_NAME,
     ExtractiveDemoChatModel,
@@ -159,6 +159,9 @@ def check_generation_provider(settings: Settings, timeout_s: float = 2.0) -> Pro
         )
     if name == "ollama":
         available, detail = _check_ollama(settings, timeout_s)
+        detail += network_disclosure(
+            settings.ollama_base_url, "each question and its retrieved passages"
+        )
         return ProviderStatus(name, settings.ollama_model, True, available, detail, now)
     available, detail = _check_hf_cache(settings.hf_generation_model)
     return ProviderStatus(name, settings.hf_generation_model, True, available, detail, now)

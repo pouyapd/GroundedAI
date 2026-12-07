@@ -19,6 +19,20 @@ def is_loopback_url(url: str) -> bool:
         return False
 
 
+def network_disclosure(url: str, sent: str) -> str:
+    """A sentence for a status detail when a model server is reached over the network.
+
+    Documents and questions then leave this machine; the operator chose the URL, and the status
+    says so in plain words. Empty for loopback addresses.
+    """
+    if is_loopback_url(url):
+        return ""
+    return (
+        " The Ollama server is at a network address, not on this machine's loopback interface,"
+        f" so {sent} are sent to it."
+    )
+
+
 def http_client_options(url: str, timeout_s: float) -> dict[str, object]:
     """httpx options for a model server URL.
 

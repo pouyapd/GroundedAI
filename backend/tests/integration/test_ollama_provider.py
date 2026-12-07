@@ -190,3 +190,17 @@ def test_model_digest_and_server_version_are_read_for_reports(fake_ollama: str) 
     assert info == {"digest": "65ec06548149", "quantization": "Q4_K_M", "server_version": "0.40.3"}
     assert ollama_model_info(fake_ollama, "missing-model") is None
     assert ollama_model_info(_closed_port_url(), MODEL) is None
+
+
+REMOTE = "http://192.0.2.1:11434"  # TEST-NET-1: never routed, so the check fails quickly
+
+
+def test_a_server_reached_over_the_network_is_disclosed(make_settings, fake_ollama: str) -> None:  # type: ignore[no-untyped-def]
+    local = check_generation_provider(
+        make_settings(generation_provider="ollama", ollama_base_url=fake_ollama)
+    )
+    assert "sent to it" not in local.detail
+    remote = check_generation_provider(
+        make_settings(generation_provider="ollama", ollama_base_url=REMOTE), timeout_s=0.2
+    )
+    assert "each question and its retrieved passages are sent to it" in remote.detail
