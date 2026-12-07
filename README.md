@@ -509,7 +509,7 @@ The default suite is offline: SQLite, deterministic providers and a fake Ollama 
 No model, key or network is needed.
 
 - **Hardening round (2026-12-07, branch `upgrade/hardening-2026-12`, development laptop, not
-  yet in CI):** backend 650 passed and 11 skipped, plus 11 PostgreSQL + pgvector tests;
+  yet in CI):** backend 652 passed and 11 skipped, plus 11 PostgreSQL + pgvector tests;
   front end 114; browser journey 24 of 24; online demo 20 of 20; answer-quality gate 61 of 61
   limits; `pip-audit` and `npm audit` clean ([details](docs/TESTING.md#hardening-round-2026-12-07-branch-upgradehardening-2026-12-development-laptop)).
 - **Latest CI on `main` (2026-11-16, commit `33ad95b`, [run 43980548263](https://github.com/pouyapd/GroundedAI/actions/runs/43980548263)):** all 8 jobs passed; backend 596 tests passed and 8 skipped on Python 3.12 and on 3.13, 8 PostgreSQL + pgvector tests, 103 front-end tests.

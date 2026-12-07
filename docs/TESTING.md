@@ -62,7 +62,7 @@ Windows 11, Python 3.12.7, Node 24. Not yet run in CI: the branch has not been p
 
 | Check | Result |
 |---|---|
-| Backend (`pytest`, SQLite) | 650 passed, 11 skipped (the PostgreSQL tests); 596 passed and 8 skipped on `main` before the round |
+| Backend (`pytest`, SQLite) | 652 passed, 11 skipped (the PostgreSQL tests); 596 passed and 8 skipped on `main` before the round |
 | PostgreSQL + pgvector (`scripts/dev_postgres.py`) | 11 passed |
 | ruff, ruff format, strict mypy | clean |
 | Front end (`vitest`, PowerShell) | 114 passed; lint, type check and the app, demo and browser builds pass |

@@ -33,7 +33,7 @@ regulated use ([RELEASE_READINESS.md](RELEASE_READINESS.md)).
 
 | Measure | Before (`main` 7aa1e8a) | After (branch) | Source |
 |---|---|---|---|
-| Backend tests | 596 passed, 8 skipped | 650 passed, 11 skipped | pytest, SQLite |
+| Backend tests | 596 passed, 8 skipped | 652 passed, 11 skipped | pytest, SQLite |
 | PostgreSQL + pgvector tests | 8 | 11 passed | `scripts/dev_postgres.py` |
 | Front-end tests | 100 test definitions | 114 tests passed (111 definitions) | vitest |
 | Online demo browser checks | 16 | 20 of 20 | `scripts/e2e_demo.py` |

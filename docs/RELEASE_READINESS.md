@@ -33,7 +33,7 @@ lacks user accounts, permissions, audit logging and encryption at rest.
 | Abuse controls | Met for one process | rate limits per tenant, per client address for failed keys; parse time limit |
 | Disclosure when text leaves the machine | Met | status note for an Ollama server at a network address; nothing leaves by default |
 | Dependencies | Met on 2026-12-07 | `pip-audit`: prod, dev and ml locks clean (CPU torch not on PyPI, skipped); `npm audit`: 0 vulnerabilities including development tools |
-| Tests | Met | backend 650 passed, 11 skipped (the PostgreSQL tests, run separately: 11 passed); front end 114 passed; browser journey 24 of 24; online demo 20 of 20 |
+| Tests | Met | backend 652 passed, 11 skipped (the PostgreSQL tests, run separately: 11 passed); front end 114 passed; browser journey 24 of 24; online demo 20 of 20 |
 | Regression gate | Met | `scripts/eval_gate.py`, 61 limits on six development sets; CI runs the three offline sets |
 | Documentation | Met | README, ARCHITECTURE, SECURITY, PRIVACY, TESTING, EVALUATION, KNOWN_LIMITATIONS, REGULATORY_WORKFLOW, this page |
 | Customer validation | **None** | no customer or consultant has used or assessed GroundedAI |
