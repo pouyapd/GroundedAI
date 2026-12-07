@@ -1,0 +1,67 @@
+{
+  "description": "Release gate for the regulatory-documents v2 evaluation, pre-registered on 2026-12-07 before the test questions existed (evaluation/PREREGISTRATION_V2.md). The limits are fixed. The settings are fixed in a separate commit before the single test run; until then 'frozen' is false and this gate must not be run on the test set. T10 and T11 (edition comparison) are checked from the edition-comparison report.",
+  "frozen": false,
+  "settings": {
+    "generator": "extractive",
+    "set": {}
+  },
+  "sets": {
+    "regdocs-test-v2": {
+      "dataset": "evaluation/datasets/groundedai-regdocs-test-v2",
+      "offline": false,
+      "fetch": "python scripts/fetch_regulatory_corpus.py",
+      "limits": [
+        {
+          "metric": "citations.answers_with_invalid_labels",
+          "max": 0.0,
+          "id": "T1"
+        },
+        {
+          "metric": "quotes.verbatim_share",
+          "min": 1.0,
+          "id": "T2"
+        },
+        {
+          "metric": "quotes.page_correct_share",
+          "min": 0.98,
+          "id": "T3"
+        },
+        {
+          "metric": "abstention.recall",
+          "min": 0.8,
+          "id": "T4"
+        },
+        {
+          "metric": "answers.correct.mean",
+          "min": 0.6,
+          "id": "T5"
+        },
+        {
+          "metric": "answers.precision",
+          "min": 0.75,
+          "id": "T6"
+        },
+        {
+          "metric": "answers.false_refusal_rate",
+          "max": 0.25,
+          "id": "T7"
+        },
+        {
+          "metric": "retrieval.recall@5.mean",
+          "min": 0.8,
+          "id": "T8"
+        },
+        {
+          "metric": "answers.errors",
+          "max": 0.0,
+          "id": "T9"
+        },
+        {
+          "metric": "answers.invalid_output",
+          "max": 0.0,
+          "id": "T9"
+        }
+      ]
+    }
+  }
+}

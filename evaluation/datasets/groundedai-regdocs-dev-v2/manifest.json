@@ -1,0 +1,46 @@
+{
+  "name": "groundedai-regdocs-dev-v2",
+  "version": "2.0.0",
+  "license": "Documents: guidance of the Medical Device Coordination Group (MDCG), published by the European Commission; reuse of Commission documents is authorised with acknowledgement of the source (Commission Decision 2011/833/EU). The files are not committed here; scripts/fetch_regulatory_corpus.py downloads them and checks the SHA-256 hashes below. Questions and labels: MIT, same as the repository.",
+  "description": "Development split of the regulatory-documents v2 benchmark: questions on four public MDCG guidance documents (one of them in two editions), written from the extracted text by a question-writing session without access to GroundedAI's code, settings or results. For choosing methods and settings; never for reporting final quality.",
+  "created": "2026-12-07",
+  "documents": [
+    {
+      "key": "mdcg-2019-11-2019",
+      "file": "corpus/mdcg_2019_11_orig.pdf",
+      "title": "MDCG 2019-11: Guidance on Qualification and Classification of Software in Regulation (EU) 2017/745 (MDR) and Regulation (EU) 2017/746 (IVDR), October 2019",
+      "sha256": "39fbf2011e289521e0db50f084ea2186c02a5de8803fff4351f5dc0bb2876906",
+      "description": "Original edition, October 2019; 29 pages. Replaced by Rev.1 (June 2025).",
+      "source_url": "https://ec.europa.eu/docsroom/documents/37581/attachments/1/translations/en/renditions/native",
+      "split": "validation"
+    },
+    {
+      "key": "mdcg-2019-11-rev1",
+      "file": "corpus/mdcg_2019_11_rev1.pdf",
+      "title": "MDCG 2019-11 Rev.1: Guidance on Qualification and Classification of Software in Regulation (EU) 2017/745 (MDR) and Regulation (EU) 2017/746 (IVDR), June 2025",
+      "sha256": "ed60b2084a91648bf483eb6c33641e0635e51bfb9712f889124c279b1885f38d",
+      "description": "Revision 1 of June 2025; 36 pages. Same file as in groundedai-mdr-dev-v1.",
+      "source_url": "https://health.ec.europa.eu/document/download/b45335c5-1679-4c71-a91c-fc7a4d37f12b_en?filename=mdcg_2019_11_en.pdf",
+      "split": "validation"
+    },
+    {
+      "key": "mdcg-2019-16-rev1",
+      "file": "corpus/mdcg_2019_16_rev1.pdf",
+      "title": "MDCG 2019-16 Rev.1: Guidance on Cybersecurity for medical devices",
+      "sha256": "89d9871fa7fe30d9863ce730c560861f1e6fa17c579cc3e80dbd71f6e0692fc2",
+      "description": "December 2019, revision 1 of July 2020; 46 pages.",
+      "source_url": "https://health.ec.europa.eu/document/download/b23b362f-8a56-434c-922a-5b3ca4d0a7a1_en",
+      "split": "validation"
+    },
+    {
+      "key": "mdcg-2020-3-rev1",
+      "file": "corpus/mdcg_2020_3_rev1.pdf",
+      "title": "MDCG 2020-3 Rev.1: Guidance on significant changes regarding the transitional provision under Article 120 of the MDR with regard to devices covered by certificates according to MDD or AIMDD",
+      "sha256": "b190869decd78fa6e0dd297e665e83ccf5a8cbe3a0858cd3b998296cf27a42c6",
+      "description": "Revision 1 of May 2023; 21 pages.",
+      "source_url": "https://health.ec.europa.eu/system/files/2023-09/mdcg_2020-3_en_1.pdf",
+      "split": "validation"
+    }
+  ],
+  "fetch": "python scripts/fetch_regulatory_corpus.py"
+}

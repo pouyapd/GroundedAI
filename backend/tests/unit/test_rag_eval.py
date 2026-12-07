@@ -49,6 +49,23 @@ def test_abstention_precision_and_recall_are_kept_apart_from_correctness() -> No
     assert summary["abstention"]["recall"] == 0.5
 
 
+def test_unsupported_answers_count_wrong_answers_and_answered_refusals() -> None:
+    rows = [
+        _row("answer", abstained=False, correct=True),
+        _row("answer", abstained=False, correct=False),  # shown, but without the key fact
+        _row("answer", abstained=True),  # a false refusal: not shown, not unsupported
+        _row("abstain", abstained=False),  # shown although the documents do not answer
+        _row("abstain", abstained=True),
+    ]
+    answers = summarize(rows)["answers"]
+    assert answers["shown"] == 3
+    assert answers["wrong"] == 1
+    assert answers["answered_unanswerable"] == 1
+    assert answers["precision"] == round(1 / 3, 4)
+    assert answers["unsupported_rate"] == round(2 / 3, 4)
+    assert answers["false_refusal_rate"] == round(1 / 3, 4)
+
+
 def _dataset(tmp_path: Path, question: dict[str, object]) -> Path:
     (tmp_path / "corpus").mkdir()
     (tmp_path / "corpus" / "a.txt").write_text("Alpha text with a fact.", encoding="utf-8")

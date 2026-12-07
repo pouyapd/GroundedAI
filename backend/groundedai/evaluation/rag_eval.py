@@ -215,6 +215,24 @@ def summarize(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
         "invalid_output": sum(1 for row in answered_rows if row["status"] == "invalid_output"),
         "errors": sum(1 for row in answered_rows if row["status"] == "error"),
     }
+    # An answer is unsupported when it is shown as an answer but does not hold the key facts
+    # (answerable questions) or should have been a refusal (questions the documents do not
+    # answer). Precision is the share of shown answers that are correct.
+    shown = [row for row in answerable + refuse if row["status"] == "answered"]
+    wrong = sum(1 for row in answerable if row["status"] == "answered" and not row["correct"])
+    answered_unanswerable = sum(1 for row in refuse if row["status"] == "answered")
+    summary["answers"]["wrong"] = wrong
+    summary["answers"]["answered_unanswerable"] = answered_unanswerable
+    summary["answers"]["shown"] = len(shown)
+    summary["answers"]["precision"] = (
+        round(sum(1 for row in shown if row["correct"]) / len(shown), 4) if shown else None
+    )
+    summary["answers"]["unsupported_rate"] = (
+        round((wrong + answered_unanswerable) / len(shown), 4) if shown else None
+    )
+    summary["answers"]["false_refusal_rate"] = (
+        round(summary["answers"]["false_refusals"] / len(answerable), 4) if answerable else None
+    )
     summary["abstention"] = {
         "should_refuse": len(refuse),
         "refused": len([row for row in refuse if row["abstained"]]),
@@ -403,6 +421,10 @@ def run_rag_eval(
     by_category: dict[str, list[dict[str, Any]]] = {}
     for row in rows:
         by_category.setdefault(row["category"], []).append(row)
+    by_tag: dict[str, list[dict[str, Any]]] = {}
+    for row in rows:
+        for tag in row.get("tags") or []:
+            by_tag.setdefault(tag.split(":")[0], []).append(row)
     return {
         "kind": "rag-eval",
         "rag_eval_version": RAG_EVAL_VERSION,
@@ -413,5 +435,6 @@ def run_rag_eval(
         },
         "summary": summarize(rows),
         "by_category": {name: summarize(items) for name, items in sorted(by_category.items())},
+        "by_tag": {name: summarize(items) for name, items in sorted(by_tag.items())},
         "per_question": rows,
     }

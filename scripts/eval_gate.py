@@ -173,6 +173,12 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--write-limits needs --reason: new limits are a reviewed change")
 
     gate = json.loads(args.gate.read_text(encoding="utf-8"))
+    # A pre-registered gate (it has a "frozen" field) keeps the limits it was committed with,
+    # and runs only after its settings were frozen in a commit of their own.
+    if "frozen" in gate and args.write_limits:
+        parser.error("this gate is pre-registered: its limits are fixed and never rewritten")
+    if gate.get("frozen") is False and not args.no_run:
+        parser.error("this gate's settings are not frozen yet: freeze them in a commit first")
     args.reports.mkdir(parents=True, exist_ok=True)
     failures: list[str] = []
     results: list[Result] = []
