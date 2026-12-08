@@ -11,6 +11,7 @@ import type {
   ReportListItem,
   SystemStatus,
   WhoAmI,
+  EditionComparison,
 } from "./types";
 
 /** Chunks fetched per request (the API allows at most 100). */
@@ -58,6 +59,10 @@ export interface Api {
   getReport(reportId: string): Promise<Report>;
   startEvaluationRun(): Promise<EvaluationRun>;
   getEvaluationRun(runId: string): Promise<EvaluationRun>;
+  /** The original uploaded file (live servers only). */
+  documentFile?(documentId: string): Promise<Blob>;
+  /** Added, removed and changed passages between two editions (live servers only). */
+  compareEditions?(oldDocumentId: string, newDocumentId: string): Promise<EditionComparison>;
 }
 
 /** The demos run without keys: the visitor is the operator of the only workspace. */
@@ -177,5 +182,24 @@ export class LiveApi implements Api {
   }
   getEvaluationRun(runId: string) {
     return this.request<EvaluationRun>(`/evaluations/runs/${runId}`);
+  }
+  async documentFile(documentId: string): Promise<Blob> {
+    const headers = new Headers();
+    const key = getStoredApiKey();
+    if (key) headers.set("X-API-Key", key);
+    let response: Response;
+    try {
+      response = await this.fetchImpl(`${this.base}/documents/${documentId}/file`, { headers });
+    } catch {
+      throw new ApiError(0, "network_error", "The GroundedAI API is not reachable.");
+    }
+    if (!response.ok) throw await toApiError(response);
+    return await response.blob();
+  }
+  compareEditions(oldDocumentId: string, newDocumentId: string) {
+    return this.request<EditionComparison>("/documents/compare", {
+      method: "POST",
+      body: JSON.stringify({ old_document_id: oldDocumentId, new_document_id: newDocumentId }),
+    });
   }
 }

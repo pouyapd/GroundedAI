@@ -1212,3 +1212,45 @@ th.num {
     flex-direction: column;
   }
 }
+
+.refusal .missing-term {
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--surface-2, #f1f3f5);
+}
+
+.error-text {
+  color: var(--critical-ink);
+}
+
+.scores-details {
+  margin-top: 6px;
+}
+
+.evidence-record {
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.review-list {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0;
+  display: grid;
+  gap: 10px;
+}
+
+.review-controls,
+.record-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 6px;
+}
+
+.review-controls input[type="text"] {
+  min-width: 16rem;
+}

@@ -360,6 +360,7 @@ export function AskPage({ active = true }: { active?: boolean }) {
           recordedNote={isDemo && recorded ? `${recorded.note} Recorded ${recorded.recorded_at}.` : undefined}
           expected={recordedItem?.expected}
           keyFactRecall={recording?.key_fact_recall ?? null}
+          record={isDemo ? undefined : { question: asked.question, scope: asked.scopeLabel }}
         />
       ) : null}
     </>

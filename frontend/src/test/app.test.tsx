@@ -9,7 +9,7 @@ import { ANSWER, REPORT, STATUS, documentPage, fakeApi, networkError } from "./f
 describe("App", () => {
   it("shows the demo-generator notice when no LLM is configured", async () => {
     render(<App api={fakeApi()} />);
-    expect(await screen.findByText("Demo generator active (not an LLM)")).toBeInTheDocument();
+    expect(await screen.findByText("Quote-only mode (not an LLM)")).toBeInTheDocument();
   });
 
   it("shows setup guidance when the backend is offline", async () => {

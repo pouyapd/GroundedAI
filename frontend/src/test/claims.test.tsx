@@ -113,7 +113,7 @@ describe("claim check in the answer view", () => {
     const checks = screen.getByLabelText("Answer checks");
     expect(within(checks).getByText("Some statements did not match text")).toBeInTheDocument();
     expect(within(checks).getByText("Some citations wrong")).toBeInTheDocument();
-    expect(within(checks).getByText("Gives what was asked")).toBeInTheDocument();
+    expect(within(checks).getByText("Asked words found (wording check)")).toBeInTheDocument();
     unmount();
     render(<AnswerView response={CHECKED} />);
     expect(screen.queryByLabelText("Answer checks")).toBeNull();
