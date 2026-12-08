@@ -21,5 +21,9 @@ export default defineConfig({
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
     css: false,
+    // One jsdom per file is slow to start; with a worker per core the start-ups compete and
+    // tests hit the 5 s timeout at random (8 of 121 on a 2026-12-08 laptop run with 12
+    // cores; 1 of 121 with 6 workers). With 3 workers all 121 passed in three runs, ~36 s each.
+    maxWorkers: 3,
   },
 });
