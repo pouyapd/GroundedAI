@@ -97,3 +97,39 @@ def test_page_at_without_breaks() -> None:
     assert page_at(5, 1, 2, None) is None  # multi-page chunk indexed before breaks existed
     single = chunk_pages([PageText(1, "Only page.")], ChunkingConfig(800, 0))[0]
     assert single.page_breaks == ()
+
+
+def test_a_sentence_that_runs_on_to_the_next_page_is_kept_whole() -> None:
+    # QA-005: pages were always joined with a blank line, which splits sentences, so a
+    # requirement cut by a page break became two fragments.
+    from groundedai.core.text import split_sentences
+    from groundedai.ingestion.chunking import runs_on
+
+    pages = [
+        PageText(1, "Intro.\nThe manufacturer shall report serious incidents within"),
+        PageText(2, "15 days of becoming aware of them. Next sentence."),
+        PageText(3, "A new section starts here."),
+    ]
+    text, spans = join_pages(pages, "v2")
+    assert "within\n15 days" in text
+    assert text.endswith("Next sentence." + PAGE_SEPARATOR + "A new section starts here.")
+    assert [span.number for span in spans] == [1, 2, 3]
+    assert text[spans[1].start : spans[1].end] == pages[1].text
+    assert (
+        "The manufacturer shall report serious incidents within 15 days of becoming aware of "
+        "them." in split_sentences(text)
+    )
+    assert runs_on("devices that are", "Class IIa")
+    assert not runs_on("End of page.", "lower case start")
+    # v1 joins as before
+    assert join_pages(pages)[0].count(PAGE_SEPARATOR) == 2
+
+
+def test_chunks_keep_a_run_on_sentence_and_both_pages() -> None:
+    pages = [
+        PageText(1, "Intro text. The manufacturer shall report incidents within"),
+        PageText(2, "15 days of becoming aware of them."),
+    ]
+    chunks = chunk_pages(pages, ChunkingConfig(chunk_size=400, chunk_overlap=0, text_cleanup="v2"))
+    assert len(chunks) == 1
+    assert (chunks[0].page_start, chunks[0].page_end) == (1, 2)

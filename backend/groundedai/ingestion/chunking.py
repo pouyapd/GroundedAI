@@ -19,7 +19,48 @@ from groundedai.ingestion.parsers import PageText
 from groundedai.ingestion.pdf_cleanup import TextCleanup
 
 PAGE_SEPARATOR = "\n\n"
+# Between two pages when a sentence runs on from one to the next (text clean-up v2): a single
+# line break, so the sentence is not split at the page break (QA-005).
+CONTINUATION_SEPARATOR = "\n"
 CHUNKER_VERSION = 1
+# Revision of the v2 clean-up recorded with each index, so indexes built by an earlier v2 are
+# reported as outdated: 2 = content lines that differ only in numbers are kept (QA-006) and
+# sentences that run across a page break are kept whole (QA-005).
+TEXT_CLEANUP_V2_REVISION = 2
+_RUN_ON_WORDS = frozenset(
+    [
+        "a",
+        "an",
+        "and",
+        "as",
+        "at",
+        "by",
+        "for",
+        "from",
+        "in",
+        "into",
+        "of",
+        "on",
+        "or",
+        "per",
+        "than",
+        "that",
+        "the",
+        "to",
+        "with",
+        "which",
+        "who",
+        "whose",
+        "shall",
+        "should",
+        "must",
+        "may",
+        "can",
+        "be",
+        "is",
+        "are",
+    ]
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -38,6 +79,7 @@ class ChunkingConfig:
         }
         if self.text_cleanup != "v1":  # v1 records stay byte-identical to earlier reports
             record["text_cleanup"] = self.text_cleanup
+            record["text_cleanup_revision"] = TEXT_CLEANUP_V2_REVISION
         return record
 
 
@@ -64,7 +106,26 @@ class PageSpan:
     number: int | None
 
 
-def join_pages(pages: Sequence[PageText]) -> tuple[str, list[PageSpan]]:
+def runs_on(previous: str, following: str) -> bool:
+    """The sentence at the end of ``previous`` page continues at the start of ``following``:
+    the page ends without sentence punctuation and the next starts in lower case, or the page
+    ends with a comma or a word that cannot end a sentence ("the", "shall", "of")."""
+    end = previous.rstrip()
+    start = following.lstrip()
+    if not end or not start or end[-1] in '.!?:;)]"”':
+        return False
+    if start[0].islower() or (start[0].isdigit() and end[-1].islower()):
+        return True
+    last_word = end.split()[-1].casefold()
+    return end[-1] in ",–-(" or last_word in _RUN_ON_WORDS
+
+
+def join_pages(
+    pages: Sequence[PageText], cleanup: TextCleanup = "v1"
+) -> tuple[str, list[PageSpan]]:
+    """Joins the pages with a blank line between them; with text clean-up v2, a single line
+    break where a sentence runs on to the next page. Every caller that maps chunk offsets
+    back to the text must join with the same clean-up."""
     parts: list[str] = []
     spans: list[PageSpan] = []
     cursor = 0
@@ -72,8 +133,10 @@ def join_pages(pages: Sequence[PageText]) -> tuple[str, list[PageSpan]]:
         if not page.text:
             continue
         if parts:
-            parts.append(PAGE_SEPARATOR)
-            cursor += len(PAGE_SEPARATOR)
+            run_on = cleanup == "v2" and runs_on(parts[-1], page.text)
+            separator = CONTINUATION_SEPARATOR if run_on else PAGE_SEPARATOR
+            parts.append(separator)
+            cursor += len(separator)
         spans.append(PageSpan(cursor, cursor + len(page.text), page.number))
         parts.append(page.text)
         cursor += len(page.text)
@@ -96,7 +159,7 @@ def _make_splitter(config: ChunkingConfig) -> RecursiveCharacterTextSplitter:
 
 
 def chunk_pages(pages: Sequence[PageText], config: ChunkingConfig) -> list[ChunkSpec]:
-    full_text, spans = join_pages(pages)
+    full_text, spans = join_pages(pages, config.text_cleanup)
     if not full_text.strip():
         return []
     documents = _make_splitter(config).create_documents([full_text])

@@ -96,3 +96,30 @@ def test_the_application_defaults_are_text_cleanup_v2_and_prefix_matching() -> N
     settings = Settings(_env_file=None)
     assert settings.text_cleanup == "v2"
     assert settings.extractive_matching == "prefix"
+
+
+def test_content_lines_that_differ_only_in_numbers_are_kept() -> None:
+    # QA-006: digits were ignored when looking for running lines, so an article heading or a
+    # limit printed at the top of every page was deleted as a "header".
+    articles = [12, 12, 15, 19, 20, 26]  # long articles span pages: not in step with them
+    limits = [10, 25, 5, 40, 15, 30]
+    duties = "ABCDEF"
+    pages = [
+        f"{HEADER}\nArticle {article}\nBody text about duty {duty}.\nLimit {limit} mg\nPage {n}"
+        for n, (article, limit, duty) in enumerate(
+            zip(articles, limits, duties, strict=True), start=1
+        )
+    ]
+    cleaned = clean_pdf_pages(pages)
+    assert cleaned[0].splitlines() == [
+        "Article 12",
+        "Body text about duty A.",
+        "Limit 10 mg",
+    ]
+    assert all(HEADER not in page and "Page" not in page for page in cleaned)
+
+
+def test_a_page_counter_with_a_total_is_removed() -> None:
+    topics = ["scope", "terms", "duties", "records", "audits", "annexes"]
+    pages = [f"Text about {topic}.\nPage {n} of 6" for n, topic in enumerate(topics, start=1)]
+    assert clean_pdf_pages(pages)[2] == "Text about duties."

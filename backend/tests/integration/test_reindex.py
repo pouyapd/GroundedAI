@@ -258,6 +258,22 @@ def test_other_recorded_differences(current: Services, old_index: dict[str, str]
     ] == ["chunking: not recorded -> recorded"]
 
 
+def test_an_index_built_by_an_earlier_v2_clean_up_is_outdated(
+    current: Services, old_index: dict[str, str]
+) -> None:
+    # QA-005/QA-006 changed the v2 text: indexes built before carry no revision.
+    record = {**current.ingestion.chunking.as_dict()}
+    del record["text_cleanup_revision"]
+    with session_scope(current.session_factory) as session:
+        row = session.get(DocumentRow, old_index["pdf"])
+        assert row is not None
+        row.chunking = record
+    differences = current.ingestion.index_differences(document(current, old_index["pdf"]))
+    assert [d.text for d in differences if "clean-up" in d.text] == [
+        "text clean-up revision: not recorded -> 2"
+    ]
+
+
 # ----------------------------------------------------------------------- re-indexing
 def test_reindex_gives_the_chunks_of_a_fresh_ingestion(
     current: Services, old_index: dict[str, str], make_settings: SettingsFactory, tmp_path: Path

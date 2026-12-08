@@ -64,7 +64,7 @@ class DocumentPages:
 
     def __init__(self, data: bytes, suffix: str, cleanup: TextCleanup = "v1"):
         parsed = parse_document(data, suffix, max_pages=2000, max_chars=10_000_000, cleanup=cleanup)
-        self.text, self.spans = join_pages(parsed.pages)
+        self.text, self.spans = join_pages(parsed.pages, cleanup)
 
     def page_at(self, offset: int) -> int | None:
         for span in self.spans:

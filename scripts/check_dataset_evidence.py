@@ -49,7 +49,7 @@ def check(root: Path) -> list[str]:
                 max_chars=MAX_CHARS,
                 cleanup=cleanup,
             )
-            texts[(key, cleanup)] = join_pages(parsed.pages)
+            texts[(key, cleanup)] = join_pages(parsed.pages, cleanup)
 
     problems: list[str] = []
     for question in dataset.questions:

@@ -81,6 +81,7 @@ _SETTING_NAMES = {
     "chunk_overlap": "chunk overlap",
     "splitter": "splitter",
     "version": "chunker version",
+    "text_cleanup_revision": "text clean-up revision",
 }
 _RECORD_DEFAULTS: dict[str, object] = {"text_cleanup": "v1"}
 
@@ -370,6 +371,10 @@ class IngestionService:
             return differences
         recorded: dict[str, object] = {**_RECORD_DEFAULTS, **row.chunking}
         for key in [*current, *(key for key in recorded if key not in current)]:
+            if key == "text_cleanup_revision" and recorded.get("text_cleanup") != current.get(
+                "text_cleanup"
+            ):
+                continue  # the clean-up itself differs; its revision says nothing more
             if recorded.get(key) != current.get(key):
                 differences.append(
                     IndexDifference(
