@@ -16,7 +16,19 @@ NUMBER_RE = re.compile(r"(?<![\w.])\d+(?:[.,]\d+)*(?![\w])")
 _WS_RE = re.compile(r"\s+")
 # Sentence boundary: end punctuation followed by whitespace and an uppercase
 # letter, digit, quote or bracket; or a blank line / bullet line break.
-_SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+(?=[\"'“(\[A-Z0-9])|\n\s*\n|\n(?=\s*[-*•]\s)")
+_SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+(?=[\"'“(\[A-Z0-9])")
+# Blocks: paragraphs and list items. A list item up to BULLET_ITEM_MAX_CHARS stays one unit
+# ("IEC 62443-4-1 Security for ... systems. Part 4-1: Secure product development ..."), so a
+# quote does not lose the name the item is about.
+_BLOCK_SPLIT_RE = re.compile(r"\n\s*\n|\n(?=\s*[-*•]\s)")
+_BULLET_RE = re.compile(r"\s*[-*•]\s")
+BULLET_ITEM_MAX_CHARS = 300
+_ITEM_END_RE = re.compile(r"(?<=[.!?;])\n(?=[A-Z])")
+# Abbreviations after which a full stop does not end the sentence ("i.e. 26 May 2021").
+_ABBREVIATION_END_RE = re.compile(
+    r"(?:\b(?i:i\.e|e\.g|cf|vs|viz|approx|incl|resp)\.|"
+    r"\b(?:No|Nos|Art|Arts|Fig|Figs|Ref|Vol|Ch|Sect|para|paras|pp|Rev)\.)$"
+)
 # A heading on its own line (as PDF text keeps section titles): short, capitalised, without
 # sentence punctuation, followed by a line that starts a sentence. Wrapped lines of running
 # text are longer or end in a connecting word, and stay in their sentence.
@@ -144,8 +156,27 @@ def _heading_break(match: re.Match[str]) -> str:
 
 def split_sentences(text: str) -> list[str]:
     text = _HEADING_LINE_RE.sub(_heading_break, text)
-    parts = (normalize_whitespace(part) for part in _SENTENCE_SPLIT_RE.split(text))
-    return [part for part in parts if part]
+    sentences: list[str] = []
+    for block in _BLOCK_SPLIT_RE.split(text):
+        pieces: list[str] = []
+        if _BULLET_RE.match(block):
+            # The item ends where a line ends a sentence and the next one starts a new one;
+            # what follows is running text again.
+            item, *rest = _ITEM_END_RE.split(block, maxsplit=1)
+            if len(item) <= BULLET_ITEM_MAX_CHARS:
+                pieces.append(item)
+                block = rest[0] if rest else ""
+        pieces += _SENTENCE_SPLIT_RE.split(block) if block else []
+        merged: list[str] = []
+        for piece in (normalize_whitespace(piece) for piece in pieces):
+            if not piece:
+                continue
+            if merged and _ABBREVIATION_END_RE.search(merged[-1]):
+                merged[-1] = f"{merged[-1]} {piece}"
+            else:
+                merged.append(piece)
+        sentences.extend(merged)
+    return sentences
 
 
 def extract_numbers(text: str) -> list[str]:
@@ -195,3 +226,36 @@ def find_normalized_span(haystack: str, needle: str) -> tuple[int, int] | None:
     start = index_map[found]
     end = index_map[found + len(target) - 1] + 1
     return start, end
+
+
+_BULLETS = frozenset("•▪◦·")
+
+
+def find_evidence_span(haystack: str, needle: str) -> tuple[int, int] | None:
+    """Locate a reference quote (an evaluation dataset's evidence) in extracted text.
+
+    Like ``find_normalized_span``, and when that fails, also ignoring spaces and list bullets:
+    PDF engines differ in the spaces they insert inside words ("t he" against "the") and in
+    whether they keep bullets drawn with symbol fonts, and a quote recorded with one engine must
+    still locate the same passage in text from another. Only for locating reference evidence;
+    answers are still checked with ``find_normalized_span``.
+    """
+    span = find_normalized_span(haystack, needle)
+    if span is not None:
+        return span
+    chars: list[str] = []
+    index_map: list[int] = []
+    for position, char in enumerate(haystack):
+        if char.isspace() or char in _BULLETS:
+            continue
+        for folded in unicodedata.normalize("NFKC", char).casefold():
+            chars.append(folded)
+            index_map.append(position)
+    target = "".join(ch for ch in normalize_for_match(needle) if not ch.isspace())
+    target = "".join(ch for ch in target if ch not in _BULLETS)
+    if not target:
+        return None
+    found = "".join(chars).find(target)
+    if found < 0:
+        return None
+    return index_map[found], index_map[found + len(target) - 1] + 1

@@ -85,3 +85,31 @@ def test_find_normalized_span_ignores_case_and_whitespace() -> None:
 def test_find_normalized_span_returns_none_when_absent() -> None:
     assert find_normalized_span("abc", "xyz") is None
     assert find_normalized_span("abc", "   ") is None
+
+
+def test_abbreviations_do_not_end_a_sentence() -> None:
+    # Regression (MDCG 2020-3 dev question d008): the quote stopped at "i.e" and lost the date.
+    text = "Not after the date of application, i.e. 26 May 2021. See e.g. Annex I. Next one."
+    assert split_sentences(text) == [
+        "Not after the date of application, i.e. 26 May 2021.",
+        "See e.g. Annex I.",
+        "Next one.",
+    ]
+
+
+def test_a_short_list_item_is_one_unit_and_ends_before_running_text() -> None:
+    # Regression (d004): "Part 4-1: Secure product development ..." was quoted without the
+    # standard it belongs to.
+    text = (
+        "Standards:\n"
+        "• IEC 62443-4-1 Security for control systems. Part 4-1: Secure development.\n"
+        "• IEC 62443-4-2 Security. Part 4-2: Technical requirements.\n"
+        "The list is not exhaustive. It is updated."
+    )
+    assert split_sentences(text) == [
+        "Standards:",
+        "• IEC 62443-4-1 Security for control systems. Part 4-1: Secure development.",
+        "• IEC 62443-4-2 Security. Part 4-2: Technical requirements.",
+        "The list is not exhaustive.",
+        "It is updated.",
+    ]

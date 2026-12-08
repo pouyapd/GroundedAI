@@ -28,7 +28,7 @@ from groundedai.retrieval.embeddings import (
     embedding_model_id,
 )
 from groundedai.retrieval.engine import RetrievalEngine
-from groundedai.retrieval.rerank import CrossEncoderReranker, Reranker
+from groundedai.retrieval.rerank import Reranker, shared_cross_encoder
 from groundedai.security.auth import KeyRing
 from groundedai.security.rate_limit import TokenBucketLimiter
 from groundedai.services.evaluation_service import EvaluationService
@@ -110,7 +110,7 @@ def build_services(
         if reranker is not None:
             return reranker
         if settings.reranker == "cross-encoder":
-            return CrossEncoderReranker(settings.reranker_model, offline=settings.hf_offline)
+            return shared_cross_encoder(settings, settings.reranker_model)
         return None
 
     reranker_lazy: Lazy[Reranker | None] = Lazy(make_reranker)
@@ -127,7 +127,9 @@ def build_services(
         session_factory=session_factory,
         file_store=file_store,
         embedding_provider=embedding.get,
-        chunking=ChunkingConfig(settings.chunk_size, settings.chunk_overlap, settings.text_cleanup),
+        chunking=ChunkingConfig(
+            settings.chunk_size, settings.chunk_overlap, settings.text_cleanup, settings.pdf_engine
+        ),
         limits=IngestionLimits(
             max_upload_bytes=settings.max_upload_bytes,
             max_pdf_pages=settings.max_pdf_pages,

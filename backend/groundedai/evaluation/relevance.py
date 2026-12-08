@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from groundedai.core.text import find_normalized_span
+from groundedai.core.text import find_evidence_span
 
 MIN_EVIDENCE_COVERAGE = 0.5
 
@@ -19,7 +19,7 @@ class ChunkSpan:
 
 
 def evidence_span(document_text: str, quote: str) -> tuple[int, int]:
-    span = find_normalized_span(document_text, quote)
+    span = find_evidence_span(document_text, quote)
     if span is None:
         raise ValueError(f"evidence quote not found in document: {quote[:60]!r}")
     return span

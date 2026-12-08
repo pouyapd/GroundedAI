@@ -6,6 +6,7 @@ import threading
 from collections.abc import Sequence
 from typing import Any, Protocol
 
+from groundedai.core.config import Settings
 from groundedai.core.errors import ProviderUnavailable
 from groundedai.retrieval.embeddings import configure_hf_offline
 
@@ -58,3 +59,33 @@ class CrossEncoderReranker:
         model = self._load()
         scores = model.predict([(query, passage) for passage in passages], show_progress_bar=False)
         return [float(value) for value in scores]
+
+
+_SHARED: dict[tuple[str, str, str], Reranker] = {}
+_SHARED_LOCK = threading.Lock()
+
+
+def shared_cross_encoder(settings: Settings, model_name: str) -> Reranker:
+    """One loaded cross-encoder per model, shared by reranking and answer scoring.
+
+    With ``model_runtime="onnx"`` it runs with ONNX Runtime from the pinned files in
+    ``models_dir``; otherwise with sentence-transformers (PyTorch) from the Hugging Face cache.
+    """
+    runtime = settings.model_runtime
+    with _SHARED_LOCK:
+        key = (runtime, model_name, str(settings.resolved_models_dir))
+        if key not in _SHARED:
+            if runtime == "onnx":
+                from groundedai.models.onnx_models import OnnxCrossEncoder
+                from groundedai.models.registry import model_spec
+
+                spec = model_spec(model_name, "cross-encoder")
+                if spec is None:
+                    raise ProviderUnavailable(
+                        f"No ONNX build of cross-encoder '{model_name}' is pinned; use "
+                        "GROUNDEDAI_MODEL_RUNTIME=sentence-transformers for other models."
+                    )
+                _SHARED[key] = OnnxCrossEncoder(spec, settings.resolved_models_dir)
+            else:
+                _SHARED[key] = CrossEncoderReranker(model_name, offline=settings.hf_offline)
+        return _SHARED[key]

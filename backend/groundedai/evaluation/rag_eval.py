@@ -43,7 +43,7 @@ from groundedai.evaluation.metrics import (
 from groundedai.generation.citations import states_conflict
 from groundedai.generation.providers import GenerationProvider
 from groundedai.ingestion.chunking import join_pages
-from groundedai.ingestion.parsers import parse_document
+from groundedai.ingestion.parsers import PdfEngine, parse_document
 from groundedai.ingestion.pdf_cleanup import TextCleanup
 from groundedai.observability.metrics import MetricsRegistry
 from groundedai.persistence.db import session_scope
@@ -62,8 +62,12 @@ Progress = Callable[[str], None]
 class DocumentPages:
     """Joined document text and the page each character offset falls on."""
 
-    def __init__(self, data: bytes, suffix: str, cleanup: TextCleanup = "v1"):
-        parsed = parse_document(data, suffix, max_pages=2000, max_chars=10_000_000, cleanup=cleanup)
+    def __init__(
+        self, data: bytes, suffix: str, cleanup: TextCleanup = "v1", engine: PdfEngine = "pypdf"
+    ):
+        parsed = parse_document(
+            data, suffix, max_pages=2000, max_chars=10_000_000, cleanup=cleanup, engine=engine
+        )
         self.text, self.spans = join_pages(parsed.pages, cleanup)
 
     def page_at(self, offset: int) -> int | None:
@@ -364,7 +368,10 @@ def run_rag_eval(
     judgments = judge_dataset(dataset, corpus)
     pages = {
         key: DocumentPages(
-            dataset.document_bytes(key), Path(doc.file).suffix.lower(), settings.text_cleanup
+            dataset.document_bytes(key),
+            Path(doc.file).suffix.lower(),
+            settings.text_cleanup,
+            settings.pdf_engine,
         )
         for key, doc in dataset.documents.items()
     }

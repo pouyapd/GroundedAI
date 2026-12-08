@@ -24,6 +24,7 @@ from groundedai.generation.extractive import (
     extractive_model_name,
 )
 from groundedai.retrieval.embeddings import configure_hf_offline
+from groundedai.retrieval.rerank import shared_cross_encoder
 
 OLLAMA_NUM_CTX = 4096
 
@@ -56,7 +57,12 @@ def build_generation_provider(settings: Settings) -> GenerationProvider:
             ),
             is_llm=False,
             chat_model=ExtractiveDemoChatModel(
-                matching=settings.extractive_matching, relevance=settings.extractive_relevance
+                matching=settings.extractive_matching,
+                relevance=settings.extractive_relevance,
+                scorer=shared_cross_encoder(settings, settings.answer_scorer_model).score
+                if settings.extractive_relevance == "v5"
+                else None,
+                min_answer_score=settings.answer_min_score,
             ),
         )
     if name == "ollama":

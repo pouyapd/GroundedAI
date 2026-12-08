@@ -15,7 +15,7 @@ from dataclasses import dataclass
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-from groundedai.ingestion.parsers import PageText
+from groundedai.ingestion.parsers import PageText, PdfEngine
 from groundedai.ingestion.pdf_cleanup import TextCleanup
 
 PAGE_SEPARATOR = "\n\n"
@@ -69,6 +69,8 @@ class ChunkingConfig:
     chunk_overlap: int
     # How PDF text is prepared before chunking ("v1": as extracted; "v2": see pdf_cleanup).
     text_cleanup: TextCleanup = "v1"
+    # Which PDF engine extracted the text (see parsers.PdfEngine).
+    pdf_engine: PdfEngine = "pypdf"
 
     def as_dict(self) -> dict[str, object]:
         record: dict[str, object] = {
@@ -80,6 +82,8 @@ class ChunkingConfig:
         if self.text_cleanup != "v1":  # v1 records stay byte-identical to earlier reports
             record["text_cleanup"] = self.text_cleanup
             record["text_cleanup_revision"] = TEXT_CLEANUP_V2_REVISION
+        if self.pdf_engine != "pypdf":  # pypdf records stay identical to earlier ones
+            record["pdf_engine"] = self.pdf_engine
         return record
 
 

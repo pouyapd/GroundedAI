@@ -15,7 +15,7 @@ from typing import Annotated, Literal
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
-EmbeddingProviderName = Literal["hashing", "sentence-transformers", "ollama"]
+EmbeddingProviderName = Literal["hashing", "onnx", "sentence-transformers", "ollama"]
 GenerationProviderName = Literal["extractive-demo", "ollama", "huggingface-local"]
 RerankerName = Literal["none", "cross-encoder"]
 RetrievalMode = Literal["lexical", "dense", "hybrid"]
@@ -72,6 +72,19 @@ class Settings(BaseSettings):
         default=True,
         description="Never download Hugging Face models implicitly; use the local cache only.",
     )
+    model_runtime: Literal["onnx", "sentence-transformers"] = Field(
+        default="onnx",
+        description=(
+            "How cross-encoders (reranking, answer scoring) run: 'onnx' (ONNX Runtime with the "
+            "pinned files from 'groundedai models download'; no PyTorch) or "
+            "'sentence-transformers' (the optional ML extra with PyTorch)."
+        ),
+    )
+    models_dir: Path | None = Field(
+        default=None,
+        description="Where 'groundedai models download' puts ONNX models (default: "
+        "data_dir/models).",
+    )
 
     # --- chunking --------------------------------------------------------
     chunk_size: int = Field(default=800, ge=100, le=8000)
@@ -83,6 +96,16 @@ class Settings(BaseSettings):
             "line breaks and removes running headers, footers and page numbers; v1 keeps the "
             "extracted text as it is (the behaviour before 2026-11). Documents keep the version "
             "they were indexed with; re-ingest them after changing it."
+        ),
+    )
+
+    pdf_engine: Literal["pdfium", "pypdf"] = Field(
+        default="pypdf",
+        description=(
+            "PDF text engine: pdfium (PDFium, the engine of Chrome: fast, few spurious spaces "
+            "inside words, footnote markers written as superscripts so they are not read as part "
+            "of a number) or pypdf (default; pure Python; the in-browser demo uses it). Documents "
+            "keep the engine they were indexed with; re-index them after changing it."
         ),
     )
 
@@ -109,7 +132,7 @@ class Settings(BaseSettings):
             "sentence has the same word (the behaviour before 2026-11)."
         ),
     )
-    extractive_relevance: Literal["v1", "v2", "v3", "v4"] = Field(
+    extractive_relevance: Literal["v1", "v2", "v3", "v4", "v5"] = Field(
         default="v4",
         description=(
             "Extractive generator: 'v1' scores a sentence by the share of the question's words it "
@@ -120,8 +143,25 @@ class Settings(BaseSettings):
             "(default) also matches another inflection of a word ('paid' / 'pay'), refuses only "
             "when a specific or asked-for word or a third of the asked words is missing, scores "
             "sentences on the asked words, skips questions and fragments, and carries the items "
-            "of a list and a following condition with a selected sentence. The relevance "
-            "warning on language-model answers follows the same version (v1 uses v2's)."
+            "of a list and a following condition with a selected sentence; 'v5' chooses "
+            "sentences and decides whether to answer by meaning, with a cross-encoder "
+            "(answer_scorer_model), answers each part of a multi-part question, and refuses "
+            "when no sentence scores answer_min_score or a code or acronym asked about is in no "
+            "passage. The relevance warning on language-model answers follows the same version "
+            "(v1 uses v2's, v5 uses v4's)."
+        ),
+    )
+    answer_scorer_model: str = Field(
+        default="cross-encoder/ms-marco-MiniLM-L-6-v2",
+        description="Cross-encoder that scores answer sentences (extractive relevance v5).",
+    )
+    answer_min_score: float = Field(
+        default=0.5,
+        ge=0.0,
+        le=1.0,
+        description=(
+            "Relevance v5: the lowest score (0 to 1) at which a sentence is taken to answer a "
+            "question; below it the part is not answered."
         ),
     )
     ollama_base_url: str = "http://localhost:11434"
@@ -297,6 +337,10 @@ class Settings(BaseSettings):
     @property
     def uploads_dir(self) -> Path:
         return self.data_dir / "uploads"
+
+    @property
+    def resolved_models_dir(self) -> Path:
+        return self.models_dir or self.data_dir / "models"
 
     @property
     def auth_enabled(self) -> bool:

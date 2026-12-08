@@ -32,7 +32,8 @@ data/
 *.sqlite
 *.sqlite3
 .pgdata/
-models/
+/models/
+data/models/
 *.safetensors
 *.gguf
 *.bin

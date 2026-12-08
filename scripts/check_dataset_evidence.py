@@ -4,8 +4,8 @@
     python scripts/check_dataset_evidence.py evaluation/datasets/*mdr*
 
 Each quote is looked up in the text GroundedAI extracts from the document, with both text
-clean-up versions (v1 and v2), using the same matching as the evaluation (case and whitespace
-ignored). A quote that is missing under either version, or that starts on another page than
+clean-up versions (v1 and v2) and both PDF engines (pdfium and pypdf), using the same matching
+as the evaluation (case, whitespace and bullets ignored). A quote that is missing under any combination, or that starts on another page than
 ``evidence_pages`` says, is reported and the exit status is 1. Run it after writing or editing
 questions and before any evaluation run, so a label error is not mistaken for a model error.
 """
@@ -19,12 +19,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
-from groundedai.core.text import find_normalized_span  # noqa: E402
+from groundedai.core.text import find_evidence_span  # noqa: E402
 from groundedai.evaluation.dataset import DatasetError, load_dataset  # noqa: E402
 from groundedai.ingestion.chunking import PageSpan, join_pages  # noqa: E402
 from groundedai.ingestion.parsers import parse_document  # noqa: E402
 
 CLEANUPS = ("v1", "v2")
+# Quotes must be found in the text of both PDF engines.
+ENGINES = ("pdfium", "pypdf")
 MAX_PAGES = 2000
 MAX_CHARS = 10_000_000
 
@@ -39,17 +41,19 @@ def _page_of(offset: int, spans: list[PageSpan]) -> int | None:
 def check(root: Path) -> list[str]:
     dataset = load_dataset(root)
     texts: dict[tuple[str, str], tuple[str, list[PageSpan]]] = {}
+    variants = [(cleanup, engine) for cleanup in CLEANUPS for engine in ENGINES]
     for key, document in dataset.documents.items():
         data = dataset.document_bytes(key)
-        for cleanup in CLEANUPS:
+        for cleanup, engine in variants:
             parsed = parse_document(
                 data,
                 Path(document.file).suffix.lower(),
                 max_pages=MAX_PAGES,
                 max_chars=MAX_CHARS,
                 cleanup=cleanup,
+                engine=engine,
             )
-            texts[(key, cleanup)] = join_pages(parsed.pages, cleanup)
+            texts[(key, f"{cleanup}/{engine}")] = join_pages(parsed.pages, cleanup)
 
     problems: list[str] = []
     for question in dataset.questions:
@@ -59,9 +63,9 @@ def check(root: Path) -> list[str]:
                 f"{question.id}: {len(pages)} pages for {len(question.evidence)} quotes"
             )
         for index, item in enumerate(question.evidence):
-            for cleanup in CLEANUPS:
+            for cleanup in (f"{c}/{e}" for c, e in variants):
                 text, spans = texts[(item.doc, cleanup)]
-                found = find_normalized_span(text, item.quote)
+                found = find_evidence_span(text, item.quote)
                 if found is None:
                     problems.append(
                         f"{question.id}: quote not in {item.doc} (cleanup {cleanup}): "
@@ -74,7 +78,7 @@ def check(root: Path) -> list[str]:
                     # its occurrences is on the recorded page, not only the first one.
                     on_page = any(
                         span.number == pages[index]
-                        and find_normalized_span(text[span.start : span.end], item.quote)
+                        and find_evidence_span(text[span.start : span.end], item.quote)
                         for span in spans
                     )
                     if actual != pages[index] and not on_page:
@@ -104,7 +108,9 @@ def main() -> int:
             for problem in problems:
                 print(f"  {problem}")
         else:
-            print(f"{root}: ok ({count} questions, every quote found on its page, v1 and v2)")
+            print(
+                f"{root}: ok ({count} questions, every quote found on its page, both clean-ups, both PDF engines)"
+            )
     return 1 if failed else 0
 
 

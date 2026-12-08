@@ -272,7 +272,12 @@ def cmd_eval_generation(args: argparse.Namespace) -> int:
         corpus = build_index(
             dataset,
             embedding,
-            ChunkingConfig(settings.chunk_size, settings.chunk_overlap, settings.text_cleanup),
+            ChunkingConfig(
+                settings.chunk_size,
+                settings.chunk_overlap,
+                settings.text_cleanup,
+                settings.pdf_engine,
+            ),
             Path(tmp),
             "generation",
             progress=lambda message: print(message, flush=True),
@@ -321,6 +326,10 @@ SETTINGS_BEFORE_THEY_EXISTED: dict[str, Any] = {
     "text_cleanup": "v1",
     "extractive_matching": "exact",
     "extractive_relevance": "v1",
+    "pdf_engine": "pypdf",
+    "model_runtime": "sentence-transformers",
+    "answer_scorer_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+    "answer_min_score": 0.5,
 }
 
 
@@ -386,6 +395,32 @@ def _differences_from_recording(
     return notes
 
 
+def cmd_models(args: argparse.Namespace) -> int:
+    from groundedai.models.download import DownloadError, download_models
+    from groundedai.models.onnx_models import missing_files
+    from groundedai.models.registry import MODELS
+
+    settings = get_settings()
+    directory = settings.resolved_models_dir
+    if args.models_command == "status":
+        for spec in MODELS.values():
+            state = "missing" if missing_files(directory, spec) else "ready"
+            print(f"{spec.name:45} {spec.kind:14} {state}")
+        print(f"models directory: {directory}")
+        return 0
+    names = args.names or list(MODELS)
+    unknown = [name for name in names if name not in MODELS]
+    if unknown:
+        print(f"unknown model(s): {', '.join(unknown)}; known: {', '.join(MODELS)}")
+        return 2
+    try:
+        download_models([MODELS[name] for name in names], directory)
+    except DownloadError as exc:
+        print(f"download failed: {exc}")
+        return 1
+    return 0
+
+
 def cmd_status(_args: argparse.Namespace) -> int:
     services = _services(get_settings())
     try:
@@ -413,6 +448,13 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("migrate", help="apply database migrations").set_defaults(func=cmd_migrate)
     sub.add_parser("status", help="readiness and provider status").set_defaults(func=cmd_status)
+
+    models = sub.add_parser("models", help="download or check the local ONNX models")
+    models_sub = models.add_subparsers(dest="models_command", required=True)
+    download = models_sub.add_parser("download", help="fetch the pinned model files once")
+    download.add_argument("names", nargs="*", help="model names (default: all)")
+    models_sub.add_parser("status", help="which models are downloaded")
+    models.set_defaults(func=cmd_models)
 
     ingest = sub.add_parser("ingest", help="ingest files or directories synchronously")
     ingest.add_argument("paths", nargs="+")

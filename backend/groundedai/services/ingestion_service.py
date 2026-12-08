@@ -82,8 +82,9 @@ _SETTING_NAMES = {
     "splitter": "splitter",
     "version": "chunker version",
     "text_cleanup_revision": "text clean-up revision",
+    "pdf_engine": "PDF text engine",
 }
-_RECORD_DEFAULTS: dict[str, object] = {"text_cleanup": "v1"}
+_RECORD_DEFAULTS: dict[str, object] = {"text_cleanup": "v1", "pdf_engine": "pypdf"}
 
 
 @dataclass(frozen=True, slots=True)
@@ -324,6 +325,7 @@ class IngestionService:
             max_chars=self.limits.max_document_chars,
             cleanup=self.chunking.text_cleanup,
             max_seconds=self.limits.max_parse_seconds,
+            engine=self.chunking.pdf_engine,
         )
         specs = chunk_pages(parsed.pages, self.chunking)
         if not specs:
@@ -526,6 +528,7 @@ class IngestionService:
             max_chars=self.limits.max_document_chars,
             cleanup=self.chunking.text_cleanup,
             max_seconds=self.limits.max_parse_seconds,
+            engine=self.chunking.pdf_engine,
         )
         return row, [(page.number, page.text) for page in parsed.pages]
 

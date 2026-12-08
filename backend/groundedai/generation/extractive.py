@@ -18,7 +18,9 @@ from langchain_core.callbacks import CallbackManagerForLLMRun
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
+from pydantic import Field
 
+from groundedai.core.errors import ProviderUnavailable
 from groundedai.core.text import content_tokens, split_sentences, tokenize
 from groundedai.generation.prompts import ABSTAIN_MARKER
 from groundedai.generation.relevance import (
@@ -31,6 +33,7 @@ from groundedai.generation.relevance import (
     words_match,
 )
 from groundedai.generation.safety import looks_like_instruction
+from groundedai.generation.semantic_answer import compose_semantic
 
 _QUESTION_RE = re.compile(r"<question>\s*(.*?)\s*</question>", re.DOTALL)
 _SOURCE_RE = re.compile(r'<source id="(S\d+)"[^>]*>\n(.*?)\n</source>', re.DOTALL)
@@ -141,9 +144,13 @@ class ExtractiveDemoChatModel(BaseChatModel):
     # "v3": as v2, and function words and framing verbs are not required (see relevance.py).
     # "v4": as v3, and another inflection of a word counts ("paid" / "pay"); sentences are
     # scored on the asked words only, and questions and fragments are not selected.
-    relevance: Literal["v1", "v2", "v3", "v4"] = "v1"
+    # "v5": sentences chosen by meaning with a cross-encoder (see semantic_answer.py).
+    relevance: Literal["v1", "v2", "v3", "v4", "v5"] = "v1"
     # v4: share of the asked words the passages must mention (when no specific word is missing).
     min_asked_coverage: float = 0.67
+    # v5: the sentence scorer (question, sentences) -> logits, and the lowest answer score.
+    scorer: Any = Field(default=None, exclude=True)
+    min_answer_score: float = 0.5
 
     @property
     def _llm_type(self) -> str:
@@ -156,6 +163,7 @@ class ExtractiveDemoChatModel(BaseChatModel):
             "max_sentences": self.max_sentences,
             "matching": self.matching,
             "relevance": self.relevance,
+            **({"min_answer_score": self.min_answer_score} if self.relevance == "v5" else {}),
         }
 
     def _generate(
@@ -178,6 +186,17 @@ class ExtractiveDemoChatModel(BaseChatModel):
     def compose(
         self, question: str, sources: list[tuple[str, str]], titles: list[str] | None = None
     ) -> str:
+        if self.relevance == "v5":
+            if self.scorer is None:
+                raise ProviderUnavailable("Relevance v5 needs a sentence scorer (cross-encoder).")
+            return compose_semantic(
+                question,
+                sources,
+                titles or [],
+                self.scorer,
+                min_answer_score=self.min_answer_score,
+                max_sentences=self.max_sentences,
+            )
         question_tokens = set(content_tokens(question))
         v4 = self.relevance == "v4"
         base_forms = question_lemmas(question) if v4 else {}

@@ -131,6 +131,8 @@ def build_embedding_provider(settings: Settings) -> EmbeddingProvider:
             embeddings=HashingEmbeddings(settings.embedding_dim),
             batch_size=settings.embedding_batch_size,
         )
+    if name == "onnx":
+        return _onnx_provider(settings)
     if name == "sentence-transformers":
         return _sentence_transformers_provider(settings)
     if name == "ollama":
@@ -150,6 +152,33 @@ def build_embedding_provider(settings: Settings) -> EmbeddingProvider:
             batch_size=settings.embedding_batch_size,
         )
     raise ValueError(f"unknown embedding provider: {name}")
+
+
+def _onnx_provider(settings: Settings) -> EmbeddingProvider:
+    from groundedai.models.onnx_models import OnnxEmbeddings
+    from groundedai.models.registry import MODELS, model_spec
+
+    spec = model_spec(settings.embedding_model, "embedding")
+    if spec is None:
+        known = ", ".join(name for name, item in MODELS.items() if item.kind == "embedding")
+        raise ProviderUnavailable(
+            f"No ONNX build of embedding model '{settings.embedding_model}' is pinned. "
+            f"Available: {known}."
+        )
+    if spec.dim != settings.embedding_dim:
+        raise ProviderUnavailable(
+            f"Embedding model '{spec.name}' makes {spec.dim}-dimensional vectors but "
+            f"GROUNDEDAI_EMBEDDING_DIM is {settings.embedding_dim}."
+        )
+    return EmbeddingProvider(
+        provider="onnx",
+        model=spec.name,
+        dim=spec.dim,
+        embeddings=OnnxEmbeddings(
+            spec, settings.resolved_models_dir, query_prefix=settings.embedding_query_prefix
+        ),
+        batch_size=settings.embedding_batch_size,
+    )
 
 
 def _sentence_transformers_provider(settings: Settings) -> EmbeddingProvider:
