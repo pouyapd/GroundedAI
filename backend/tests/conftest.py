@@ -67,6 +67,7 @@ def make_settings(tmp_path: Path) -> SettingsFactory:
             "log_level": "WARNING",
             "rate_limit_enabled": False,
             "evaluation_dir": REPO_ROOT / "evaluation",
+            "trusted_hosts": ["testserver"],  # the Host of Starlette's TestClient
         }
         values.update(overrides)
         return Settings(_env_file=None, **values)

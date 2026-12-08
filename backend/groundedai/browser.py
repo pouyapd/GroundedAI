@@ -49,7 +49,8 @@ from groundedai.services.container import Services, build_services
 
 DEFAULT_PAGE_MODEL = "Qwen2.5-1.5B-Instruct-q4f16_1-MLC"
 PAGE_PROVIDER = "webllm"
-BASE_URL = "http://groundedai.browser"
+BASE_HOST = "groundedai.browser"
+BASE_URL = f"http://{BASE_HOST}"
 _ROLES = {"system": "system", "human": "user", "ai": "assistant"}
 
 
@@ -93,6 +94,8 @@ class BrowserDemo:
             _env_file=None,
             data_dir=Path(data_dir),
             generation_provider="extractive-demo",
+            # requests come only from this page, addressed to BASE_URL; nothing listens on a network
+            trusted_hosts=[BASE_HOST],
         )
         self.services: Services = build_services(self.settings)
         self.extractive = build_generation_provider(self.settings)

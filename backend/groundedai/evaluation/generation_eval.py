@@ -136,6 +136,7 @@ NON_RESULT_SETTINGS: tuple[str, ...] = (
     "api_key",
     "tenant_api_keys",
     "cors_origins",
+    "trusted_hosts",
     "rate_limit_enabled",
     "rate_limit_query_per_minute",
     "rate_limit_upload_per_minute",

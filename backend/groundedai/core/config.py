@@ -210,6 +210,14 @@ class Settings(BaseSettings):
     cors_origins: Annotated[list[str], NoDecode] = Field(
         default_factory=lambda: ["http://localhost:5173", "http://127.0.0.1:5173"]
     )
+    trusted_hosts: Annotated[list[str], NoDecode] = Field(
+        default_factory=list,
+        description=(
+            "Without an API key, host names (besides localhost, 127.0.0.1 and ::1) the server "
+            "answers to, comma-separated; other Host headers are refused (DNS rebinding). Not "
+            "checked when an API key is set."
+        ),
+    )
     rate_limit_enabled: bool = True
     rate_limit_query_per_minute: int = Field(default=30, ge=1)
     rate_limit_upload_per_minute: int = Field(default=10, ge=1)
@@ -235,7 +243,7 @@ class Settings(BaseSettings):
     evaluation_dir: Path = Field(default_factory=lambda: default_base_dir() / "evaluation")
     evaluation_dataset: str = "groundedai-synthetic-v1"
 
-    @field_validator("cors_origins", mode="before")
+    @field_validator("cors_origins", "trusted_hosts", mode="before")
     @classmethod
     def _split_origins(cls, value: object) -> object:
         if isinstance(value, str):

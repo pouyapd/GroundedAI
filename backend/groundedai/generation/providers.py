@@ -17,7 +17,7 @@ from langchain_core.language_models.chat_models import BaseChatModel
 
 from groundedai.core.config import Settings
 from groundedai.core.errors import GroundedAIError, ProviderTimeout, ProviderUnavailable
-from groundedai.core.net import http_client_options, network_disclosure
+from groundedai.core.net import display_url, http_client_options, network_disclosure
 from groundedai.generation.extractive import (
     EXTRACTIVE_MODEL_NAME,
     ExtractiveDemoChatModel,
@@ -127,14 +127,14 @@ def translate_provider_error(exc: BaseException, settings: Settings) -> Grounded
         )
     if isinstance(exc, httpx.ConnectError | ConnectionError):
         return ProviderUnavailable(
-            f"Cannot reach Ollama at {settings.ollama_base_url}. Start it with 'ollama serve' "
-            f"and pull the model with 'ollama pull {settings.ollama_model}'."
+            f"Cannot reach Ollama at {display_url(settings.ollama_base_url)}. Start it with "
+            f"'ollama serve' and pull the model with 'ollama pull {settings.ollama_model}'."
         )
     status_code = getattr(exc, "status_code", None)
     if type(exc).__name__ == "ResponseError" and status_code in (502, 503, 504):
         return ProviderUnavailable(
-            f"Ollama at {settings.ollama_base_url} answered HTTP {status_code}. If you use an "
-            "HTTP proxy, make sure requests to the Ollama host bypass it (NO_PROXY)."
+            f"Ollama at {display_url(settings.ollama_base_url)} answered HTTP {status_code}. "
+            "If you use an HTTP proxy, make sure requests to the Ollama host bypass it (NO_PROXY)."
         )
     if type(exc).__name__ == "ResponseError" and status_code == 404:
         return ProviderUnavailable(
@@ -176,8 +176,8 @@ def _check_ollama(settings: Settings, timeout_s: float) -> tuple[bool, str]:
         payload: dict[str, Any] = response.json()
     except (httpx.HTTPError, ValueError):
         return False, (
-            f"Ollama is not reachable at {settings.ollama_base_url}. Install Ollama, run "
-            f"'ollama serve', then 'ollama pull {settings.ollama_model}'."
+            f"Ollama is not reachable at {display_url(settings.ollama_base_url)}. Install "
+            f"Ollama, run 'ollama serve', then 'ollama pull {settings.ollama_model}'."
         )
     names = {str(item.get("name", "")) for item in payload.get("models", [])}
     wanted = settings.ollama_model

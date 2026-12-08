@@ -19,6 +19,17 @@ def is_loopback_url(url: str) -> bool:
         return False
 
 
+def display_url(url: str) -> str:
+    """The URL without user name, password, query or fragment, for messages and status pages
+    (SEC-004): a model server URL may carry credentials ("http://user:token@host:11434")."""
+    parts = urlsplit(url)
+    host = parts.hostname or ""
+    if ":" in host:
+        host = f"[{host}]"  # IPv6
+    port = f":{parts.port}" if parts.port else ""
+    return f"{parts.scheme}://{host}{port}{parts.path}" if parts.scheme else host + port
+
+
 def network_disclosure(url: str, sent: str) -> str:
     """A sentence for a status detail when a model server is reached over the network.
 
