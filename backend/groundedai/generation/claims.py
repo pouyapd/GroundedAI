@@ -1006,13 +1006,23 @@ def _stated_parts(text: str) -> list[str]:
     return [part for part in parts if part.strip() and not _CONDITION_RE.match(part)]
 
 
+# A premise that restates the question's case: a condition, or "for a train that is 45
+# minutes late ...", "in case of ...".
+_PREMISE_RE = re.compile(
+    r"^\W*(?:if|unless|when|whether|in case|for (?:a|an|the|any|each|every)\s+\w+(?:\s+\w+)?"
+    r"\s+(?:that|which|who|with|of)\b)",
+    re.IGNORECASE,
+)
+
+
 def _in_condition(text: str, given: Quantity, figures: Sequence[Quantity]) -> bool:
-    """claims-v2: the claim states the question's figure ``given`` inside a condition."""
+    """The claim states the question's figure ``given`` inside a premise (a condition or a
+    restatement of the asked case), not as something it asserts."""
     offset = 0
     for part in _SEGMENT_SPLIT_RE.split(text):
         start = text.find(part, offset)
         offset = start + len(part)
-        if _CONDITION_RE.match(part) and any(
+        if _PREMISE_RE.match(part) and any(
             start <= figure.start < offset and figure_present(figure, [given]) for figure in figures
         ):
             return True
@@ -1168,12 +1178,12 @@ def check_claims(
         if any(_title_key(text) == _title_key(source.title) for source in sources):
             notes += 1  # a document title used as a heading
             continue
-        given = question_figures
-        if method.sentences:
-            # claims-v2: a figure from the question is exempt only as a premise ("if your
-            # train is 45 minutes late, you can claim 25%"), not when the claim asserts it
-            # ("the Seedlings room has one adult for every 4 children").
-            given = [f for f in question_figures if _in_condition(text, f, figures)]
+        # A figure from the question is exempt only as a premise ("if your train is 45
+        # minutes late, you can claim 25%"), not when the claim asserts it ("the Seedlings
+        # room has one adult for every 4 children", "zone 7 has a limit of 30"). Since
+        # 2026-12 in claims-v1 too (QA-004): before, "zone 7" was verified by a passage on
+        # zone 3 because 7 came from the question.
+        given = [f for f in question_figures if _in_condition(text, f, figures)]
         own = [f for f in figures if not figure_present(f, given)]
         required = own if own else figures
         cited = [label for label in labels if label in passages]

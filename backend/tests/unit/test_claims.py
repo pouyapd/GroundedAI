@@ -272,3 +272,13 @@ def test_a_sentence_that_only_names_the_document_is_not_quoted_as_evidence() -> 
     report = check_claims("You can bring a towel to Orbis Fitness.", [handbook], None)
     (claim,) = report.claims
     assert [quote.quote for quote in claim.evidence] == ["Members may bring a towel."]
+
+
+def test_a_figure_the_claim_asserts_must_be_in_the_passage_even_if_asked() -> None:
+    # QA-004: "zone 7" came from the question, so claims-v1 exempted it and a passage about
+    # zone 3 verified the answer.
+    passage = EvidenceSource("S1", "Speed limits", "In zone 3 the speed limit is 30 km/h.")
+    question = "What is the speed limit in zone 7?"
+    report = check_claims("Zone 7 has a speed limit of 30 km/h [S1].", [passage], question)
+    assert _statuses(report) != ["supported"]
+    assert report.verdict != "verified"
