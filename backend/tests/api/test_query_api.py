@@ -193,3 +193,26 @@ def test_query_without_disagreement_has_no_conflicts(client: TestClient) -> None
     upload(client, "security.txt", SECURITY_TEXT.encode())
     body = client.post("/api/v1/query", json={"question": "How long must passwords be?"}).json()
     assert body["conflicts"] == []
+
+
+def test_a_refusal_says_why_no_answer_is_shown(client: TestClient) -> None:
+    empty = client.post("/api/v1/query", json={"question": "What is the hotel limit?"}).json()
+    assert empty["refusal"]["kind"] == "no_passage"
+    assert empty["refusal"]["candidate_passages"] == 0
+
+    upload(client, "travel.txt", TRAVEL_TEXT.encode())
+    asked = {"question": "What is the hotel limit for submarine crews?"}
+    body = client.post("/api/v1/query", json=asked).json()
+    assert body["status"] == "insufficient_evidence"
+    refusal = body["refusal"]
+    assert refusal["kind"] == "terms_not_found"
+    assert any(term.startswith("submarin") for term in refusal["missing_terms"])
+    assert refusal["candidate_passages"] == len(body["sources"]) > 0
+    assert "submarin" in refusal["message"]
+    assert "listed below" in refusal["message"]
+
+    answered = client.post(
+        "/api/v1/query", json={"question": "What is the hotel limit in capital cities?"}
+    ).json()
+    assert answered["status"] == "answered"
+    assert answered["refusal"] is None

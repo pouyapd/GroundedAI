@@ -11,6 +11,9 @@ from groundedai.schemas.documents import DocumentId
 RetrievalModeField = Literal["lexical", "dense", "hybrid"]
 FusionField = Literal["rrf", "weighted"]
 AnswerStatus = Literal["answered", "insufficient_evidence", "invalid_output"]
+RefusalKind = Literal[
+    "no_passage", "terms_not_found", "low_overlap", "model_declined", "withheld_unverified"
+]
 
 
 class QueryRequest(BaseModel):
@@ -187,6 +190,30 @@ class RelevanceOut(BaseModel):
     )
 
 
+class RefusalOut(BaseModel):
+    """Why no answer is shown. The kinds need different actions from the reader."""
+
+    kind: RefusalKind = Field(
+        description="no_passage: nothing in the searched documents matched; terms_not_found: "
+        "passages were found but none mentions some of what the question asks about; "
+        "low_overlap: passages were found but no sentence covers enough of the question; "
+        "model_declined: the model said the passages do not answer; withheld_unverified: an "
+        "answer was produced but none of its statements was found in the passages"
+    )
+    message: str = Field(description="What happened and what the reader can do, in plain words")
+    missing_terms: list[str] = Field(
+        default_factory=list, description="Asked words that no retrieved passage contains"
+    )
+    candidate_passages: int = Field(
+        default=0, description="Retrieved passages listed with the refusal, for checking by hand"
+    )
+    unsearched_pages: str | None = Field(
+        default=None,
+        description="Pages of the searched documents without extractable text (no OCR), which "
+        "may hold the answer",
+    )
+
+
 class VerificationOut(BaseModel):
     verdict: VerdictField
     claims: int
@@ -311,6 +338,9 @@ class AnswerResponse(BaseModel):
     status: AnswerStatus
     answer: str | None = Field(description="Answer text with [S#] citation markers")
     abstention_reason: str | None = None
+    refusal: RefusalOut | None = Field(
+        default=None, description="Why no answer is shown (only when status is not answered)"
+    )
     grounding: Literal["grounded", "partially_grounded", "ungrounded"] | None = None
     sources: list[SourceOut]
     sentences: list[SentenceOut] = Field(

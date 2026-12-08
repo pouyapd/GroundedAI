@@ -72,6 +72,8 @@ from groundedai.schemas.query import (
     EvidenceOut,
     ProviderOut,
     QueryRequest,
+    RefusalKind,
+    RefusalOut,
     RelevanceOut,
     RetrievalDiagnosticsOut,
     RetrievedChunkOut,
@@ -107,6 +109,35 @@ class ProviderDescriptor:
     name: str
     model: str
     is_llm: bool
+
+
+def _quoted(words: Sequence[str]) -> str:
+    return ", ".join(f'"{word}"' for word in words)
+
+
+def refusal_out(kind: RefusalKind, missing: Sequence[str] = (), passages: int = 0) -> RefusalOut:
+    """The reader-facing reason for a refusal; each kind asks for a different next step."""
+    listed = (
+        f" The {passages} passage(s) found are listed below: check whether one answers the "
+        "question in other words."
+        if passages
+        else ""
+    )
+    messages: dict[str, str] = {
+        "no_passage": "No passage in the searched documents matched the question. Check the "
+        "document selection, or ask with the words the documents use.",
+        "terms_not_found": "Passages on the subject were found, but none of them mentions "
+        f"{_quoted(missing)}, which the question asks about, so no answer is given.{listed} "
+        "Asking with the document's own term may find it.",
+        "low_overlap": "Passages were found, but no sentence in them covers enough of the "
+        f"question to be quoted as an answer.{listed}",
+        "model_declined": f"The model said the passages found do not answer the question.{listed}",
+        "withheld_unverified": "An answer was produced, but none of its statements was found in "
+        f"the passages, so it is not shown as an answer.{listed}",
+    }
+    return RefusalOut(
+        kind=kind, message=messages[kind], missing_terms=list(missing), candidate_passages=passages
+    )
 
 
 def describe_configured_provider(settings: Settings) -> ProviderDescriptor:
@@ -579,6 +610,8 @@ class QAService:
                 note = self.unsearched_pages_note(tenant, request.document_ids)
                 if note:
                     response.warnings.append(note)
+                    if response.refusal is not None:
+                        response.refusal.unsearched_pages = note
         except GroundedAIError as exc:
             event["error_code"] = exc.code
             event["total_ms"] = (perf_counter() - started) * 1000
@@ -832,17 +865,29 @@ class QAService:
             if self.settings.claim_detail_check_enabled:
                 checks_run.append("added_details")
         checks_run.append("disagreement")
+        refusal: RefusalOut | None = None
+        if parsed.is_abstention:
+            kind: RefusalKind
+            if provider.is_llm:
+                kind = "model_declined"
+            elif relevance.unmatched:
+                kind = "terms_not_found"
+            else:
+                kind = "low_overlap"
+            refusal = refusal_out(kind, relevance.unmatched, len(context.sources))
         if nothing_found and self.settings.unverified_answers == "withhold":
             status, answer, unverified_answer = "insufficient_evidence", None, parsed.text
             abstention_reason = (
                 "No statement in the model's answer could be matched to the retrieved passages, "
                 "so it was withheld."
             )
+            refusal = refusal_out("withheld_unverified", (), len(context.sources))
 
         return AnswerResponse(
             status=status,
             answer=answer,
             abstention_reason=abstention_reason,
+            refusal=refusal,
             grounding=parsed.grounding,
             sources=self._sources(context, injection_flags, parsed, question, claims),
             sentences=[
@@ -989,6 +1034,7 @@ class QAService:
             status="insufficient_evidence",
             answer=None,
             abstention_reason=reason,
+            refusal=refusal_out("no_passage"),
             sources=[],
             sentences=[],
             citation_check=CitationCheckOut(
