@@ -70,7 +70,14 @@ def check(root: Path) -> list[str]:
                     continue
                 if index < len(pages) and pages[index] is not None:
                     actual = _page_of(found[0], spans)
-                    if actual != pages[index]:
+                    # A quote that recurs (a list heading on many pages) is right when one of
+                    # its occurrences is on the recorded page, not only the first one.
+                    on_page = any(
+                        span.number == pages[index]
+                        and find_normalized_span(text[span.start : span.end], item.quote)
+                        for span in spans
+                    )
+                    if actual != pages[index] and not on_page:
                         problems.append(
                             f"{question.id}: quote {index + 1} is on page {actual}, "
                             f"not {pages[index]} (cleanup {cleanup})"
