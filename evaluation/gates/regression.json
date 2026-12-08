@@ -4,7 +4,7 @@
     "generator": "extractive",
     "set": {
       "embedding_provider": "hashing",
-      "extractive_relevance": "v3"
+      "extractive_relevance": "v4"
     }
   },
   "sets": {
@@ -49,13 +49,13 @@
         },
         {
           "metric": "answers.correct.mean",
-          "min": 0.5609,
-          "measured": 0.5854
+          "min": 0.6341,
+          "measured": 0.6585
         },
         {
           "metric": "answers.false_refusals",
-          "max": 14.0,
-          "measured": 13.0
+          "max": 10.0,
+          "measured": 9.0
         },
         {
           "metric": "retrieval.recall@5.mean",
@@ -64,10 +64,10 @@
         }
       ],
       "measured": {
-        "commit": "c94d648ff58f",
-        "uncommitted_changes": false,
-        "date": "2026-12-07",
-        "reason": "Baseline after the 2026-12 hardening work: hashing embedder, relevance v3, PDF title filter, at commit c94d648."
+        "commit": "49882128a0a3",
+        "uncommitted_changes": true,
+        "date": "2026-12-08",
+        "reason": "Relevance v4 (graded gate, inflections, asked-word scoring, list and condition carry) and text clean-up v2 revision 2 (QA-005, QA-006); hashing embedder."
       }
     },
     "dev-v1": {
@@ -106,13 +106,13 @@
         },
         {
           "metric": "answers.correct.mean",
-          "min": 0.5882,
-          "measured": 0.6471
+          "min": 0.7058,
+          "measured": 0.7647
         },
         {
           "metric": "answers.false_refusals",
-          "max": 6.0,
-          "measured": 5.0
+          "max": 4.0,
+          "measured": 3.0
         },
         {
           "metric": "retrieval.recall@5.mean",
@@ -126,10 +126,10 @@
         }
       ],
       "measured": {
-        "commit": "c94d648ff58f",
-        "uncommitted_changes": false,
-        "date": "2026-12-07",
-        "reason": "Baseline after the 2026-12 hardening work: hashing embedder, relevance v3, PDF title filter, at commit c94d648."
+        "commit": "49882128a0a3",
+        "uncommitted_changes": true,
+        "date": "2026-12-08",
+        "reason": "Relevance v4 (graded gate, inflections, asked-word scoring, list and condition carry) and text clean-up v2 revision 2 (QA-005, QA-006); hashing embedder."
       }
     },
     "versions-v1": {
@@ -173,13 +173,13 @@
         },
         {
           "metric": "answers.correct.mean",
-          "min": 0.7916,
-          "measured": 0.8333
+          "min": 0.8333,
+          "measured": 0.875
         },
         {
           "metric": "answers.false_refusals",
-          "max": 4.0,
-          "measured": 3.0
+          "max": 2.0,
+          "measured": 1.0
         },
         {
           "metric": "retrieval.recall@5.mean",
@@ -193,10 +193,10 @@
         }
       ],
       "measured": {
-        "commit": "c94d648ff58f",
-        "uncommitted_changes": false,
-        "date": "2026-12-07",
-        "reason": "Baseline after the 2026-12 hardening work: hashing embedder, relevance v3, PDF title filter, at commit c94d648."
+        "commit": "49882128a0a3",
+        "uncommitted_changes": true,
+        "date": "2026-12-08",
+        "reason": "Relevance v4 (graded gate, inflections, asked-word scoring, list and condition carry) and text clean-up v2 revision 2 (QA-005, QA-006); hashing embedder."
       }
     },
     "mdr-dev-v1": {
@@ -256,10 +256,10 @@
         }
       ],
       "measured": {
-        "commit": "c94d648ff58f",
-        "uncommitted_changes": false,
-        "date": "2026-12-07",
-        "reason": "Baseline after the 2026-12 hardening work: hashing embedder, relevance v3, PDF title filter, at commit c94d648."
+        "commit": "49882128a0a3",
+        "uncommitted_changes": true,
+        "date": "2026-12-08",
+        "reason": "Relevance v4 (graded gate, inflections, asked-word scoring, list and condition carry) and text clean-up v2 revision 2 (QA-005, QA-006); hashing embedder."
       }
     },
     "nist-val-v1": {
@@ -319,10 +319,10 @@
         }
       ],
       "measured": {
-        "commit": "c94d648ff58f",
-        "uncommitted_changes": false,
-        "date": "2026-12-07",
-        "reason": "Baseline after the 2026-12 hardening work: hashing embedder, relevance v3, PDF title filter, at commit c94d648."
+        "commit": "49882128a0a3",
+        "uncommitted_changes": true,
+        "date": "2026-12-08",
+        "reason": "Relevance v4 (graded gate, inflections, asked-word scoring, list and condition carry) and text clean-up v2 revision 2 (QA-005, QA-006); hashing embedder."
       }
     },
     "nist-val-relevance-v1": {
@@ -367,13 +367,13 @@
         },
         {
           "metric": "answers.correct.mean",
-          "min": 0.1428,
-          "measured": 0.2857
+          "min": 0.2857,
+          "measured": 0.4286
         },
         {
           "metric": "answers.false_refusals",
-          "max": 4.0,
-          "measured": 3.0
+          "max": 3.0,
+          "measured": 2.0
         },
         {
           "metric": "retrieval.recall@5.mean",
@@ -382,10 +382,10 @@
         }
       ],
       "measured": {
-        "commit": "c94d648ff58f",
+        "commit": "49882128a0a3",
         "uncommitted_changes": true,
-        "date": "2026-12-07",
-        "reason": "Baseline after the 2026-12 hardening work: hashing embedder, relevance v3, PDF title filter, at commit c94d648."
+        "date": "2026-12-08",
+        "reason": "Relevance v4 (graded gate, inflections, asked-word scoring, list and condition carry) and text clean-up v2 revision 2 (QA-005, QA-006); hashing embedder."
       }
     }
   }

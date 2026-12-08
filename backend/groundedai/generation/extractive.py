@@ -19,9 +19,17 @@ from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 
-from groundedai.core.text import content_tokens, split_sentences
+from groundedai.core.text import content_tokens, split_sentences, tokenize
 from groundedai.generation.prompts import ABSTAIN_MARKER
-from groundedai.generation.relevance import question_relevance, shared_prefix, words_match
+from groundedai.generation.relevance import (
+    NUMBER_WORDS,
+    Relevance,
+    lemmas,
+    question_lemmas,
+    question_relevance,
+    shared_prefix,
+    words_match,
+)
 from groundedai.generation.safety import looks_like_instruction
 
 _QUESTION_RE = re.compile(r"<question>\s*(.*?)\s*</question>", re.DOTALL)
@@ -31,6 +39,88 @@ _SOURCE_TITLE_RE = re.compile(r'<source id="S\d+" title="([^"]*)"')
 EXTRACTIVE_MODEL_NAME = "extractive-demo-v1"
 EXTRACTIVE_PREFIX_MODEL_NAME = "extractive-demo-v2-prefix"
 NOT_ANSWERED = "The sources do not appear to answer this question."
+# v4: a sentence shorter than this (a heading, a list stub) is not selected as an answer.
+MIN_ANSWER_WORDS = 5
+_COMPOUND_RE = re.compile(r"[^\W_]+(?:-[^\W_]+)+")
+_ACRONYM_RE = re.compile(r"\b[A-Z][A-Z0-9]{1,9}s?\b")
+
+
+_WH_WORDS = frozenset(["what", "which", "who", "whom", "whose", "when", "where", "how"])
+FOCUS_WORDS = 2
+_DO_WORDS = frozenset(["do", "does", "did"])
+
+
+def _focus_words(question: str, asked: frozenset[str]) -> set[str]:
+    """The first asked words after the question word: what is asked for ("How many vacation
+    days", "What is the monthly price", "By what percentage"). If the passages miss one of
+    them, they do not state what is asked, however much else they share with the question."""
+    words = tokenize(question)
+    start = next((i for i, word in enumerate(words) if word in _WH_WORDS), None)
+    if start is None:
+        return set()  # a yes/no question: no asked-for value
+    focus: list[str] = []
+    for word in words[start + 1 :]:
+        stems = [token for token in content_tokens(word) if token in asked]
+        focus.extend(stem for stem in stems if stem not in focus)
+        if len(focus) >= FOCUS_WORDS:
+            break
+    result = set(focus[:FOCUS_WORDS])
+    # "Which method does NIST certify?": with do-support, the closing verb is the relation
+    # asked about.
+    if any(word in _DO_WORDS for word in words[start + 1 :]):
+        result |= {token for token in content_tokens(words[-1]) if token in asked}
+    return result
+
+
+def _compound_parts(question: str) -> set[str]:
+    """Parts of hyphenated words ("e-books", "workout-tracking"): a compound narrows what is
+    asked about, so a passage without one of its parts is about something else."""
+    return {
+        token
+        for compound in _COMPOUND_RE.findall(question)
+        for part in compound.split("-")
+        for token in content_tokens(part)
+    }
+
+
+# v4: what is carried with a selected sentence, so a quote is not cut from what completes it.
+CARRY_CHARS = 500
+CARRY_ITEMS = 6
+_CONDITION_RE = re.compile(
+    r"^(however|but|unless|except|this does not apply|this applies only|only if|provided that|"
+    r"otherwise|in that case|this is not the case)\b",
+    re.IGNORECASE,
+)
+
+
+def _carried(sentences: list[str], index: int) -> list[str]:
+    """Sentences that complete the selected one: the items of a list it introduces ("...
+    manufacturers are to specify:"), up to CARRY_CHARS, or a qualifying sentence that follows
+    it ("However, ...", "Unless ..."), which can change what the selected sentence means."""
+    following = [text for text in sentences[index + 1 :] if not looks_like_instruction(text)]
+    if sentences[index].rstrip().endswith(":"):
+        carried: list[str] = []
+        size = 0
+        for text in following[:CARRY_ITEMS]:
+            if size + len(text) > CARRY_CHARS and carried:
+                break
+            carried.append(text)
+            size += len(text)
+            if not text.rstrip().endswith((";", ",", ":")) and len(carried) > 1:
+                break  # the last item of the list
+        return carried
+    if following and _CONDITION_RE.match(following[0].lstrip()):
+        return following[:1]
+    return []
+
+
+def _is_number(word: str) -> bool:
+    return word.isdigit() or word in NUMBER_WORDS
+
+
+def _is_identifier(word: str) -> bool:
+    return any(c.isdigit() for c in word) and any(c.isalpha() for c in word)
+
 
 __all__ = ["ExtractiveDemoChatModel", "extractive_model_name", "shared_prefix", "words_match"]
 
@@ -49,7 +139,11 @@ class ExtractiveDemoChatModel(BaseChatModel):
     # "v1": every question word counts (published results); "v2": title words do not count, so
     # a sentence must cover half of what the question asks about beyond the document's name;
     # "v3": as v2, and function words and framing verbs are not required (see relevance.py).
-    relevance: Literal["v1", "v2", "v3"] = "v1"
+    # "v4": as v3, and another inflection of a word counts ("paid" / "pay"); sentences are
+    # scored on the asked words only, and questions and fragments are not selected.
+    relevance: Literal["v1", "v2", "v3", "v4"] = "v1"
+    # v4: share of the asked words the passages must mention (when no specific word is missing).
+    min_asked_coverage: float = 0.67
 
     @property
     def _llm_type(self) -> str:
@@ -85,14 +179,16 @@ class ExtractiveDemoChatModel(BaseChatModel):
         self, question: str, sources: list[tuple[str, str]], titles: list[str] | None = None
     ) -> str:
         question_tokens = set(content_tokens(question))
-        if self.relevance in ("v2", "v3") and question_tokens and sources:
+        v4 = self.relevance == "v4"
+        base_forms = question_lemmas(question) if v4 else {}
+        if self.relevance in ("v2", "v3", "v4") and question_tokens and sources:
             relevance = question_relevance(
                 question,
                 titles or [],
                 [body for _, body in sources],
-                version="v3" if self.relevance == "v3" else "v2",
+                version="v2" if self.relevance == "v2" else self.relevance,
             )
-            if relevance.unmatched:
+            if relevance.unmatched and (not v4 or self._refuses(question, relevance)):
                 missing = ", ".join(f'"{word}"' for word in relevance.unmatched)
                 return (
                     f"{ABSTAIN_MARKER}: The sources do not mention {missing}, which the question "
@@ -101,15 +197,32 @@ class ExtractiveDemoChatModel(BaseChatModel):
             # Scored on every question word except title words; the generic words left out
             # above only decide whether the passages mention what is asked.
             question_tokens = set(relevance.scored) or question_tokens
+            if v4 and relevance.asked:
+                # Score on what the question asks about, not on framing words ("how", "many",
+                # "documents") that also make question-like and generic sentences score.
+                # Numbers ("four considerations") are left out of the gate, as they are worded
+                # differently ("4"), but a sentence that has them is more likely the answer.
+                numbers = {word for word in relevance.left_out if _is_number(word)}
+                question_tokens = set(relevance.asked) | (numbers & set(relevance.scored))
         if not question_tokens or not sources:
             return f"{ABSTAIN_MARKER}: No relevant sources were provided for this question."
 
         candidates: list[tuple[float, int, int, str, str]] = []
-        for source_index, (label, body) in enumerate(sources):
-            for sentence_index, sentence in enumerate(split_sentences(body)):
+        split = [split_sentences(body) for _, body in sources]
+        for source_index, (label, _body) in enumerate(sources):
+            for sentence_index, sentence in enumerate(split[source_index]):
                 if looks_like_instruction(sentence):
                     continue  # never repeat instruction-like text from documents
-                overlap = self._overlap(question_tokens, set(content_tokens(sentence)))
+                if v4 and (
+                    sentence.rstrip().endswith("?") or len(tokenize(sentence)) < MIN_ANSWER_WORDS
+                ):
+                    continue  # a question in the document, or a heading, does not answer
+                overlap = self._overlap(
+                    question_tokens,
+                    set(content_tokens(sentence)),
+                    lemmas(sentence) if v4 else frozenset(),
+                    base_forms if v4 else None,
+                )
                 if overlap > 0:
                     candidates.append((overlap, source_index, sentence_index, label, sentence))
         if not candidates:
@@ -137,23 +250,58 @@ class ExtractiveDemoChatModel(BaseChatModel):
 
         parts = []
         seen_text: set[str] = set()
-        for _, _, _, label, sentence in selected:
-            key = sentence.casefold()
-            if key in seen_text:
-                continue
-            seen_text.add(key)
-            body = sentence.rstrip()
-            ending = body[-1] if body and body[-1] in ".!?" else "."
-            body = body[:-1] if body and body[-1] in ".!?" else body
-            parts.append(f"{body} [{label}]{ending}")
+        for _, source_index, sentence_index, label, sentence in selected:
+            texts = [sentence]
+            if v4:
+                texts += _carried(split[source_index], sentence_index)
+            for text in texts:
+                key = text.casefold()
+                if key in seen_text:
+                    continue
+                seen_text.add(key)
+                body = text.rstrip()
+                ending = body[-1] if body and body[-1] in ".!?" else "."
+                body = body[:-1] if body and body[-1] in ".!?" else body
+                parts.append(f"{body} [{label}]{ending}")
         return " ".join(parts)
 
-    def _overlap(self, question_tokens: set[str], sentence_tokens: set[str]) -> float:
+    def _refuses(self, question: str, relevance: Relevance) -> bool:
+        """v4: refuse when the passages miss a specific asked word (an identifier with digits,
+        an acronym the question writes in capitals: "SBOM", "E07") or more than a third of the
+        asked words. A missing generic word ("point", "count", "main") alone does not refuse:
+        questions are worded differently from guidance documents."""
+        acronyms = {word.casefold() for word in _ACRONYM_RE.findall(question)}
+        specific = _focus_words(question, relevance.asked) | _compound_parts(question)
+        for word in relevance.unmatched:
+            if any(c.isdigit() for c in word) or word in acronyms or word in specific:
+                return True
+        covered = 1 - len(relevance.unmatched) / max(1, len(relevance.asked))
+        return covered < self.min_asked_coverage
+
+    def _overlap(
+        self,
+        question_tokens: set[str],
+        sentence_tokens: set[str],
+        sentence_lemmas: frozenset[str] = frozenset(),
+        base_forms: dict[str, str] | None = None,
+    ) -> float:
         if self.matching == "exact":
             return len(question_tokens & sentence_tokens) / len(question_tokens)
+        forms = base_forms or {}
+        # v4: when the question names one identifier made of letters and digits ("E07",
+        # "ISO13485"), it asks about that one thing: the identifier counts twice. With several
+        # ("SEV1 and SEV2") each answer sentence may name only one of them, so all count once.
+        identifiers = [word for word in question_tokens if _is_identifier(word)]
+        single = base_forms is not None and len(identifiers) == 1
+
+        def weight(word: str) -> float:
+            return 2.0 if single and _is_identifier(word) else 1.0
+
         matched = sum(
-            1
+            weight(word)
             for word in question_tokens
-            if word in sentence_tokens or any(words_match(word, other) for other in sentence_tokens)
+            if word in sentence_tokens
+            or any(words_match(word, other) for other in sentence_tokens)
+            or forms.get(word, word) in sentence_lemmas
         )
-        return matched / len(question_tokens)
+        return matched / sum(weight(word) for word in question_tokens)

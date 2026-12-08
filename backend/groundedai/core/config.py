@@ -109,14 +109,18 @@ class Settings(BaseSettings):
             "sentence has the same word (the behaviour before 2026-11)."
         ),
     )
-    extractive_relevance: Literal["v1", "v2", "v3"] = Field(
-        default="v3",
+    extractive_relevance: Literal["v1", "v2", "v3", "v4"] = Field(
+        default="v4",
         description=(
             "Extractive generator: 'v1' scores a sentence by the share of the question's words it "
             "contains; 'v2' leaves out words of the documents' own titles (every passage of a "
             "document is about its title) and abstains when a remaining question word is in no "
-            "retrieved passage; 'v3' (default) also leaves out function words and framing verbs "
-            "('whose', 'without', 'make', 'regarded') and matches 'IP' to 'IP65'. The relevance "
+            "retrieved passage; 'v3' also leaves out function words and framing verbs "
+            "('whose', 'without', 'make', 'regarded') and matches 'IP' to 'IP65'; 'v4' "
+            "(default) also matches another inflection of a word ('paid' / 'pay'), refuses only "
+            "when a specific or asked-for word or a third of the asked words is missing, scores "
+            "sentences on the asked words, skips questions and fragments, and carries the items "
+            "of a list and a following condition with a selected sentence. The relevance "
             "warning on language-model answers follows the same version (v1 uses v2's)."
         ),
     )

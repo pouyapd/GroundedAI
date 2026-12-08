@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import pytest
 
-from groundedai.core.config import Settings
 from groundedai.generation.extractive import ExtractiveDemoChatModel, extractive_model_name
 from groundedai.generation.prompts import ABSTAIN_MARKER
 from groundedai.generation.relevance import identifier_match, question_relevance
@@ -107,8 +106,8 @@ def test_a_word_matches_an_identifier_made_of_it_and_digits() -> None:
     ).unmatched == ("ip",)
 
 
-def test_v3_is_the_default_and_names_the_generator() -> None:
-    assert Settings().extractive_relevance == "v3"
+def test_v3_names_the_generator() -> None:
+    # v4 is the default since 2026-12 (see test_relevance_v4.py).
     assert extractive_model_name("prefix", "v3").endswith("-relevance-v3")
     assert extractive_model_name("prefix", "v2").endswith("-relevance-v2")
 
