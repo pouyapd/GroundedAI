@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import threading
 from typing import Annotated, Any, Literal
 
 from fastapi import (
@@ -24,8 +25,8 @@ from groundedai.api.deps import (
     require_api_key,
     require_operator,
 )
-from groundedai.comparison.editions import compare
-from groundedai.core.errors import InvalidInput, NotFound
+from groundedai.comparison.editions import MAX_SENTENCES, ComparisonTooLarge, compare
+from groundedai.core.errors import InvalidInput, NotFound, PayloadTooLarge, ServerBusy
 from groundedai.persistence.db import session_scope
 from groundedai.persistence.models import DocumentRow, DocumentStatus
 from groundedai.persistence.repositories import ChunkRepository, DocumentRepository
@@ -196,7 +197,8 @@ COMPARISON_METHOD = (
     "Sentences of both editions, read again from the stored files, aligned word by word after "
     "running headers, page numbers, contents pages and footnote markers are left out. Changed "
     "sentences are paired when their words are at least half alike; a sentence that only moved "
-    "is counted, not listed."
+    "is counted, not listed. A pair that differs only in footnote numbers, where a footnote of "
+    "that number is printed in the edition, is listed apart as footnote_number."
 )
 COMPARISON_LIMITATIONS = [
     "Textual comparison: it shows what was reworded, added or removed, not whether a change "
@@ -210,25 +212,53 @@ COMPARISON_LIMITATIONS = [
 ]
 
 
+_SLOTS: dict[int, threading.BoundedSemaphore] = {}
+_SLOTS_LOCK = threading.Lock()
+
+
+def _comparison_slots(limit: int) -> threading.BoundedSemaphore:
+    """One semaphore per configured limit: at most ``limit`` comparisons run at once."""
+    with _SLOTS_LOCK:
+        if limit not in _SLOTS:
+            _SLOTS[limit] = threading.BoundedSemaphore(limit)
+        return _SLOTS[limit]
+
+
 @router.post(
     "/compare",
     response_model=EditionComparisonOut,
     summary="Compare two editions of a document: added, removed and changed passages with pages",
     responses={404: _ERRORS[404], 409: _ERRORS[409], 422: _ERRORS[422], 429: _ERRORS[429]},
-    dependencies=[Depends(rate_limit("query"))],
+    dependencies=[Depends(rate_limit("compare"))],
 )
 def compare_editions(
     services: ServicesDep, principal: PrincipalDep, request: EditionComparisonRequest
 ) -> EditionComparisonOut:
     if request.old_document_id == request.new_document_id:
         raise InvalidInput("Choose two different documents to compare.")
-    old_row, old_pages = services.ingestion.document_pages(
-        request.old_document_id, principal.tenant
-    )
-    new_row, new_pages = services.ingestion.document_pages(
-        request.new_document_id, principal.tenant
-    )
-    result = compare(old_pages, new_pages)
+    # Both documents are checked (tenant, status) before any work is queued.
+    services.ingestion.get(request.old_document_id, principal.tenant)
+    services.ingestion.get(request.new_document_id, principal.tenant)
+    slots = _comparison_slots(services.settings.max_concurrent_comparisons)
+    if not slots.acquire(blocking=False):
+        raise ServerBusy("Another comparison is running. Try again shortly.")
+    try:
+        old_row, old_pages = services.ingestion.document_pages(
+            request.old_document_id, principal.tenant
+        )
+        new_row, new_pages = services.ingestion.document_pages(
+            request.new_document_id, principal.tenant
+        )
+        try:
+            result = compare(old_pages, new_pages)
+        except ComparisonTooLarge as exc:
+            raise PayloadTooLarge(
+                f"A document is too long to compare ({exc.sentences} sentences; the limit is "
+                f"{MAX_SENTENCES} per edition).",
+                details={"sentences": exc.sentences, "limit": MAX_SENTENCES},
+            ) from exc
+    finally:
+        slots.release()
 
     def described(row: DocumentRow, pages: int) -> ComparedDocumentOut:
         return ComparedDocumentOut(
@@ -242,6 +272,7 @@ def compare_editions(
         unchanged_sentences=result.unchanged,
         moved_sentences=result.moved,
         edition_labels=result.edition_labels,
+        truncated=result.truncated,
         changes=[
             EditionChangeOut(
                 kind=change.kind,
@@ -270,6 +301,35 @@ def get_document(
     services: ServicesDep, principal: PrincipalDep, document_id: DocumentIdPath
 ) -> DocumentOut:
     return _document_out(services, services.ingestion.get(document_id, principal.tenant))
+
+
+def _ascii_filename(name: str) -> str:
+    """A file name safe inside a Content-Disposition header (the stored name is user input)."""
+    cleaned = "".join(ch if ch.isascii() and (ch.isalnum() or ch in "._- ") else "_" for ch in name)
+    return cleaned.strip(" .")[:120] or "document"
+
+
+@router.get(
+    "/{document_id}/file",
+    summary="The original uploaded file, for opening it at a quoted page",
+    responses={404: _ERRORS[404], 429: _ERRORS[429]},
+    dependencies=[Depends(rate_limit("read"))],
+)
+def download_document(
+    services: ServicesDep, principal: PrincipalDep, document_id: DocumentIdPath
+) -> Response:
+    row, data = services.ingestion.original_file(document_id, principal.tenant)
+    return Response(
+        content=data,
+        media_type=row.media_type,
+        headers={
+            "Content-Disposition": f'inline; filename="{_ascii_filename(row.filename)}"',
+            "X-Content-Type-Options": "nosniff",
+            # The file is the uploader's content: it may never run scripts in the app's origin.
+            "Content-Security-Policy": "sandbox; default-src 'none'",
+            "Cache-Control": "private, no-store",
+        },
+    )
 
 
 @router.get(

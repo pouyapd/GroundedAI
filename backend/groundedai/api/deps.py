@@ -63,7 +63,7 @@ def require_operator(principal: PrincipalDep) -> None:
     require_admin(principal)
 
 
-RateScope = Literal["query", "upload", "read", "evaluation"]
+RateScope = Literal["query", "upload", "read", "evaluation", "compare"]
 
 
 def rate_limit(scope: RateScope) -> Callable[[Services, Principal], None]:
@@ -76,6 +76,7 @@ def rate_limit(scope: RateScope) -> Callable[[Services, Principal], None]:
             "upload": Limit(settings.rate_limit_upload_per_minute, 60.0),
             "read": Limit(settings.rate_limit_read_per_minute, 60.0),
             "evaluation": Limit(settings.rate_limit_eval_per_hour, 3600.0),
+            "compare": Limit(settings.rate_limit_compare_per_minute, 60.0),
         }
         services.rate_limiter.check(scope, principal.identity, limits[scope])
 

@@ -524,6 +524,16 @@ class IngestionService:
         )
         return row, [(page.number, page.text) for page in parsed.pages]
 
+    def original_file(
+        self, document_id: str, tenant: str = DEFAULT_TENANT
+    ) -> tuple[DocumentRow, bytes]:
+        """The stored original file of a document of ``tenant``, for opening it at a quoted page."""
+        row = self.get(document_id, tenant)
+        extension = _EXTENSION_BY_MEDIA_TYPE[row.media_type]
+        if not self.file_store.exists(row.id, extension):
+            raise NotFound(f"The original file of document {document_id} is no longer stored.")
+        return row, self.file_store.load(row.id, extension)
+
     def source_stored(self, row: DocumentRow) -> bool:
         """Whether the original file is still stored (re-ingestion needs it)."""
         return self.file_store.exists(row.id, _EXTENSION_BY_MEDIA_TYPE[row.media_type])

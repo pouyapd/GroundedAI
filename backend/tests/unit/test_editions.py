@@ -106,3 +106,120 @@ def test_signals_name_classes_and_references() -> None:
     assert "classes: IIA -> IIB" in found
     assert "references changed" in found
     assert signals("Same words.", "Same words.") == ()
+
+
+def _random_edition(seed: int, sentences: int) -> list[tuple[int | None, str]]:
+    import random
+
+    rng = random.Random(seed)  # noqa: S311 - test data, not security
+    vocabulary = [f"term{i}" for i in range(4000)]
+    text = " ".join(
+        " ".join(rng.choice(vocabulary) for _ in range(12)).capitalize() + "."
+        for _ in range(sentences)
+    )
+    return [(1, text)]
+
+
+def test_two_unrelated_editions_are_reported_as_changed_not_as_cover_labels() -> None:
+    # Found while measuring SEC-001: every short first-page sentence whose words occurred on
+    # the other edition's opening pages was dropped as a "cover label", so two unrelated
+    # documents compared as identical.
+    result = compare(_random_edition(1, 300), _random_edition(2, 300))
+    assert result.counts()["added"] > 0
+    assert result.counts()["removed"] > 0
+    assert result.edition_labels == 0
+
+
+def test_a_large_comparison_stays_cheap() -> None:
+    # SEC-001: pairing every sentence with every other made two 2,000-sentence editions take
+    # 44 s and about 1 GB. Large blocks are now paired within a window, with a time budget.
+    import time
+
+    started = time.perf_counter()
+    result = compare(_random_edition(1, 3000), _random_edition(2, 3000))
+    assert time.perf_counter() - started < 8.0
+    assert result.changes
+
+
+def test_editions_longer_than_the_limit_are_refused() -> None:
+    import pytest
+
+    from groundedai.comparison.editions import MAX_SENTENCES, ComparisonTooLarge
+
+    with pytest.raises(ComparisonTooLarge):
+        compare(_random_edition(1, MAX_SENTENCES + 1), _random_edition(2, 5))
+
+
+def test_a_figure_changed_in_the_body_is_reported_not_taken_for_an_edition_label() -> None:
+    # QA-001 (Critical): a change made only of digits was treated as an edition label anywhere.
+    old = [(1, "Guidance on widgets. March 2099."), (3, "Report serious incidents within 15 days.")]
+    new = [(1, "Guidance on widgets. June 2101."), (3, "Report serious incidents within 10 days.")]
+    changes = compare(old, new).changes
+    assert [(change.kind, change.new_pages) for change in changes] == [("modified", (3,))]
+    assert "figures: 15 -> 10" in changes[0].signals
+
+
+def test_figures_written_as_words_are_figures() -> None:
+    assert "figures: 15 -> 10" in signals("within fifteen days", "within ten days")
+    assert signals("within fifteen days", "within 15 days") == ()
+
+
+def test_a_number_only_table_row_is_content() -> None:
+    # QA-002: lines without letters (table rows) were dropped before the comparison.
+    body = "Table 1 lists the limits for each class of device."
+    changes = compare([(3, body + "\n110 32 45")], [(3, body + "\n55 32 45")]).changes
+    assert len(changes) == 1
+    assert "figures: 110 -> 55" in changes[0].signals
+
+
+def test_a_page_of_limits_is_not_taken_for_a_contents_page() -> None:
+    # QA-002: a page whose lines end in figures looked like a table of contents.
+    values = zip("ABCDEF", (10, 20, 30, 40, 50, 60), strict=True)
+    limits = "\n".join(f"Limit for substance {name} is {value}" for name, value in values)
+    changed = limits.replace("is 30", "is 35")
+    changes = compare([(4, limits)], [(4, changed)]).changes
+    assert len(changes) == 1
+    assert "figures: 30 -> 35" in changes[0].signals
+
+
+def test_a_sentence_repeated_in_the_body_is_not_removed_as_layout() -> None:
+    # QA-002: any short line seen on most pages was removed, wherever it was on the page.
+    lines = [
+        "Header line",
+        "Intro {n} text here.",
+        "More {n} text.",
+        "Still more {n} text.",
+        "The device shall be labelled.",
+        "Even more {n} content.",
+        "Again {n} content.",
+        "Last {n} line.",
+        "Footer line",
+    ]
+    pages = [(n, "\n".join(line.format(n=n) for line in lines)) for n in range(1, 6)]
+    texts = [unit.text for unit in sentences(pages)]
+    assert texts.count("The device shall be labelled.") == 5
+    assert not any("Header line" in text or "Footer line" in text for text in texts)
+
+
+def test_renumbered_footnotes_are_listed_apart_from_real_figure_changes() -> None:
+    # Unhiding number-only changes (QA-001) surfaced renumbered footnote markers as changes.
+    old = [
+        (3, "The device shall be labelled 17. Report incidents within 15 days."),
+        (3, "17 Labels are described in Annex I."),
+    ]
+    new = [
+        (3, "The device shall be labelled 22. Report incidents within 10 days."),
+        (3, "22 Labels are described in Annex I."),
+    ]
+    kinds = sorted((change.kind, change.new_text) for change in compare(old, new).changes)
+    assert kinds == [
+        ("footnote_number", "22 Labels are described in Annex I."),
+        ("footnote_number", "The device shall be labelled 22."),
+        ("modified", "Report incidents within 10 days."),
+    ]
+
+
+def test_a_limit_at_the_end_of_a_sentence_is_not_a_footnote() -> None:
+    old = [(3, "The limit is 30. Other text follows here.")]
+    new = [(3, "The limit is 35. Other text follows here.")]
+    assert [change.kind for change in compare(old, new).changes] == ["modified"]

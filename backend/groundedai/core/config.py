@@ -213,6 +213,10 @@ class Settings(BaseSettings):
         default=240, ge=1, description="Listing, inspecting and deleting documents."
     )
     rate_limit_eval_per_hour: int = Field(default=6, ge=1)
+    rate_limit_compare_per_minute: int = Field(
+        default=6, ge=1, description="Edition comparisons (each reads two stored files again)."
+    )
+    max_concurrent_comparisons: int = Field(default=1, ge=1, le=16)
     rate_limit_auth_failures_per_minute: int = Field(
         default=20,
         ge=1,

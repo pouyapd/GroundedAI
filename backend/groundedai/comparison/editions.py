@@ -29,9 +29,10 @@ seen. Tables are compared as the text the PDF extraction gives.
 from __future__ import annotations
 
 import re
+import time
 import unicodedata
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher
 from typing import Literal
@@ -39,18 +40,25 @@ from typing import Literal
 from groundedai.core.quantities import MONTHS
 from groundedai.core.text import WORD_RE, extract_numbers, normalize_whitespace, split_sentences
 
-ChangeKind = Literal["added", "removed", "modified"]
+ChangeKind = Literal["added", "removed", "modified", "footnote_number"]
 
 BOILERPLATE_SHARE = 0.3
 BOILERPLATE_MIN_PAGES = 3
 BOILERPLATE_MAX_CHARS = 120
+EDGE_LINES = 3
 PAIR_SIMILARITY = 0.5
 MAX_GROUP_CHARS = 1500
+# Work limits: a comparison must stay cheap whatever two documents it is given.
+MAX_SENTENCES = 6000  # per edition; longer documents are refused
+FULL_PAIRING_LIMIT = 40_000  # sentence pairs scored exhaustively in one replaced block
+PAIR_WINDOW = 12  # larger blocks: each sentence is scored against nearby sentences only
+PAIRING_SECONDS = 10.0  # after this, unpaired sentences are listed as added and removed
 
 _LEADER_RE = re.compile(r"(?:\.\s?){4,}|…{2,}|_{4,}")
 _DIGITS_RE = re.compile(r"\d+")
 # A table-of-contents line once its dot leaders are lost: a title that ends in a page number.
 _TOC_LINE_RE = re.compile(r"\S.*\s\d{1,3}$")
+_CONTENTS_HEADING_RE = re.compile(r"^(table of contents|contents|index)\b", re.IGNORECASE)
 TOC_MIN_LINES = 5
 TOC_SHARE = 0.5
 # Footnote markers glued to a word ("regulations1", "process.26", "process .31"): they are
@@ -80,11 +88,49 @@ LABEL_WORDS = frozenset(
 )
 COVER_PAGES = 2
 COVER_MAX_WORDS = 20
+_YEAR_RE = re.compile(r"^(19|20|21)\d\d$")
+# Figures written as words count as figures, so "fifteen days" -> "ten days" is flagged.
+NUMBER_WORDS = {
+    word: str(value)
+    for value, word in enumerate(
+        [
+            "zero",
+            "one",
+            "two",
+            "three",
+            "four",
+            "five",
+            "six",
+            "seven",
+            "eight",
+            "nine",
+            "ten",
+            "eleven",
+            "twelve",
+            "thirteen",
+            "fourteen",
+            "fifteen",
+            "sixteen",
+            "seventeen",
+            "eighteen",
+            "nineteen",
+            "twenty",
+        ]
+    )
+} | {"thirty": "30", "forty": "40", "fifty": "50", "sixty": "60", "ninety": "90"}
 _CLASS_RE = re.compile(r"\bclass(?:es)?\s+(I{1,3}[ab]?|[A-D])\b", re.IGNORECASE)
 _REFERENCE_RE = re.compile(
     r"\b(article|annex|rule|section|chapter|appendix)\s+([0-9IVXL]+(?:\.[0-9]+)*[a-z]?)\b",
     re.IGNORECASE,
 )
+
+
+class ComparisonTooLarge(ValueError):
+    """An edition has more sentences than one comparison may align."""
+
+    def __init__(self, sentences: int):
+        super().__init__(f"{sentences} sentences; at most {MAX_SENTENCES} per edition")
+        self.sentences = sentences
 
 
 @dataclass(frozen=True, slots=True)
@@ -121,12 +167,15 @@ class Comparison:
     unchanged: int
     moved: int
     edition_labels: int = 0
+    # True when the pairing time ran out: some changed sentences are listed as removed and added.
+    truncated: bool = False
     old_layout_lines: tuple[str, ...] = field(default_factory=tuple)
     new_layout_lines: tuple[str, ...] = field(default_factory=tuple)
 
     def counts(self) -> dict[str, int]:
         counter = Counter(change.kind for change in self.changes)
-        return {kind: counter.get(kind, 0) for kind in ("added", "removed", "modified")}
+        kinds: tuple[ChangeKind, ...] = ("added", "removed", "modified", "footnote_number")
+        return {kind: counter.get(kind, 0) for kind in kinds}
 
 
 Page = tuple[int | None, str]
@@ -157,6 +206,14 @@ def _line_key(line: str) -> str:
     return _DIGITS_RE.sub("#", " ".join(_words(line)))
 
 
+def _edge_lines(text: str) -> list[str]:
+    """The first and last EDGE_LINES lines of a page: where running headers and footers are."""
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    if len(lines) <= 2 * EDGE_LINES:
+        return lines
+    return lines[:EDGE_LINES] + lines[-EDGE_LINES:]
+
+
 def layout_lines(pages: Sequence[Page]) -> set[str]:
     """Keys of short lines that recur on many pages: running headers, footers, page numbers."""
     with_text = [text for _, text in pages if text.strip()]
@@ -164,19 +221,20 @@ def layout_lines(pages: Sequence[Page]) -> set[str]:
         return set()
     seen: Counter[str] = Counter()
     for text in with_text:
-        keys = {
-            _line_key(line)
-            for line in text.splitlines()
-            if line.strip() and len(line.strip()) <= BOILERPLATE_MAX_CHARS
-        }
+        keys = {_line_key(line) for line in _edge_lines(text) if len(line) <= BOILERPLATE_MAX_CHARS}
         seen.update(key for key in keys if key)
     needed = max(BOILERPLATE_MIN_PAGES, round(BOILERPLATE_SHARE * len(with_text)))
     return {key for key, count in seen.items() if count >= needed}
 
 
 def _is_contents_page(lines: Sequence[str]) -> bool:
+    """Mostly "title ... page number" lines, and named as contents or drawn with dot leaders, so
+    a page of limits whose lines end in figures is not mistaken for one."""
     listed = sum(1 for line in lines if _TOC_LINE_RE.match(line))
-    return listed >= TOC_MIN_LINES and listed >= TOC_SHARE * len(lines)
+    if listed < TOC_MIN_LINES or listed < TOC_SHARE * len(lines):
+        return False
+    named = any(_CONTENTS_HEADING_RE.match(line) for line in lines[: EDGE_LINES + 2])
+    return named or sum(1 for line in lines if _LEADER_RE.search(line)) >= TOC_MIN_LINES
 
 
 def _clean_page(text: str, layout: set[str]) -> str:
@@ -190,9 +248,7 @@ def _clean_page(text: str, layout: set[str]) -> str:
             continue
         if len(stripped) <= BOILERPLATE_MAX_CHARS and _line_key(stripped) in layout:
             continue
-        if not any(character.isalpha() for character in stripped):
-            continue  # page numbers, bare figures of a layout table
-        kept.append(stripped)
+        kept.append(stripped)  # lines of figures only (table rows) are content
     return "\n".join(kept)
 
 
@@ -215,12 +271,9 @@ def sentences(pages: Sequence[Page], layout: set[str] | None = None) -> list[Sen
     return result
 
 
-def _similarity(a: Sentence, b: Sentence) -> float:
-    return SequenceMatcher(None, a.words, b.words, autojunk=False).ratio()
-
-
 def _numbers(text: str) -> set[str]:
-    return set(extract_numbers(text))
+    spelled = {NUMBER_WORDS[word] for word in _words(text) if word in NUMBER_WORDS}
+    return set(extract_numbers(text)) | spelled
 
 
 def _terms(words: Sequence[str], vocabulary: Sequence[str]) -> list[str]:
@@ -262,24 +315,155 @@ def signals(old: str, new: str) -> tuple[str, ...]:
     return tuple(found)
 
 
-def _label_only(words: Counter[str]) -> bool:
-    return bool(words) and all(word.isdigit() or word in LABEL_WORDS for word in words)
+def _on_cover(unit: Sentence) -> bool:
+    return unit.page is not None and unit.page <= COVER_PAGES
 
 
-def _cover_words(units: Sequence[Sentence]) -> frozenset[str]:
-    return frozenset(
-        word
-        for unit in units
-        if unit.page is not None and unit.page <= COVER_PAGES
-        for word in unit.words
+def _names_an_edition(words: Iterable[str]) -> bool:
+    return any(word in LABEL_WORDS or _YEAR_RE.match(word) for word in words)
+
+
+def _label_only(old: Sentence, new: Sentence) -> bool:
+    """The two wordings differ only in an edition label on the cover ("March 2019" -> "June
+    2020 rev.1"). A change of figures in the body ("15 days" -> "10 days") is never a label."""
+    if not (_on_cover(old) and _on_cover(new)):
+        return False
+    old_words, new_words = Counter(old.words), Counter(new.words)
+    differ = (old_words - new_words) + (new_words - old_words)
+    return (
+        bool(differ)
+        and all(word.isdigit() or word in LABEL_WORDS for word in differ)
+        and _names_an_edition(differ)
     )
 
 
-def _cover_label(unit: Sentence, other_cover: frozenset[str]) -> bool:
-    """A short added or removed line on a cover page that only names the document or edition."""
-    if unit.page is None or unit.page > COVER_PAGES or len(unit.words) > COVER_MAX_WORDS:
+# A footnote body printed at the foot of a page: "17 Where MDSW is intended ...".
+_FOOTNOTE_BODY_RE = re.compile(r"^(\d{1,3})\s+[A-Z“\"(]")
+MAX_FOOTNOTE = 400
+
+
+def _footnote_numbers(units: Sequence[Sentence]) -> frozenset[str]:
+    """Numbers that start a footnote body in an edition."""
+    return frozenset(
+        match.group(1) for unit in units if (match := _FOOTNOTE_BODY_RE.match(unit.text))
+    )
+
+
+# Words after which a number is a quantity or a reference ("is 30", "Article 10", "within 15"),
+# never a footnote marker.
+_NOT_BEFORE_MARKER = frozenset(
+    [
+        "article",
+        "annex",
+        "rule",
+        "section",
+        "chapter",
+        "appendix",
+        "table",
+        "figure",
+        "step",
+        "class",
+        "note",
+        "page",
+        "version",
+        "rev",
+        "edition",
+        "paragraph",
+        "point",
+        "item",
+        "recital",
+        "is",
+        "are",
+        "be",
+        "was",
+        "were",
+        "of",
+        "than",
+        "to",
+        "at",
+        "by",
+        "within",
+        "least",
+        "most",
+        "maximum",
+        "minimum",
+        "limit",
+        "from",
+        "and",
+        "or",
+        "under",
+        "in",
+        "on",
+        "for",
+        "every",
+        "about",
+        "approximately",
+        "over",
+        "below",
+        "above",
+        "up",
+        "after",
+        "before",
+    ]
+)
+
+
+def _marker_at(text: str, number: str) -> bool:
+    """The number stands where a footnote marker does: starting the sentence (the footnote
+    itself), glued after a word or punctuation ("devices;16", "users).17"), after a word and
+    before punctuation or a new sentence ("medical device 24, or", "the MDR 34 The table"), or
+    in a list of markers ("17, 18"). Never before a lowercase word ("15 days") and never after
+    a quantity or reference word ("is 30", "Article 10")."""
+    escaped = re.escape(number)
+    if re.match(rf"{escaped}(?!\d)(?![.,]\d)(?!\s+[a-z])", text):
+        return True
+    glued = rf"(?:(?<=[A-Za-z;:)\]’”\"])|(?<=[A-Za-z)]\.)){escaped}(?!\d)(?![.,]\d)(?!\s+[a-z])"
+    if re.search(glued, text):
+        return True
+    if re.search(rf"(?<=\d,\s){escaped}(?!\d)(?!\s+[a-z])", text):
+        return True
+    spaced = rf"([A-Za-z)\]]+)\s{escaped}(?=[,;:)]|\.(?:\s|$)|$|\s+[A-Z“\"(])"
+    return any(
+        match.group(1).casefold() not in _NOT_BEFORE_MARKER for match in re.finditer(spaced, text)
+    )
+
+
+def _footnotes_only(
+    old: Sentence, new: Sentence, old_notes: frozenset[str], new_notes: frozenset[str]
+) -> bool:
+    """The wordings differ only in footnote numbers: each differing number stands where a
+    footnote marker does, and either a footnote of that number is printed in its edition or
+    the numbers were swapped one for one (renumbering)."""
+    old_words, new_words = Counter(old.words), Counter(new.words)
+    gone, came = old_words - new_words, new_words - old_words
+    if not gone and not came:
         return False
-    return all(word.isdigit() or word in LABEL_WORDS or word in other_cover for word in unit.words)
+    swapped = sum(gone.values()) == sum(came.values())
+    return all(
+        word.isdigit()
+        and int(word) <= MAX_FOOTNOTE
+        and (swapped or word in notes)
+        and _marker_at(text, word)
+        for differ, notes, text in ((gone, old_notes, old.text), (came, new_notes, new.text))
+        for word in differ
+    )
+
+
+def _cover_words(units: Sequence[Sentence]) -> frozenset[str]:
+    """Words of the title page, where the document's name and edition label are printed."""
+    first = min((unit.page for unit in units if unit.page is not None), default=None)
+    return frozenset(word for unit in units if unit.page == first for word in unit.words)
+
+
+def _cover_label(unit: Sentence, other_cover: frozenset[str]) -> bool:
+    """A short added or removed line on a cover page that only names the document or edition:
+    it must carry an edition word or a year, and its other words must be on the other
+    edition's title page."""
+    if not _on_cover(unit) or len(unit.words) > COVER_MAX_WORDS:
+        return False
+    return _names_an_edition(unit.words) and all(
+        word.isdigit() or word in LABEL_WORDS or word in other_cover for word in unit.words
+    )
 
 
 def _pages(units: Sequence[Sentence]) -> tuple[int, ...]:
@@ -311,14 +495,35 @@ def _grouped(kind: ChangeKind, units: Sequence[Sentence]) -> list[Change]:
     return changes
 
 
+def _candidates(old_count: int, new_count: int) -> list[tuple[int, int]]:
+    """Index pairs to score: all of them in a small block; in a large one, each old sentence
+    with the new sentences at about the same relative position (cost grows linearly)."""
+    if old_count * new_count <= FULL_PAIRING_LIMIT:
+        return [(i, j) for i in range(old_count) for j in range(new_count)]
+    pairs: list[tuple[int, int]] = []
+    for i in range(old_count):
+        centre = round(i * new_count / old_count)
+        low, high = max(0, centre - PAIR_WINDOW), min(new_count, centre + PAIR_WINDOW + 1)
+        pairs.extend((i, j) for j in range(low, high))
+    return pairs
+
+
 def _pair(
-    old: Sequence[Sentence], new: Sequence[Sentence]
-) -> tuple[list[tuple[Sentence, Sentence, float]], list[Sentence], list[Sentence]]:
-    """Pairs the most alike sentences of a replaced block; returns pairs and the rest."""
-    scored = sorted(
-        ((_similarity(a, b), i, j) for i, a in enumerate(old) for j, b in enumerate(new)),
-        key=lambda item: (-item[0], item[1], item[2]),
-    )
+    old: Sequence[Sentence], new: Sequence[Sentence], deadline: float
+) -> tuple[list[tuple[Sentence, Sentence, float]], list[Sentence], list[Sentence], bool]:
+    """Pairs the most alike sentences of a replaced block; returns pairs, the rest, and whether
+    the time budget ran out."""
+    found: list[tuple[float, int, int]] = []
+    out_of_time = False
+    for count, (i, j) in enumerate(_candidates(len(old), len(new))):
+        if count % 512 == 0 and time.monotonic() > deadline:
+            out_of_time = True
+            break
+        matcher = SequenceMatcher(None, old[i].words, new[j].words, autojunk=False)
+        if matcher.real_quick_ratio() < PAIR_SIMILARITY or matcher.quick_ratio() < PAIR_SIMILARITY:
+            continue
+        found.append((matcher.ratio(), i, j))
+    scored = sorted(found, key=lambda item: (-item[0], item[1], item[2]))
     used_old: set[int] = set()
     used_new: set[int] = set()
     pairs: list[tuple[int, int, float]] = []
@@ -333,7 +538,7 @@ def _pair(
     pairs.sort(key=lambda item: item[1])
     removed = [unit for i, unit in enumerate(old) if i not in used_old]
     added = [unit for j, unit in enumerate(new) if j not in used_new]
-    return [(old[i], new[j], score) for i, j, score in pairs], removed, added
+    return [(old[i], new[j], score) for i, j, score in pairs], removed, added, out_of_time
 
 
 def compare(old_pages: Sequence[Page], new_pages: Sequence[Page]) -> Comparison:
@@ -341,6 +546,11 @@ def compare(old_pages: Sequence[Page], new_pages: Sequence[Page]) -> Comparison:
     old_layout, new_layout = layout_lines(old_pages), layout_lines(new_pages)
     old_units = sentences(old_pages, old_layout)
     new_units = sentences(new_pages, new_layout)
+    for units in (old_units, new_units):
+        if len(units) > MAX_SENTENCES:
+            raise ComparisonTooLarge(len(units))
+    deadline = time.monotonic() + PAIRING_SECONDS
+    truncated = False
     matcher = SequenceMatcher(
         None,
         [_squashed(unit.words) for unit in old_units],
@@ -359,7 +569,8 @@ def compare(old_pages: Sequence[Page], new_pages: Sequence[Page]) -> Comparison:
         elif tag == "insert":
             added.append(new_units[j1:j2])
         else:
-            pairs, gone, new = _pair(old_units[i1:i2], new_units[j1:j2])
+            pairs, gone, new, out_of_time = _pair(old_units[i1:i2], new_units[j1:j2], deadline)
+            truncated = truncated or out_of_time
             modified.extend(pairs)
             if gone:
                 removed.append(gone)
@@ -388,19 +599,21 @@ def compare(old_pages: Sequence[Page], new_pages: Sequence[Page]) -> Comparison:
 
     old_cover = _cover_words(old_units)
     new_cover = _cover_words(new_units)
+    old_notes, new_notes = _footnote_numbers(old_units), _footnote_numbers(new_units)
     labels = 0
     changes: list[Change] = []
     for a, b, score in modified:
         if _squashed(a.words) == _squashed(b.words):
             continue
-        if _label_only(
-            (Counter(a.words) - Counter(b.words)) + (Counter(b.words) - Counter(a.words))
-        ):
+        if _label_only(a, b):
             labels += 1
             continue
+        kind: ChangeKind = (
+            "footnote_number" if _footnotes_only(a, b, old_notes, new_notes) else "modified"
+        )
         changes.append(
             Change(
-                "modified",
+                kind,
                 a.text,
                 b.text,
                 _pages([a]),
@@ -431,6 +644,7 @@ def compare(old_pages: Sequence[Page], new_pages: Sequence[Page]) -> Comparison:
         unchanged=unchanged,
         moved=moved,
         edition_labels=labels,
+        truncated=truncated,
         old_layout_lines=tuple(sorted(old_layout)),
         new_layout_lines=tuple(sorted(new_layout)),
     )

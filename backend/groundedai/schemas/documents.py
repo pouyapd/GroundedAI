@@ -145,7 +145,10 @@ class ComparedDocumentOut(BaseModel):
 
 
 class EditionChangeOut(BaseModel):
-    kind: Literal["added", "removed", "modified"]
+    kind: Literal["added", "removed", "modified", "footnote_number"] = Field(
+        description="footnote_number: the wordings differ only in footnote numbers (the "
+        "footnotes were renumbered); listed apart, as they rarely change the meaning"
+    )
     old_text: str = Field(description="Text of the earlier edition (empty when added)")
     new_text: str = Field(description="Text of the later edition (empty when removed)")
     old_pages: list[int] = Field(description="Pages of the earlier edition the text is on")
@@ -160,12 +163,19 @@ class EditionChangeOut(BaseModel):
 class EditionComparisonOut(BaseModel):
     old_document: ComparedDocumentOut
     new_document: ComparedDocumentOut
-    counts: dict[str, int] = Field(description="Changes by kind: added, removed, modified")
+    counts: dict[str, int] = Field(
+        description="Changes by kind: added, removed, modified, footnote_number"
+    )
     unchanged_sentences: int
     moved_sentences: int = Field(description="Sentences that only moved (not listed as changes)")
     edition_labels: int = Field(
         description="Cover lines and sentences whose only difference is an edition label or date "
         "(not listed as changes)"
+    )
+    truncated: bool = Field(
+        default=False,
+        description="The time limit for pairing changed sentences ran out: some changed "
+        "sentences are listed as removed and added instead of modified",
     )
     changes: list[EditionChangeOut]
     method: str

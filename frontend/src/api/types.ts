@@ -241,6 +241,8 @@ export interface AnswerResponse {
   status: AnswerStatus;
   answer: string | null;
   abstention_reason: string | null;
+  /** Why no answer is shown (servers from December 2026 on; absent in recorded answers). */
+  refusal?: Refusal | null;
   grounding: Grounding | null;
   sources: SourceOut[];
   sentences: SentenceOut[];
@@ -486,4 +488,45 @@ export interface EvaluationRun {
   summary: Record<string, Record<string, number>> | null;
   error_message: string | null;
   report?: RetrievalReport | null;
+}
+
+export type RefusalKind = "no_passage" | "terms_not_found" | "low_overlap" | "model_declined" | "withheld_unverified";
+
+export interface Refusal {
+  kind: RefusalKind;
+  message: string;
+  missing_terms: string[];
+  candidate_passages: number;
+  unsearched_pages?: string | null;
+}
+
+export interface ComparedDocument {
+  id: string;
+  title: string;
+  filename: string;
+  sha256: string;
+  pages: number;
+}
+
+export interface EditionChange {
+  kind: "added" | "removed" | "modified" | "footnote_number";
+  old_text: string;
+  new_text: string;
+  old_pages: number[];
+  new_pages: number[];
+  similarity: number;
+  signals: string[];
+}
+
+export interface EditionComparison {
+  old_document: ComparedDocument;
+  new_document: ComparedDocument;
+  counts: Record<string, number>;
+  unchanged_sentences: number;
+  moved_sentences: number;
+  edition_labels: number;
+  truncated?: boolean;
+  changes: EditionChange[];
+  method: string;
+  limitations: string[];
 }

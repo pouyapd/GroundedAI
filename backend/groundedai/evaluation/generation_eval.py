@@ -111,6 +111,7 @@ ARGUMENT_SETTINGS: tuple[str, ...] = (
     "top_k",
     "reranker",
     "max_concurrent_generations",
+    "max_concurrent_comparisons",
     "generation_queue_timeout_s",
 )
 # Cannot change the results: runtime, logging, storage, server limits and security; where the
@@ -141,6 +142,7 @@ NON_RESULT_SETTINGS: tuple[str, ...] = (
     "rate_limit_read_per_minute",
     "rate_limit_auth_failures_per_minute",
     "rate_limit_eval_per_hour",
+    "rate_limit_compare_per_minute",
     "trust_forwarded_for",
     "evaluation_dir",
     "evaluation_dataset",
