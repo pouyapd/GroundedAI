@@ -139,7 +139,8 @@ def test_footnotes_between_a_list_and_its_items_do_not_cut_the_heading_off() -> 
             )
         )  # fmt: skip
         start += len(text) + 2
-    assert only_footnotes(texts[1]) and not only_footnotes(texts[2])
+    assert only_footnotes(texts[1])
+    assert not only_footnotes(texts[2])
     before = joined(chunks[0], chunks[1])
     assert before.text == f"{texts[0]}\n\n{texts[1]}"
     completed = complete_passage(chunks[2], before, None)

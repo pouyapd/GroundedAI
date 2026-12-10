@@ -9,8 +9,8 @@ from groundedai.generation.extractive import ExtractiveDemoChatModel
 from groundedai.generation.prompts import ABSTAIN_MARKER
 from groundedai.generation.semantic_answer import (
     compose_semantic,
-    other_act,
     list_intro,
+    other_act,
     question_parts,
     unnamed_subject,
     words_as_asked,
