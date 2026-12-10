@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type DragEvent, type FormEven
 
 import { ApiError } from "../api/client";
 import type { ChunkOut, DocumentOut, Page } from "../api/types";
-import { DocumentStatusBadge } from "../components/Badge";
+import { Badge, DocumentStatusBadge } from "../components/Badge";
 import { Banner, EmptyState, Loading } from "../components/Banner";
 import { ErrorBanner } from "../components/ErrorBanner";
 import { differenceText, ReindexPanel } from "../components/ReindexPanel";
@@ -10,6 +10,24 @@ import { useApp } from "../context";
 import { formatBytes, formatDate, pageList, pageRange } from "../lib/format";
 
 const PAGE_SIZE = 20;
+
+type UploadState = "waiting" | "uploading" | "uploaded" | "refused" | "failed";
+
+interface QueuedFile {
+  file: File;
+  state: UploadState;
+  message?: string;
+}
+
+const UPLOAD_STATES: Record<UploadState, { tone: "neutral" | "info" | "good" | "critical"; label: string }> = {
+  waiting: { tone: "neutral", label: "Ready to upload" },
+  uploading: { tone: "info", label: "Uploading" },
+  uploaded: { tone: "good", label: "Uploaded" },
+  refused: { tone: "critical", label: "Not uploaded" },
+  failed: { tone: "critical", label: "Failed" },
+};
+// The server asks to wait when uploads come too fast; a longer wait is reported instead.
+const MAX_WAIT_S = 70;
 
 export function validateFile(file: File, allowed: string[], maxBytes: number): string | null {
   const extension = file.name.includes(".") ? `.${file.name.split(".").pop()?.toLowerCase()}` : "";
@@ -25,10 +43,8 @@ export function DocumentsPage() {
   const [page, setPage] = useState<Page<DocumentOut> | null>(null);
   const [offset, setOffset] = useState(0);
   const [loadError, setLoadError] = useState<unknown>(null);
-  const [file, setFile] = useState<File | null>(null);
+  const [queue, setQueue] = useState<QueuedFile[]>([]);
   const [title, setTitle] = useState("");
-  const [uploadError, setUploadError] = useState<unknown>(null);
-  const [validation, setValidation] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [openChunks, setOpenChunks] = useState<{ id: string; chunks: ChunkOut[]; total: number } | null>(null);
@@ -64,29 +80,53 @@ export function DocumentsPage() {
     return () => window.clearInterval(timer);
   }, [busy, load]);
 
-  function choose(selected: File | null) {
-    setUploadError(null);
-    setFile(selected);
-    setValidation(selected ? validateFile(selected, allowed, maxBytes) : null);
+  function choose(selected: FileList | null) {
+    if (uploading || !selected || selected.length === 0) return;
+    setQueue(
+      [...selected].map((file) => {
+        const problem = validateFile(file, allowed, maxBytes);
+        return problem ? { file, state: "refused", message: problem } : { file, state: "waiting" };
+      }),
+    );
+    setTitle("");
+    if (inputRef.current) inputRef.current.value = "";
   }
 
+  const toUpload = queue.filter((item) => item.state === "waiting" || item.state === "failed").length;
+
+  /** One file after the other: each has its own result, and one refused file stops no other. */
   async function onUpload(event: FormEvent) {
     event.preventDefault();
-    if (!file || validation) return;
+    if (uploading || toUpload === 0) return;
     setUploading(true);
-    setUploadError(null);
-    try {
-      await api.uploadDocument(file, title.trim() || undefined);
-      setFile(null);
-      setTitle("");
-      if (inputRef.current) inputRef.current.value = "";
-      setOffset(0);
-      load();
-    } catch (error) {
-      setUploadError(error);
-    } finally {
-      setUploading(false);
+    const set = (file: File, change: Partial<QueuedFile>) =>
+      setQueue((current) => current.map((item) => (item.file === file ? { ...item, message: undefined, ...change } : item)));
+    for (const { file, state } of queue) {
+      if (state !== "waiting" && state !== "failed") continue;
+      set(file, { state: "uploading" });
+      for (;;) {
+        try {
+          await api.uploadDocument(file, queue.length === 1 ? title.trim() || undefined : undefined);
+          set(file, { state: "uploaded" });
+          setOffset(0);
+          load();
+        } catch (error) {
+          const wait = error instanceof ApiError && error.code === "rate_limited" ? error.details["retry_after_s"] : null;
+          if (typeof wait === "number" && wait <= MAX_WAIT_S) {
+            set(file, { state: "uploading", message: `The upload limit is reached; continuing in ${wait} s.` });
+            await new Promise((resolve) => window.setTimeout(resolve, wait * 1000));
+            continue;
+          }
+          const duplicate = error instanceof ApiError && error.code === "duplicate_document";
+          set(file, {
+            state: duplicate ? "refused" : "failed",
+            message: error instanceof Error ? error.message : "The upload failed.",
+          });
+        }
+        break;
+      }
     }
+    setUploading(false);
   }
 
   async function act(action: () => Promise<unknown>) {
@@ -124,7 +164,7 @@ export function DocumentsPage() {
   function onDrop(event: DragEvent) {
     event.preventDefault();
     setDragging(false);
-    choose(event.dataTransfer.files[0] ?? null);
+    choose(event.dataTransfer.files);
   }
 
   return (
@@ -155,51 +195,67 @@ export function DocumentsPage() {
             onDragLeave={() => setDragging(false)}
             onDrop={onDrop}
           >
-            <p style={{ margin: "0 0 8px" }}>Drag a file here, or</p>
+            <p style={{ margin: "0 0 8px" }}>Drag files here, or</p>
             <label className="btn" htmlFor="file-input">
-              Choose a file
+              Choose files
             </label>
             <input
               id="file-input"
               ref={inputRef}
               className="sr-only"
               type="file"
+              multiple
               accept={allowed.join(",")}
-              onChange={(event) => choose(event.target.files?.[0] ?? null)}
+              onChange={(event) => choose(event.target.files)}
             />
             <p className="small muted" style={{ margin: "8px 0 0" }}>
               {allowed.join(", ")} · up to {formatBytes(maxBytes)}
             </p>
           </div>
-          {file ? (
-            <div className="controls-row" style={{ marginTop: 12 }}>
-              <div className="field" style={{ flex: 1 }}>
-                <span className="small secondary">Selected</span>
-                <span>
-                  {file.name} <span className="muted small">({formatBytes(file.size)})</span>
-                </span>
+          {queue.length > 0 ? (
+            <>
+              <ul className="upload-list" aria-label="Files to upload">
+                {queue.map((item) => (
+                  <li key={`${item.file.name}-${item.file.size}-${item.file.lastModified}`}>
+                    <span className="upload-name">
+                      {item.file.name} <span className="muted small">({formatBytes(item.file.size)})</span>
+                    </span>
+                    <Badge tone={UPLOAD_STATES[item.state].tone}>{UPLOAD_STATES[item.state].label}</Badge>
+                    {item.message ? (
+                      <span
+                        className={item.state === "uploading" ? "small secondary" : "small error-text"}
+                        role={item.state === "uploading" ? "status" : "alert"}
+                      >
+                        {item.message}
+                      </span>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+              <div className="controls-row" style={{ marginTop: 12 }}>
+                {queue.length === 1 && toUpload === 1 ? (
+                  <div className="field" style={{ flex: 1 }}>
+                    <label htmlFor="doc-title">Title (optional)</label>
+                    <input id="doc-title" type="text" value={title} maxLength={300} onChange={(e) => setTitle(e.target.value)} />
+                  </div>
+                ) : null}
+                {toUpload > 0 || uploading ? (
+                  <button type="submit" className="btn btn-primary" disabled={uploading}>
+                    {uploading ? <span className="spinner" /> : null}{" "}
+                    {queue.some((item) => item.state === "failed")
+                      ? "Try again"
+                      : queue.length === 1
+                        ? "Upload"
+                        : `Upload ${toUpload} files`}
+                  </button>
+                ) : null}
+                {!uploading ? (
+                  <button type="button" className="btn" onClick={() => setQueue([])}>
+                    Clear
+                  </button>
+                ) : null}
               </div>
-              <div className="field" style={{ flex: 1 }}>
-                <label htmlFor="doc-title">Title (optional)</label>
-                <input id="doc-title" type="text" value={title} maxLength={300} onChange={(e) => setTitle(e.target.value)} />
-              </div>
-              <button type="submit" className="btn btn-primary" disabled={uploading || Boolean(validation)}>
-                {uploading ? <span className="spinner" /> : null} Upload
-              </button>
-            </div>
-          ) : null}
-          {validation ? (
-            <p role="alert" className="small" style={{ color: "var(--critical-ink)", marginBottom: 0 }}>
-              {validation}
-            </p>
-          ) : null}
-          {uploadError ? (
-            <div style={{ marginTop: 12 }}>
-              <ErrorBanner error={uploadError} />
-              {uploadError instanceof ApiError && uploadError.code === "duplicate_document" ? (
-                <p className="small muted">Existing document id: {String(uploadError.details["document_id"] ?? "")}</p>
-              ) : null}
-            </div>
+            </>
           ) : null}
         </form>
       )}

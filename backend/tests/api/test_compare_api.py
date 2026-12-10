@@ -92,3 +92,11 @@ def test_unknown_ids_and_extra_fields_are_rejected(client: TestClient) -> None:
 def test_comparison_needs_an_api_key(client: TestClient) -> None:
     body = {"old_document_id": "doc_" + "0" * 20, "new_document_id": "doc_" + "1" * 20}
     assert client.post("/api/v1/documents/compare", json=body).status_code == 401
+
+
+def test_pages_without_text_are_named(client: TestClient) -> None:
+    old = _pdf_document(client, ACME, "gap-old.pdf", [*OLD_PAGES, ""])
+    new = _pdf_document(client, ACME, "gap-new.pdf", NEW_PAGES)
+    body = _compare(client, ACME, old, new).json()
+    assert body["old_document"]["pages_without_text"] == [3]
+    assert body["new_document"]["pages_without_text"] == []

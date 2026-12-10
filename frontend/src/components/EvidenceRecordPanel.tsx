@@ -10,16 +10,16 @@ import {
   type ReviewState,
   type SourceReview,
 } from "../lib/evidenceRecord";
+import { download } from "../lib/files";
 
 const STATES = Object.keys(REVIEW_LABELS) as ReviewState[];
 
-function download(name: string, text: string, type: string) {
-  const url = URL.createObjectURL(new Blob([text], { type }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+export interface EvidenceRecordInput {
+  question: string;
+  scope: string;
+  /** Decisions made on this answer before (a reopened answer). */
+  saved?: { reviews: Record<string, SourceReview>; reviewer: string };
+  onReview?: (reviews: Record<string, SourceReview>, reviewer: string) => void;
 }
 
 /** Review each quoted passage and export the question, answer, quotes, pages, file hashes and
@@ -28,21 +28,26 @@ export function EvidenceRecordPanel({
   question,
   scope,
   response,
-}: {
-  question: string;
-  scope: string;
-  response: AnswerResponse;
-}) {
+  saved,
+  onReview,
+}: EvidenceRecordInput & { response: AnswerResponse }) {
   const app = useContext(AppContext);
-  const [reviews, setReviews] = useState<Record<string, SourceReview>>({});
-  const [reviewer, setReviewer] = useState("");
+  const [reviews, setReviews] = useState<Record<string, SourceReview>>(saved?.reviews ?? {});
+  const [reviewer, setReviewerName] = useState(saved?.reviewer ?? "");
   const [message, setMessage] = useState<string | null>(null);
 
-  const setReview = (label: string, change: Partial<SourceReview>) =>
-    setReviews((current) => ({
-      ...current,
-      [label]: { state: "not_reviewed", note: "", ...current[label], ...change },
-    }));
+  const setReview = (label: string, change: Partial<SourceReview>) => {
+    const next: Record<string, SourceReview> = {
+      ...reviews,
+      [label]: { state: "not_reviewed", note: "", ...reviews[label], ...change },
+    };
+    setReviews(next);
+    onReview?.(next, reviewer);
+  };
+  const setReviewer = (name: string) => {
+    setReviewerName(name);
+    onReview?.(reviews, name);
+  };
 
   const record = async () => {
     let documents: DocumentOut[];

@@ -9,7 +9,7 @@ import { CitedText } from "./CitedText";
 import { ClaimCheck } from "./ClaimCheck";
 import { CheckSummary } from "./CheckSummary";
 import { Disagreements } from "./Disagreements";
-import { EvidenceRecordPanel } from "./EvidenceRecordPanel";
+import { EvidenceRecordPanel, type EvidenceRecordInput } from "./EvidenceRecordPanel";
 import { SourceCard } from "./SourceCard";
 
 const MODE_NAMES: Record<RetrievalMode, string> = { hybrid: "Hybrid", lexical: "Lexical (BM25)", dense: "Dense" };
@@ -77,7 +77,7 @@ export function AnswerView({
   /** The retrieval settings the question was sent with. */
   askedWith?: { mode: RetrievalMode; topK: number };
   /** The question and what was searched, for the exportable evidence record (live answers). */
-  record?: { question: string; scope: string };
+  record?: EvidenceRecordInput;
 }) {
   const [highlighted, setHighlighted] = useState<string | null>(null);
   const validLabels = useMemo(() => new Set(response.citation_check.valid), [response]);
@@ -304,7 +304,7 @@ export function AnswerView({
           </div>
         </details>
       ) : null}
-      {record ? <EvidenceRecordPanel question={record.question} scope={record.scope} response={response} /> : null}
+      {record ? <EvidenceRecordPanel {...record} response={response} /> : null}
     </section>
   );
 }

@@ -2,6 +2,7 @@ import { useContext, useState } from "react";
 
 import type { SourceOut } from "../api/types";
 import { AppContext } from "../context";
+import { openDocument } from "../lib/files";
 import { formatScore, pageRange } from "../lib/format";
 import { Badge } from "./Badge";
 
@@ -9,17 +10,13 @@ export function SourceCard({ source, highlighted }: { source: SourceOut; highlig
   const [expanded, setExpanded] = useState(false);
   const [openError, setOpenError] = useState<string | null>(null);
   const app = useContext(AppContext);
-  const documentFile = app?.api.documentFile?.bind(app.api);
+  const documentFile = app?.api.documentFile;
   const scores = source.scores;
   const openAtPage = async () => {
-    if (!documentFile) return;
+    if (!app) return;
     setOpenError(null);
     try {
-      const blob = await documentFile(source.document_id);
-      const url = URL.createObjectURL(blob);
-      const page = blob.type === "application/pdf" && source.page_start !== null ? `#page=${source.page_start}` : "";
-      window.open(url + page, "_blank", "noopener");
-      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      await openDocument(app.api, source.document_id, source.page_start);
     } catch {
       setOpenError("The original file could not be opened.");
     }

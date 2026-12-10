@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import threading
+from collections.abc import Sequence
 from typing import Annotated, Any, Literal
 
 from fastapi import (
@@ -196,9 +197,10 @@ def start_reindex(services: ServicesDep, background: BackgroundTasks) -> Reindex
 COMPARISON_METHOD = (
     "Sentences of both editions, read again from the stored files, aligned word by word after "
     "running headers, page numbers, contents pages and footnote markers are left out. Changed "
-    "sentences are paired when their words are at least half alike; a sentence that only moved "
-    "is counted, not listed. A pair that differs only in footnote numbers, where a footnote of "
-    "that number is printed in the edition, is listed apart as footnote_number."
+    "sentences are paired when their words are at least half alike, wherever they stand; a "
+    "sentence that only moved, or now stands inside a longer one, is counted, not listed. A pair "
+    "that differs only in footnote numbers, or only in a term written as the abbreviation the "
+    "document defines, is listed apart."
 )
 COMPARISON_LIMITATIONS = [
     "Textual comparison: it shows what was reworded, added or removed, not whether a change "
@@ -262,14 +264,19 @@ def compare_editions(
     finally:
         slots.release()
 
-    def described(row: DocumentRow, pages: int) -> ComparedDocumentOut:
+    def described(row: DocumentRow, pages: Sequence[tuple[int | None, str]]) -> ComparedDocumentOut:
         return ComparedDocumentOut(
-            id=row.id, title=row.title, filename=row.filename, sha256=row.sha256, pages=pages
+            id=row.id,
+            title=row.title,
+            filename=row.filename,
+            sha256=row.sha256,
+            pages=len(pages),
+            pages_without_text=[n for n, text in pages if n is not None and not text.strip()],
         )
 
     return EditionComparisonOut(
-        old_document=described(old_row, len(old_pages)),
-        new_document=described(new_row, len(new_pages)),
+        old_document=described(old_row, old_pages),
+        new_document=described(new_row, new_pages),
         counts=result.counts(),
         unchanged_sentences=result.unchanged,
         moved_sentences=result.moved,

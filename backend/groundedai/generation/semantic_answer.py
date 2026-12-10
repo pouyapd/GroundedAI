@@ -50,7 +50,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from groundedai.core.quantities import read_quantities
-from groundedai.core.text import content_tokens, split_sentences, tokenize
+from groundedai.core.text import abbreviations, content_tokens, split_sentences, tokenize
 from groundedai.generation.answer_checks import expected_answer_type, gives_value
 from groundedai.generation.prompts import ABSTAIN_MARKER
 from groundedai.generation.relevance import question_relevance
@@ -98,6 +98,7 @@ STATEMENTS_PER_PART = 2
 # Subtracted from the score of a fragment (no sentence punctuation at the end, or mostly the
 # words of the document title), so a sentence that answers ranks first when there is one.
 FRAGMENT_PENALTY = 0.3
+COMMON_TERM_SHARE = 0.1
 
 
 # Words that refer back to an earlier part of the question.
@@ -162,10 +163,6 @@ _REQUIRED_KINDS = frozenset({"percentage", "duration"})
 _CONTINUES_RE = re.compile(
     r"^(?:(?:This|These|Those|Such|They)\b|It (?!is\b|must\b|should be noted\b)|"
     r"(?:However|Therefore|Otherwise|In (?:this|that|such|these|those) cases?)\b)"
-)
-# "Hospital Information Systems (HIS)", "Laboratory Information System (LIS)"
-_ABBREVIATION_RE = re.compile(
-    r"((?:[A-Z][\w-]*[ ](?:(?:of|and|for|on|the|to|in)[ ])?){1,7})\(([A-Z]{2,8})s?\)"
 )
 
 
@@ -385,23 +382,6 @@ def unnamed_subject(part: str, titles: Sequence[str], bodies: Sequence[str]) -> 
     return [word for word in missing if word not in _NO_SUBJECT and word not in verb]
 
 
-def abbreviations(text: str) -> dict[str, str]:
-    """Abbreviations the text defines, with the words they stand for."""
-    found: dict[str, str] = {}
-    for match in _ABBREVIATION_RE.finditer(" ".join(text.split())):
-        words = match.group(1).split()
-        letters = match.group(2)
-        # The long form is the shortest run of words before the bracket whose initials, with or
-        # without the small words, spell the abbreviation.
-        for start in range(len(words) - 1, -1, -1):
-            run = words[start:]
-            initials = "".join(word[0] for word in run if word[0].isupper())
-            if initials == letters:
-                found.setdefault(letters, " ".join(run))
-                break
-    return found
-
-
 def _written_out(text: str, long_forms: dict[str, str]) -> str:
     for short, long in long_forms.items():
         if long.casefold() not in text.casefold():
@@ -450,7 +430,14 @@ def _context(sentences: Sequence[str], index: int) -> tuple[int, ...]:
 def _candidates(split: Sequence[Sequence[str]], titles: Sequence[str]) -> list[_Candidate]:
     found: list[_Candidate] = []
     seen: set[str] = set()
-    long_forms = abbreviations("\n".join(text for sentences in split for text in sentences))
+    everything = [text for sentences in split for text in sentences]
+    # A term in every other sentence (what the documents are about) tells none of them apart,
+    # and writing it out everywhere only buries what each sentence says.
+    long_forms = {
+        short: long
+        for short, long in abbreviations("\n".join(everything)).items()
+        if sum(short in text for text in everything) <= COMMON_TERM_SHARE * len(everything)
+    }
     for source, sentences in enumerate(split):
         for index, sentence in enumerate(sentences):
             if (

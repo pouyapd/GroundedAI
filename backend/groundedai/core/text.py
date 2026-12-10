@@ -267,3 +267,41 @@ def find_evidence_span(haystack: str, needle: str) -> tuple[int, int] | None:
     if found < 0:
         return None
     return index_map[found], index_map[found + len(target) - 1] + 1
+
+
+# "Hospital Information Systems (HIS)", "Laboratory Information System (LIS)"
+_ABBREVIATION_RE = re.compile(
+    r"((?:[A-Z][\w-]*[ ](?:(?:of|and|for|on|the|to|in)[ ])?){1,7})\(([A-Z]{2,8})s?\)"
+)
+
+
+def _spells(letters: str, words: list[str]) -> bool:
+    """Whether the words give the abbreviation: each adds its first letter, and may add later
+    letters of its own ("Medical Device Software" -> "MDSW"). Small words may add nothing."""
+    if not words:
+        return not letters
+    word = words[0]
+    if word[0].islower() and _spells(letters, words[1:]):
+        return True
+    if not letters or word[0].upper() != letters[0]:
+        return False
+    rest, position = letters[1:], 1
+    while not _spells(rest, words[1:]):
+        position = word.upper().find(rest[0], position) + 1 if rest else 0
+        if not position:
+            return False
+        rest = rest[1:]
+    return True
+
+
+def abbreviations(text: str) -> dict[str, str]:
+    """Abbreviations the text defines, with the words they stand for: the shortest run of words
+    before the bracket that spells the letters."""
+    found: dict[str, str] = {}
+    for match in _ABBREVIATION_RE.finditer(" ".join(text.split())):
+        words = match.group(1).split()
+        for start in range(len(words) - 1, -1, -1):
+            if words[start][0].isupper() and _spells(match.group(2), words[start:]):
+                found.setdefault(match.group(2), " ".join(words[start:]))
+                break
+    return found

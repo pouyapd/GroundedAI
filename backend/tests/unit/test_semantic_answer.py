@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
+from groundedai.core.text import abbreviations
 from groundedai.generation.extractive import ExtractiveDemoChatModel
 from groundedai.generation.prompts import ABSTAIN_MARKER
 from groundedai.generation.semantic_answer import (
-    abbreviations,
     compose_semantic,
     other_act,
     question_parts,
@@ -316,7 +316,14 @@ def test_the_document_number_is_not_part_of_the_scored_question() -> None:
 
 def test_abbreviations_the_passages_define_are_written_out_for_scoring() -> None:
     text = "Hospital Information Systems (HIS) support patient management. LIS are not covered."
+    filler = " ".join(f"Sentence number {n} is about something else here." for n in range(20))
     assert abbreviations(text) == {"HIS": "Hospital Information Systems"}
+    assert abbreviations("The Medical Device Software (MDSW) and a List Of Items (XYZ)") == {
+        "MDSW": "Medical Device Software"
+    }
+    assert abbreviations("the Guidance on Quality of Data (GQD)") == {
+        "GQD": "Guidance on Quality of Data"
+    }
     seen: list[str] = []
 
     def scorer(question: str, sentences: Sequence[str]) -> list[float]:
@@ -325,7 +332,7 @@ def test_abbreviations_the_passages_define_are_written_out_for_scoring() -> None
 
     answer = compose_semantic(
         "Is a hospital information system a medical device?",
-        [("S1", text), ("S2", "HIS are not in themselves qualified as medical devices.")],
+        [("S1", text), ("S2", f"HIS are not in themselves qualified as medical devices. {filler}")],
         [],
         scorer,
         min_answer_score=0.5,

@@ -1254,3 +1254,138 @@ th.num {
 .review-controls input[type="text"] {
   min-width: 16rem;
 }
+
+/* ------------------------------------------------------------ edition comparison */
+.compare-form {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+}
+
+.compare-form select {
+  width: 100%;
+}
+
+.compare-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.change-list {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: grid;
+}
+
+.change {
+  padding: 16px 0;
+  border-top: 1px solid var(--border);
+}
+
+.signal {
+  font-size: 0.82rem;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.change-sides {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  margin-top: 8px;
+}
+
+.change-place {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+
+.change-text {
+  margin: 4px 0 0;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.change-text del,
+.change-text ins {
+  border-radius: 3px;
+  padding: 1px 2px;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+.change-text del {
+  background: var(--critical-soft);
+  color: var(--critical-ink);
+}
+
+.change-text ins {
+  background: var(--good-soft);
+  color: var(--good-ink);
+}
+
+@media (max-width: 860px) {
+  .compare-form,
+  .change-sides {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .change-sides {
+    gap: 12px;
+  }
+}
+
+/* ------------------------------------------------------- upload queue and history */
+.upload-list,
+.history-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+}
+
+.upload-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+
+.upload-name {
+  flex: 1 1 220px;
+  overflow-wrap: anywhere;
+}
+
+.history > summary {
+  cursor: pointer;
+}
+
+.history > summary h2 {
+  display: inline;
+}
+
+.history-item {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 10px 8px;
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.history-item:hover,
+.history-item[aria-current="true"] {
+  background: var(--surface-2);
+}

@@ -9,13 +9,15 @@ question happens to retrieve. Steps:
    lines (dot leaders) are left out too. Each edition is cleaned with its own pages, so a header
    that names the revision does not show up as a change.
 2. **Sentences across pages.** Each page is split into sentences; a sentence cut by a page break
-   is joined again, so repagination alone produces no change. A sentence keeps the page it
-   starts on.
+   is joined again, so repagination alone produces no change. A sentence keeps the pages it
+   starts and ends on. Footnotes printed between the two halves are read after the text.
 3. **Alignment.** The two sentence sequences are aligned with :class:`difflib.SequenceMatcher`
    on their words (case, punctuation, quote and dash forms ignored). Inside a replaced block,
    sentences are paired when their words are at least :data:`PAIR_SIMILARITY` alike
-   ("modified"); the rest are "added" or "removed". A sentence that only moved is counted, not
-   reported. Consecutive added (or removed) sentences form one change.
+   ("modified"). What is left over is compared once more regardless of its place, so a passage
+   that moved and changed is one change; the rest are "added" or "removed". A sentence that only
+   moved, or that now stands inside a longer one, is counted, not reported. Consecutive added
+   (or removed) sentences form one change.
 4. **Signals.** Each change lists what a reviewer should look at first: figures that differ,
    obligation words that differ ("should" / "shall"), a negation added or removed, device
    classes, and references to articles, annexes, rules or sections.
@@ -27,6 +29,9 @@ marker. A line that starts with the number of a marker on the same page is a foo
 is compared as its own sentence. Text without superscripts (pypdf, plain text) falls back to
 recognising markers by position (glued to a word, between a word and punctuation), and differences
 made only of such numbers are listed apart as "footnote_number".
+
+Abbreviations. A revision often writes a term as the abbreviation it defines ("medical device
+software" -> "MDSW"). A change made of nothing else is listed apart as "abbreviation".
 
 Limits: the comparison is textual. It reports what changed in the wording and points at
 changes that often matter; it does not decide whether a change matters for a given device, and
@@ -40,21 +45,33 @@ import re
 import time
 import unicodedata
 from collections import Counter
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher
 from typing import Literal
 
 from groundedai.core.quantities import MONTHS
-from groundedai.core.text import WORD_RE, extract_numbers, normalize_whitespace, split_sentences
+from groundedai.core.text import (
+    WORD_RE,
+    abbreviations,
+    extract_numbers,
+    normalize_whitespace,
+    split_sentences,
+)
 
-ChangeKind = Literal["added", "removed", "modified", "footnote_number"]
+ChangeKind = Literal["added", "removed", "modified", "footnote_number", "abbreviation"]
 
 BOILERPLATE_SHARE = 0.3
 BOILERPLATE_MIN_PAGES = 3
 BOILERPLATE_MAX_CHARS = 120
 EDGE_LINES = 3
 PAIR_SIMILARITY = 0.5
+# Two passages in different places are the same one, changed, only when they are more alike.
+MOVED_SIMILARITY = 0.6
+MOVED_MIN_WORDS = 6
+# An uncommon word stands in at most this many left-over sentences (or 1% of them).
+UNCOMMON_IN = 25
+UNCOMMON_SHARED = 2
 MAX_GROUP_CHARS = 1500
 # Work limits: a comparison must stay cheap whatever two documents it is given.
 MAX_SENTENCES = 6000  # per edition; longer documents are refused
@@ -76,8 +93,9 @@ _FOOTNOTE_RE = re.compile(
 )
 _SUPERSCRIPT_RUN_RE = re.compile("[⁰¹²³⁴⁵⁶⁷⁸⁹]+")
 _SUPERSCRIPT_DIGITS = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹", "0123456789")
-# A footnote body: a line that starts with a number, then a capital or an opening quote.
-_BODY_LINE_RE = re.compile(r"(?m)^(\d{1,3}) (?=[A-Z“\"(])")
+# A footnote body: a line that starts with a number, then a capital or an opening quote; the
+# number may stand on a line of its own.
+_BODY_LINE_RE = re.compile(r"(?m)^(\d{1,3})[ \n](?=[A-Z“\"(])")
 _SENTENCE_END = (".", "!", "?", ":", ";", '"', "”", ")")
 _OBLIGATION = (
     "shall",
@@ -150,6 +168,7 @@ class Sentence:
     page: int | None
     text: str
     words: tuple[str, ...]
+    last_page: int | None = None  # when it ends on a later page
 
 
 @dataclass(frozen=True, slots=True)
@@ -186,7 +205,13 @@ class Comparison:
 
     def counts(self) -> dict[str, int]:
         counter = Counter(change.kind for change in self.changes)
-        kinds: tuple[ChangeKind, ...] = ("added", "removed", "modified", "footnote_number")
+        kinds: tuple[ChangeKind, ...] = (
+            "added",
+            "removed",
+            "modified",
+            "footnote_number",
+            "abbreviation",
+        )
         return {kind: counter.get(kind, 0) for kind in kinds}
 
 
@@ -288,23 +313,52 @@ def _clean_page(text: str, layout: set[str]) -> str:
     return "\n".join(kept)
 
 
+def _without_bodies(text: str, markers: frozenset[str]) -> tuple[str, str]:
+    """(the running text of a page, its footnotes): the footnotes are the lines from the first
+    footnote body on, when every numbered body after it counts up. A page where something else
+    follows a footnote keeps its order."""
+    if not markers:
+        return text, ""
+    bodies = [match for match in _BODY_LINE_RE.finditer(text) if match.group(1) in markers]
+    for position, first in enumerate(bodies):
+        numbers = [int(match.group(1)) for match in bodies[position:]]
+        rest = text[first.start() :]
+        if numbers == list(range(numbers[0], numbers[0] + len(numbers))) and not re.search(
+            r"(?m)^\s*[•▪◦·‣\-–]\s", rest
+        ):
+            return text[: first.start()].rstrip(), rest
+    return text, ""
+
+
 def sentences(pages: Sequence[Page], layout: set[str] | None = None) -> list[Sentence]:
-    """The document's sentences in reading order, each with the page it starts on."""
+    """The document's sentences in reading order, each with the pages it starts and ends on;
+    the footnotes of a page follow the sentence that runs on from it."""
     layout = layout_lines(pages) if layout is None else layout
     markers = _superscript_markers(pages)
-    units: list[tuple[int | None, str]] = []
+    units: list[tuple[int | None, int | None, str]] = []
+    notes: list[tuple[int | None, int | None, str]] = []
     for number, text in pages:
-        parts = split_sentences(_split_footnote_bodies(_clean_page(text, layout), markers))
-        if units and parts and not units[-1][1].endswith(_SENTENCE_END) and parts[0][:1].islower():
-            page, previous = units[-1]
-            units[-1] = (page, f"{previous} {parts[0]}")
+        running, footnotes = _without_bodies(_clean_page(text, layout), markers)
+        parts = split_sentences(_split_footnote_bodies(running, markers))
+        if units and parts and not units[-1][2].endswith(_SENTENCE_END) and parts[0][:1].islower():
+            page, _, previous = units[-1]
+            units[-1] = (page, number, f"{previous} {parts[0]}")
             parts = parts[1:]
-        units.extend((number, part) for part in parts)
+        units.extend(notes)
+        notes = []
+        units.extend((number, number, part) for part in parts)
+        notes = [
+            (number, number, part)
+            for part in split_sentences(_split_footnote_bodies(footnotes, markers))
+        ]
+    units.extend(notes)
     result = []
-    for page, text in units:
+    for page, last, text in units:
         words = _words(text)
         if words:
-            result.append(Sentence(page, normalize_whitespace(text), words))
+            result.append(
+                Sentence(page, normalize_whitespace(text), words, last if last != page else None)
+            )
     return result
 
 
@@ -504,7 +558,25 @@ def _cover_label(unit: Sentence, other_cover: frozenset[str]) -> bool:
 
 
 def _pages(units: Sequence[Sentence]) -> tuple[int, ...]:
-    return tuple(sorted({unit.page for unit in units if unit.page is not None}))
+    ends = {page for unit in units for page in (unit.page, unit.last_page)}
+    return tuple(sorted(page for page in ends if page is not None))
+
+
+def _abbreviated(words: Sequence[str], terms: Mapping[str, str]) -> str:
+    """The words with each defined term written as its abbreviation, without spaces."""
+    text = f" {' '.join(words)} "
+    for term, short in terms.items():
+        text = text.replace(f" {term} ", f" {short} ").replace(f" {term}s ", f" {short}s ")
+    # "medical device software (MDSW)" says the same as "MDSW".
+    text = re.sub(r" (\w+)( \1)+(?= )", r" \1", text)
+    return text.replace(" ", "")
+
+
+def _defined_terms(*editions: Sequence[Sentence]) -> dict[str, str]:
+    """Terms either edition defines an abbreviation for, longest first."""
+    found = abbreviations("\n".join(unit.text for units in editions for unit in units))
+    terms = {" ".join(_words(term)): short.casefold() for short, term in found.items()}
+    return dict(sorted(terms.items(), key=lambda item: -len(item[0])))
 
 
 def _grouped(kind: ChangeKind, units: Sequence[Sentence]) -> list[Change]:
@@ -578,6 +650,44 @@ def _pair(
     return [(old[i], new[j], score) for i, j, score in pairs], removed, added, out_of_time
 
 
+def _pair_elsewhere(
+    removed: Sequence[Sequence[Sentence]], added: Sequence[Sequence[Sentence]], deadline: float
+) -> tuple[list[tuple[Sentence, Sentence, float]], bool]:
+    """Pairs removed and added sentences of different places that are clearly the same passage.
+    Only sentences that share a few uncommon words are compared in full."""
+    old = [unit for block in removed for unit in block if len(unit.words) >= MOVED_MIN_WORDS]
+    new = [unit for block in added for unit in block if len(unit.words) >= MOVED_MIN_WORDS]
+    where: dict[str, list[int]] = {}
+    for j, unit in enumerate(new):
+        for word in set(unit.words):
+            where.setdefault(word, []).append(j)
+    limit = max(UNCOMMON_IN, len(new) // 100)
+    found: list[tuple[float, int, int]] = []
+    for i, a in enumerate(old):
+        if time.monotonic() > deadline:
+            return [], True
+        shared = Counter(
+            j for word in set(a.words) if len(hits := where.get(word, [])) <= limit for j in hits
+        )
+        for j, count in shared.items():
+            if count < UNCOMMON_SHARED:
+                continue
+            matcher = SequenceMatcher(None, a.words, new[j].words, autojunk=False)
+            if matcher.quick_ratio() >= MOVED_SIMILARITY:
+                ratio = matcher.ratio()
+                if ratio >= MOVED_SIMILARITY:
+                    found.append((ratio, i, j))
+    pairs: list[tuple[Sentence, Sentence, float]] = []
+    used_old: set[int] = set()
+    used_new: set[int] = set()
+    for score, i, j in sorted(found, key=lambda item: (-item[0], item[1], item[2])):
+        if i not in used_old and j not in used_new:
+            used_old.add(i)
+            used_new.add(j)
+            pairs.append((old[i], new[j], score))
+    return pairs, False
+
+
 def compare(old_pages: Sequence[Page], new_pages: Sequence[Page]) -> Comparison:
     """Compares two editions given as (page number, page text) pairs."""
     old_layout, new_layout = layout_lines(old_pages), layout_lines(new_pages)
@@ -634,20 +744,59 @@ def compare(old_pages: Sequence[Page], new_pages: Sequence[Page]) -> Comparison:
                 kept_blocks.append(kept)
         return kept_blocks
 
+    removed, added = without_moved(removed), without_moved(added)
+    old_text = "".join(_squashed(unit.words) for unit in old_units)
+    new_text = "".join(_squashed(unit.words) for unit in new_units)
+
+    def still_there(unit: Sentence, own: str, other: str) -> bool:
+        """It stands in the other edition as often, inside a longer or between other sentences."""
+        key = _squashed(unit.words)
+        return (
+            len(unit.words) >= MOVED_MIN_WORDS
+            and key in other
+            and own.count(key) <= other.count(key)
+        )
+
+    def without_resplit(blocks: list[list[Sentence]], own: str, other: str) -> list[list[Sentence]]:
+        nonlocal moved
+        kept_blocks = []
+        for block in blocks:
+            kept = [unit for unit in block if not still_there(unit, own, other)]
+            moved += len(block) - len(kept)
+            if kept:
+                kept_blocks.append(kept)
+        return kept_blocks
+
+    removed = without_resplit(removed, old_text, new_text)
+    added = without_resplit(added, new_text, old_text)
+    # What is left, wherever it stands: a passage that moved and changed is one change.
+    elsewhere, out_of_time = _pair_elsewhere(removed, added, deadline)
+    truncated = truncated or out_of_time
+    modified.extend(elsewhere)
+    taken = {id(unit) for a, b, _ in elsewhere for unit in (a, b)}
+    removed = [[unit for unit in block if id(unit) not in taken] for block in removed]
+    added = [[unit for unit in block if id(unit) not in taken] for block in added]
+
     old_cover = _cover_words(old_units)
     new_cover = _cover_words(new_units)
     old_notes, new_notes = _footnote_numbers(old_units), _footnote_numbers(new_units)
+    terms = _defined_terms(old_units, new_units)
     labels = 0
     changes: list[Change] = []
     for a, b, score in modified:
         if _squashed(a.words) == _squashed(b.words):
             continue
+        if still_there(a, old_text, new_text) and still_there(b, new_text, old_text):
+            moved += 1  # the same words, cut into sentences differently
+            continue
         if _label_only(a, b):
             labels += 1
             continue
-        kind: ChangeKind = (
-            "footnote_number" if _footnotes_only(a, b, old_notes, new_notes) else "modified"
-        )
+        kind: ChangeKind = "modified"
+        if _footnotes_only(a, b, old_notes, new_notes):
+            kind = "footnote_number"
+        elif _abbreviated(a.words, terms) == _abbreviated(b.words, terms):
+            kind = "abbreviation"
         changes.append(
             Change(
                 kind,
@@ -659,11 +808,11 @@ def compare(old_pages: Sequence[Page], new_pages: Sequence[Page]) -> Comparison:
                 signals(a.text, b.text),
             )
         )
-    for block in without_moved(removed):
+    for block in removed:
         kept = [unit for unit in block if not _cover_label(unit, new_cover)]
         labels += len(block) - len(kept)
         changes.extend(_grouped("removed", kept))
-    for block in without_moved(added):
+    for block in added:
         kept = [unit for unit in block if not _cover_label(unit, old_cover)]
         labels += len(block) - len(kept)
         changes.extend(_grouped("added", kept))

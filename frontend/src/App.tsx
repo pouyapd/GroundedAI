@@ -6,6 +6,7 @@ import type { SystemStatus, WhoAmI } from "./api/types";
 import { Banner } from "./components/Banner";
 import { AppContext } from "./context";
 import { AskPage } from "./pages/AskPage";
+import { ComparePage } from "./pages/ComparePage";
 import { DocumentsPage } from "./pages/DocumentsPage";
 import { EvaluationPage } from "./pages/EvaluationPage";
 import { OperationsPage } from "./pages/OperationsPage";
@@ -13,6 +14,7 @@ import { OperationsPage } from "./pages/OperationsPage";
 const TABS = [
   { id: "ask", label: "Ask" },
   { id: "documents", label: "Documents" },
+  { id: "compare", label: "Compare" },
   { id: "evaluation", label: "Evaluation" },
   { id: "operations", label: "Operations" },
 ] as const;
@@ -138,7 +140,7 @@ export function App({ api: injected }: { api?: Api }) {
             <small>grounded answers with checked citations</small>
           </div>
           <nav className="tabs" aria-label="Sections">
-            {TABS.map((item) => (
+            {TABS.filter((item) => item.id !== "compare" || api.compareEditions).map((item) => (
               <button
                 key={item.id}
                 type="button"
@@ -204,6 +206,14 @@ export function App({ api: injected }: { api?: Api }) {
           <AskPage key={demoVersion} active={tab === "ask"} />
         </div>
         {tab === "documents" ? <DocumentsPage key={demoVersion} /> : null}
+        {api.compareEditions ? (
+          // Stays mounted like Ask, so a comparison survives a look at another tab.
+          <div className="page" hidden={tab !== "compare"}>
+            <ComparePage key={demoVersion} active={tab === "compare"} />
+          </div>
+        ) : tab === "compare" ? (
+          <p>Comparing editions needs a GroundedAI server; this demo does not include it.</p>
+        ) : null}
         {tab === "evaluation" ? <EvaluationPage /> : null}
         {tab === "operations" ? <OperationsPage /> : null}
       </main>

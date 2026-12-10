@@ -2,12 +2,23 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { findRecorded, findRecording, StaticDemoApi, type RecordedAnswers } from "../api/demo";
 import type { AnswerResponse, DocumentOut, RetrievalMode } from "../api/types";
+import { AnswerHistory } from "../components/AnswerHistory";
 import { AnswerView } from "../components/AnswerView";
 import { ErrorBanner } from "../components/ErrorBanner";
 import { Loading } from "../components/Banner";
 import type { BrowserApi } from "../browser/BrowserApi";
 import { DemoPanel } from "../browser/DemoPanel";
 import { useApp } from "../context";
+import {
+  clearAnswers,
+  keepsAnswers,
+  loadAnswers,
+  saveAnswers,
+  setKeepsAnswers,
+  type AskedWith,
+  type SavedAnswer,
+} from "../lib/answerHistory";
+import { formatDate } from "../lib/format";
 
 export const MODES: { value: RetrievalMode; label: string; description: string }[] = [
   {
@@ -39,23 +50,12 @@ const BROWSER_EXAMPLES: { question: string; file: string; label: string }[] = [
   { question: "How many items can members borrow?", file: "orchard-library-rules.pdf", label: "Library rules" },
 ];
 
-/** The settings a displayed answer was produced with. */
-interface AskedWith {
-  question: string;
-  mode: RetrievalMode;
-  topK: number;
-  diagnostics: boolean;
-  /** "all", or the id of the one document searched. */
-  scope: string;
-  scopeLabel: string;
-}
-
 export function modeLabel(mode: RetrievalMode): string {
   return MODES.find((item) => item.value === mode)?.label ?? mode;
 }
 
 export function AskPage({ active = true }: { active?: boolean }) {
-  const { api, status, askScope, setAskScope: setScope } = useApp();
+  const { api, status, whoami, askScope, setAskScope: setScope } = useApp();
   const browserApi = api.mode === "browser" ? (api as BrowserApi) : null;
   const [question, setQuestion] = useState("");
   const [mode, setMode] = useState<RetrievalMode>("hybrid");
@@ -68,6 +68,38 @@ export function AskPage({ active = true }: { active?: boolean }) {
   const [recorded, setRecorded] = useState<RecordedAnswers | null>(null);
   const [readyDocs, setReadyDocs] = useState<DocumentOut[] | null>(null);
   const latestRequest = useRef(0);
+  // A server's answers can be reopened after a reload. The demos hold their documents only in
+  // the page, so an old answer there would quote files that are gone.
+  const tenant = api.mode === "live" ? (whoami?.tenant ?? null) : null;
+  const [history, setHistory] = useState<{ tenant: string | null; items: SavedAnswer[] }>({ tenant: null, items: [] });
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [reopened, setReopened] = useState(false);
+  const [keep, setKeep] = useState(keepsAnswers);
+  if (history.tenant !== tenant) {
+    // Another workspace: its own list, and no answer of the previous one on screen.
+    setHistory({ tenant, items: tenant ? loadAnswers(tenant) : [] });
+    if (history.tenant !== null) {
+      setResponse(null);
+      setAsked(null);
+      setOpenId(null);
+    }
+  }
+
+  // The stored list is the current one: an answer can arrive after others were added or cleared.
+  function remember(change: (items: SavedAnswer[]) => SavedAnswer[]) {
+    if (tenant) setHistory({ tenant, items: saveAnswers(tenant, change(loadAnswers(tenant))) });
+  }
+
+  function reopen(item: SavedAnswer) {
+    latestRequest.current += 1; // a question still running must not replace it
+    setLoading(false);
+    setError(null);
+    setQuestion(item.asked.question);
+    setAsked(item.asked);
+    setResponse(item.response);
+    setOpenId(item.id);
+    setReopened(true);
+  }
 
   const isDemo = api instanceof StaticDemoApi;
 
@@ -131,6 +163,8 @@ export function AskPage({ active = true }: { active?: boolean }) {
     setLoading(true);
     setError(null);
     setResponse(null);
+    setOpenId(null);
+    setReopened(false);
     setAsked(settings);
     try {
       const result = await api.query({
@@ -140,7 +174,15 @@ export function AskPage({ active = true }: { active?: boolean }) {
         include_diagnostics: diagnostics,
         ...(askedScope === "all" ? {} : { document_ids: [askedScope] }),
       });
-      if (requestId === latestRequest.current) setResponse(result);
+      if (requestId === latestRequest.current) {
+        const id = `${Date.now()}-${requestId}`;
+        setResponse(result);
+        setOpenId(id);
+        remember((items) => [
+          { id, at: new Date().toISOString(), asked: settings, response: result, reviews: {}, reviewer: "" },
+          ...items,
+        ]);
+      }
     } catch (caught) {
       if (requestId === latestRequest.current) setError(caught);
     } finally {
@@ -163,6 +205,7 @@ export function AskPage({ active = true }: { active?: boolean }) {
     asked !== null &&
     !loading &&
     (asked.mode !== mode || asked.topK !== topK || asked.diagnostics !== diagnostics || asked.scope !== scope);
+  const openAnswer = history.items.find((item) => item.id === openId);
   const recordedItem = isDemo && recorded && asked ? findRecorded(recorded, asked.question) : undefined;
   const recording = recordedItem && asked ? findRecording(recordedItem, asked.mode, asked.topK) : undefined;
 
@@ -358,6 +401,9 @@ export function AskPage({ active = true }: { active?: boolean }) {
       {response && asked && !isDemo ? (
         <p className="small secondary" style={{ margin: 0 }}>
           Searched {asked.scopeLabel}.
+          {reopened && openAnswer
+            ? ` Answer of ${formatDate(openAnswer.at)}, shown as it was given; the documents may have changed since.`
+            : ""}
         </p>
       ) : null}
       {response && asked ? (
@@ -367,7 +413,36 @@ export function AskPage({ active = true }: { active?: boolean }) {
           recordedNote={isDemo && recorded ? `${recorded.note} Recorded ${recorded.recorded_at}.` : undefined}
           expected={recordedItem?.expected}
           keyFactRecall={recording?.key_fact_recall ?? null}
-          record={isDemo ? undefined : { question: asked.question, scope: asked.scopeLabel }}
+          record={
+            isDemo
+              ? undefined
+              : {
+                  question: asked.question,
+                  scope: asked.scopeLabel,
+                  saved: openAnswer,
+                  onReview: (reviews, reviewer) =>
+                    remember((items) =>
+                      items.map((item) => (item.id === openId ? { ...item, reviews, reviewer } : item)),
+                    ),
+                }
+          }
+          key={openId ?? "new"}
+        />
+      ) : null}
+      {tenant && !loading ? (
+        <AnswerHistory
+          answers={history.items}
+          openId={openId}
+          keep={keep}
+          onOpen={reopen}
+          onKeep={(value) => {
+            setKeep(value);
+            setKeepsAnswers(tenant, value, history.items);
+          }}
+          onClear={() => {
+            clearAnswers(tenant);
+            setHistory({ tenant, items: [] });
+          }}
         />
       ) : null}
     </>

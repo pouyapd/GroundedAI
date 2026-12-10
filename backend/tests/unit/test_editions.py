@@ -254,3 +254,57 @@ def test_a_footnote_body_under_a_table_is_its_own_sentence() -> None:
     ]
     kinds = [(change.kind, change.new_text) for change in compare(old, new).changes]
     assert kinds == [("footnote_number", "37 Annex III and IV are not relevant.")]
+
+
+# --- passages that moved, were split or abbreviated (2026-12-10) -----------------------------
+
+
+def _filler(n: int) -> str:
+    return f"Clause {n} describes the widget of series {n} and its storage in room {n}."
+
+
+def test_footnotes_between_two_pages_do_not_cut_the_sentence() -> None:
+    old = [(1, "Widgets are devices¹ that shall be stored in a dry and\n1\nArticle 2 of the rule."),
+           (2, "dark place for at most 15 days. They are then destroyed.")]  # fmt: skip
+    new = [(1, "Widgets are devices¹ that shall be stored in a dry and dark place for at most 10 "
+               "days. They are then destroyed.\n1\nArticle 2 of the rule.")]  # fmt: skip
+    result = compare(old, new)
+    assert [change.kind for change in result.changes] == ["modified"]
+    change = result.changes[0]
+    assert change.old_text.endswith("for at most 15 days.")
+    assert "Article 2" not in change.old_text
+    assert change.old_pages == (1, 2)  # the sentence runs over both pages
+    assert "figures: 15 -> 10" in change.signals
+
+
+def test_a_passage_that_moved_and_changed_is_one_change() -> None:
+    limit = "Reports of serious incidents shall reach the competent authority within {} days."
+    filler = [_filler(n) for n in range(12)]
+    old = [(1, " ".join([limit.format(15), *filler]))]
+    new = [(1, " ".join([*filler, limit.format(10)]))]
+    result = compare(old, new)
+    assert [change.kind for change in result.changes] == ["modified"]
+    assert "figures: 15 -> 10" in result.changes[0].signals
+
+
+def test_a_sentence_joined_to_another_is_not_a_change_but_a_deleted_repeat_is() -> None:
+    sentence = "The manufacturer shall keep the technical file for ten years"
+    old = [(1, f"{sentence}. {_filler(1)}")]
+    joined = [(1, f"{sentence}; {_filler(1)}")]
+    assert not [c for c in compare(old, joined).changes if sentence in c.old_text + c.new_text]
+    twice = [(1, f"{sentence}. {_filler(1)} {sentence}. {_filler(2)}")]
+    once = [(1, f"{sentence}. {_filler(1)} {_filler(2)}")]
+    removed = [c for c in compare(twice, once).changes if c.kind == "removed"]
+    assert len(removed) == 1
+
+
+def test_a_term_written_as_its_abbreviation_is_listed_apart_unless_more_changed() -> None:
+    intro = "Medical Device Software (MDSW) is software with a medical purpose of its own."
+    old = [(1, f"{intro} The medical device software shall be checked every 12 months. "
+               "The medical device software is listed in the register of widgets.")]  # fmt: skip
+    new = [(1, f"{intro} The MDSW shall be checked every 6 months. "
+               "The MDSW is listed in the register of widgets.")]  # fmt: skip
+    result = compare(old, new)
+    assert sorted(change.kind for change in result.changes) == ["abbreviation", "modified"]
+    changed = next(change for change in result.changes if change.kind == "modified")
+    assert "figures: 12 -> 6" in changed.signals

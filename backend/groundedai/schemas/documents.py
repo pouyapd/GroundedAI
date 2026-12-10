@@ -151,12 +151,19 @@ class ComparedDocumentOut(BaseModel):
     filename: str
     sha256: str
     pages: int
+    pages_without_text: list[int] = Field(
+        default_factory=list,
+        description="Pages that gave no text (scanned without OCR, a figure or blank): nothing on "
+        "them was compared",
+    )
 
 
 class EditionChangeOut(BaseModel):
-    kind: Literal["added", "removed", "modified", "footnote_number"] = Field(
+    kind: Literal["added", "removed", "modified", "footnote_number", "abbreviation"] = Field(
         description="footnote_number: the wordings differ only in footnote numbers (the "
-        "footnotes were renumbered); listed apart, as they rarely change the meaning"
+        "footnotes were renumbered); abbreviation: only a term is written as the abbreviation "
+        "the document defines for it, or the other way round. Both are listed apart, as they "
+        "rarely change the meaning"
     )
     old_text: str = Field(description="Text of the earlier edition (empty when added)")
     new_text: str = Field(description="Text of the later edition (empty when removed)")
@@ -173,7 +180,7 @@ class EditionComparisonOut(BaseModel):
     old_document: ComparedDocumentOut
     new_document: ComparedDocumentOut
     counts: dict[str, int] = Field(
-        description="Changes by kind: added, removed, modified, footnote_number"
+        description="Changes by kind: added, removed, modified, footnote_number, abbreviation"
     )
     unchanged_sentences: int
     moved_sentences: int = Field(description="Sentences that only moved (not listed as changes)")

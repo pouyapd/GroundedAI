@@ -516,10 +516,12 @@ export interface ComparedDocument {
   filename: string;
   sha256: string;
   pages: number;
+  /** Pages that gave no text: nothing on them was compared (added 2026-12-10). */
+  pages_without_text?: number[];
 }
 
 export interface EditionChange {
-  kind: "added" | "removed" | "modified" | "footnote_number";
+  kind: "added" | "removed" | "modified" | "footnote_number" | "abbreviation";
   old_text: string;
   new_text: string;
   old_pages: number[];
