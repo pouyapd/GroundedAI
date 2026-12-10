@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { compareWithExpected, type RecordedExpectation } from "../api/demo";
 import type { AnswerResponse, RetrievalMode } from "../api/types";
 import { formatMs } from "../lib/format";
+import { quotedStatements, quotePage } from "../lib/quotedAnswer";
 import { AnswerStatusBadge, Badge, SupportBadge, VerificationBadges } from "./Badge";
 import { Banner } from "./Banner";
 import { CitedText } from "./CitedText";
@@ -10,6 +11,7 @@ import { ClaimCheck } from "./ClaimCheck";
 import { CheckSummary } from "./CheckSummary";
 import { Disagreements } from "./Disagreements";
 import { EvidenceRecordPanel, type EvidenceRecordInput } from "./EvidenceRecordPanel";
+import { QuotedAnswer } from "./QuotedAnswer";
 import { SourceCard } from "./SourceCard";
 
 const MODE_NAMES: Record<RetrievalMode, string> = { hybrid: "Hybrid", lexical: "Lexical (BM25)", dense: "Dense" };
@@ -81,6 +83,7 @@ export function AnswerView({
 }) {
   const [highlighted, setHighlighted] = useState<string | null>(null);
   const validLabels = useMemo(() => new Set(response.citation_check.valid), [response]);
+  const quotes = useMemo(() => quotedStatements(response), [response]);
   const claims = response.claims ?? [];
   const conflicts = response.conflicts ?? [];
   const verification = response.verification ?? null;
@@ -115,7 +118,11 @@ export function AnswerView({
       ) : null}
 
       {response.status === "answered" && response.answer ? (
-        <CitedText text={response.answer} validLabels={validLabels} onCite={showCite} />
+        quotes ? (
+          <QuotedAnswer statements={quotes} onCite={showCite} />
+        ) : (
+          <CitedText text={response.answer} validLabels={validLabels} onCite={showCite} />
+        )
       ) : null}
       {response.status === "insufficient_evidence" && response.refusal ? (
         <div className="refusal">
@@ -196,7 +203,14 @@ export function AnswerView({
       <CheckSummary response={response} />
 
       {verification && claims.length > 0 ? (
-        <ClaimCheck claims={claims} verification={verification} onCite={showCite} meaning={response.meaning} />
+        <ClaimCheck
+          claims={claims}
+          verification={verification}
+          onCite={showCite}
+          meaning={response.meaning}
+          // The answer already shows its quotes; the check is opened when it found something.
+          initiallyOpen={!quotes || verification.supported < verification.claims}
+        />
       ) : null}
 
       {response.sentences.length > 0 ? (
@@ -234,7 +248,12 @@ export function AnswerView({
           <h3>{verification ? "Passages used as evidence" : "Cited sources"}</h3>
           <div className="source-list">
             {cited.map((source) => (
-              <SourceCard key={source.label} source={source} highlighted={highlighted === source.label} />
+              <SourceCard
+                key={source.label}
+                source={source}
+                page={quotePage(response, source.label)}
+                highlighted={highlighted === source.label}
+              />
             ))}
           </div>
         </div>

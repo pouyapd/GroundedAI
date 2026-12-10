@@ -26,6 +26,20 @@ LIST_ITEM_RE = re.compile(r"^[•▪◦·‣–\-*]\s|^\(?(?:[a-z]|[ivx]{1,4}|\d
 _SENTENCE_END = (".", "!", "?", '."', ".”", ".)")
 
 
+# The text of a footnote at the end of a page ("22 This section should be considered ...").
+_FOOTNOTE_RE = re.compile(r"^\d{1,3}\s+[A-Z‘“\"(]")
+
+
+def is_footnote(sentence: str) -> bool:
+    """A footnote's text, which stands between a list and its items when a page ends there."""
+    return bool(_FOOTNOTE_RE.match(sentence))
+
+
+def only_footnotes(text: str) -> bool:
+    sentences = split_sentences(text)
+    return bool(sentences) and is_footnote(sentences[0]) and not any(map(is_list_item, sentences))
+
+
 def is_list_item(sentence: str) -> bool:
     return bool(LIST_ITEM_RE.match(sentence)) or sentence.rstrip().endswith((";", "; and", "; or"))
 
@@ -69,9 +83,27 @@ def _backward_length(text: str, before: str) -> int:
                 start, offset = offset + span[0], offset + span[1]
             length = len(before) - start
             return length if start >= 0 and length <= MAX_BACKWARD_CHARS else 0
-        if not is_list_item(sentence):
+        if not (is_list_item(sentence) or is_footnote(sentence)):
             return 0
     return 0
+
+
+def joined(first: RetrievedChunk, second: RetrievedChunk) -> RetrievedChunk:
+    """Two chunks that follow each other, as one."""
+    overlap = max(0, first.char_end - second.char_start)
+    gap = "\n" * max(0, second.char_start - first.char_end)
+    breaks = [list(item) for item in first.page_breaks or []]
+    shift = second.char_start - first.char_start
+    if second.page_start is not None and second.page_start != first.page_end:
+        breaks.append([shift, second.page_start])
+    breaks.extend([int(offset) + shift, int(page)] for offset, page in second.page_breaks or [])
+    return replace(
+        first,
+        text=f"{first.text}{gap}{second.text[overlap:]}",
+        char_end=second.char_end,
+        page_end=second.page_end,
+        page_breaks=breaks or None,
+    )
 
 
 def complete_passage(

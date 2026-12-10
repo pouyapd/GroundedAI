@@ -61,7 +61,7 @@ from groundedai.retrieval.parts import (
     question_parts,
     same_statement,
 )
-from groundedai.retrieval.passages import is_list_item
+from groundedai.retrieval.passages import is_footnote, is_list_item
 from groundedai.retrieval.references import without_references
 
 # (question, sentences) -> one raw score (a logit) per sentence.
@@ -213,7 +213,11 @@ def _intro_before(sentences: Sequence[str], index: int) -> int | None:
         candidate = sentences[back].rstrip()
         if candidate.endswith(":"):
             return back
-        if not (_BULLET_START_RE.match(candidate) or candidate.endswith((";", ","))):
+        if not (
+            _BULLET_START_RE.match(candidate)
+            or candidate.endswith((";", ","))
+            or is_footnote(candidate)
+        ):
             return None
     return None
 
@@ -235,6 +239,9 @@ def list_intro(sentences: Sequence[str], index: int) -> tuple[int, ...]:
             return (outer, inner)
         if not is_list_item(sentences[inner - 1]):
             return (inner - 1, inner)
+    if inner and is_list_item(sentences[inner]):
+        # A list within a list: "new user interface, such as:" below "Significant change:".
+        return (*list_intro(sentences, inner), inner)
     return (inner,)
 
 

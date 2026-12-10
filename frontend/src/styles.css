@@ -1389,3 +1389,59 @@ th.num {
 .history-item[aria-current="true"] {
   background: var(--surface-2);
 }
+
+/* Quote-only answers: each quoted passage with its document and page */
+.quoted-answer {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+
+.quoted-answer blockquote {
+  margin: 0;
+  padding: 2px 0 2px 16px;
+  border-left: 3px solid var(--accent);
+  font-size: 1.08rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.quoted-answer blockquote p {
+  margin: 0;
+}
+
+.quoted-answer blockquote ul {
+  margin: 4px 0;
+  padding-left: 20px;
+}
+
+.quoted-answer blockquote * + p {
+  margin-top: 6px;
+}
+
+.quoted-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin: 6px 0 0;
+  padding-left: 19px;
+  font-size: 0.85rem;
+  color: var(--text-2);
+}
+
+.source-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.search-settings {
+  margin-top: 12px;
+}
+
+.search-settings summary {
+  font-size: 0.85rem;
+}

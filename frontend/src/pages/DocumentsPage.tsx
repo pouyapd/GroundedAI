@@ -7,6 +7,7 @@ import { Banner, EmptyState, Loading } from "../components/Banner";
 import { ErrorBanner } from "../components/ErrorBanner";
 import { differenceText, ReindexPanel } from "../components/ReindexPanel";
 import { useApp } from "../context";
+import { openDocument } from "../lib/files";
 import { formatBytes, formatDate, pageList, pageRange } from "../lib/format";
 
 const PAGE_SIZE = 20;
@@ -276,10 +277,8 @@ export function DocumentsPage() {
         {page && page.total === 0 ? (
           <EmptyState title="No documents yet">
             <p className="small">
-              Upload a file above (two small sample PDFs are in the repository&apos;s <code>examples/</code> folder), or
-              index the sample corpus from a terminal:
-              <br />
-              <code>groundedai ingest evaluation/datasets/groundedai-synthetic-v1/corpus/*</code>
+              Upload the documents you work with, for example a regulation and the guidance on it. With two editions of
+              one document, the Compare page lists what changed between them.
             </p>
           </EmptyState>
         ) : null}
@@ -310,6 +309,7 @@ export function DocumentsPage() {
                     onMoreChunks={() => void moreChunks()}
                     onToggleChunks={() => void toggleChunks(doc.id)}
                     onAsk={() => askAbout(doc.id)}
+                    onOpen={api.documentFile ? () => void act(() => openDocument(api, doc.id, null)) : undefined}
                     onReingest={() => void act(() => api.reingestDocument(doc.id))}
                     onDelete={() => {
                       if (window.confirm(`Delete "${doc.title}" and its chunks?`)) void act(() => api.deleteDocument(doc.id));
@@ -346,6 +346,7 @@ function DocumentRow({
   onMoreChunks,
   onToggleChunks,
   onAsk,
+  onOpen,
   onReingest,
   onDelete,
 }: {
@@ -356,6 +357,8 @@ function DocumentRow({
   onMoreChunks: () => void;
   onToggleChunks: () => void;
   onAsk: () => void;
+  /** Absent when the deployment does not hand out originals. */
+  onOpen?: () => void;
   onReingest: () => void;
   onDelete: () => void;
 }) {
@@ -365,7 +368,15 @@ function DocumentRow({
       <tr>
         <td>
           <div style={{ fontWeight: 600 }}>{doc.title}</div>
-          <div className="small muted">{doc.filename}</div>
+          <div className="small muted">
+            {onOpen && doc.source_stored !== false ? (
+              <button type="button" className="btn-link" onClick={onOpen} aria-label={`Open ${doc.filename}`}>
+                {doc.filename}
+              </button>
+            ) : (
+              doc.filename
+            )}
+          </div>
           {doc.index_differences && doc.index_differences.length > 0 ? (
             <div className="small" style={{ color: "var(--warning-ink)" }}>
               Indexed with older settings: {doc.index_differences.map(differenceText).join("; ")}

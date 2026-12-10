@@ -277,9 +277,7 @@ function ModeBanners({
     return (
       <Banner tone="info" title="Quote-only mode (not an LLM)">
         Every answer is made of sentences copied word for word from the documents, with their page. Nothing is
-        paraphrased or generated. To use a local language model instead, set{" "}
-        <code>GROUNDEDAI_GENERATION_PROVIDER=ollama</code> or <code>huggingface-local</code> (see README, “Local
-        inference”).
+        paraphrased or generated.
       </Banner>
     );
   }

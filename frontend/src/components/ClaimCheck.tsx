@@ -50,15 +50,17 @@ export function ClaimCheck({
   verification,
   onCite,
   meaning,
+  initiallyOpen = true,
 }: {
   claims: ClaimOut[];
   verification: VerificationOut;
   onCite: (label: string) => void;
   meaning?: MeaningCheck | null;
+  initiallyOpen?: boolean;
 }) {
   const found = verification.supported + verification.wrong_source + verification.added_source;
   return (
-    <details open style={{ marginTop: 16 }}>
+    <details open={initiallyOpen} style={{ marginTop: 16 }}>
       <summary>
         Claim check ({found} of {verification.claims} statements matched retrieved text)
       </summary>

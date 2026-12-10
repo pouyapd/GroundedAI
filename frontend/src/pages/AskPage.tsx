@@ -67,6 +67,8 @@ export function AskPage({ active = true }: { active?: boolean }) {
   const [asked, setAsked] = useState<AskedWith | null>(null);
   const [recorded, setRecorded] = useState<RecordedAnswers | null>(null);
   const [readyDocs, setReadyDocs] = useState<DocumentOut[] | null>(null);
+  const [waiting, setWaiting] = useState(0); // documents still being read
+  const [refresh, setRefresh] = useState(0);
   const latestRequest = useRef(0);
   // A server's answers can be reopened after a reload. The demos hold their documents only in
   // the page, so an old answer there would quote files that are gone.
@@ -116,7 +118,9 @@ export function AskPage({ active = true }: { active?: boolean }) {
     api
       .listDocuments(0, 100)
       .then((page) => {
-        if (!cancelled) setReadyDocs(page.items.filter((doc) => doc.status === "ready"));
+        if (cancelled) return;
+        setReadyDocs(page.items.filter((doc) => doc.status === "ready"));
+        setWaiting(page.items.filter((doc) => doc.status === "pending" || doc.status === "processing").length);
       })
       .catch(() => {
         // The list only fills the document selector; questions still work without it.
@@ -125,7 +129,14 @@ export function AskPage({ active = true }: { active?: boolean }) {
     return () => {
       cancelled = true;
     };
-  }, [api, active, isDemo]);
+  }, [api, active, isDemo, refresh]);
+
+  // Documents become searchable while the page is open.
+  useEffect(() => {
+    if (!active || waiting === 0) return;
+    const timer = setTimeout(() => setRefresh((value) => value + 1), 3000);
+    return () => clearTimeout(timer);
+  }, [active, waiting, refresh]);
 
   // A selected document that was deleted (or is being re-ingested) falls back to all documents.
   const scopeMissing = askScope !== "all" && readyDocs !== null && !readyDocs.some((doc) => doc.id === askScope);
@@ -226,10 +237,22 @@ export function AskPage({ active = true }: { active?: boolean }) {
 
       {noDocuments ? (
         <div className="notice" role="status">
-          <span>No document is ready to search yet. Upload a PDF, text or Markdown file first.</span>
+          <span>
+            {waiting > 0
+              ? `${waiting} document${waiting === 1 ? " is" : "s are"} still being read. You can ask as soon as the first one is ready.`
+              : "No document is ready to search yet. Upload a PDF, text or Markdown file first."}
+          </span>
           <a className="btn btn-small btn-primary" href="#documents">
             Go to Documents
           </a>
+        </div>
+      ) : null}
+
+      {waiting > 0 && !noDocuments ? (
+        <div className="notice" role="status">
+          <span>
+            {waiting} document{waiting === 1 ? " is" : "s are"} still being read and not searched yet.
+          </span>
         </div>
       ) : null}
 
@@ -240,7 +263,7 @@ export function AskPage({ active = true }: { active?: boolean }) {
             id="question"
             value={question}
             onChange={(event) => setQuestion(event.target.value)}
-            placeholder={isDemo ? "Pick one of the recorded questions below" : "e.g. What is the hotel limit per night?"}
+            placeholder={isDemo ? "Pick one of the recorded questions below" : "e.g. Within how many days must a serious incident be reported?"}
             maxLength={maxChars + 50}
             onKeyDown={(event) => {
               if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) onSubmit(event);
@@ -264,38 +287,6 @@ export function AskPage({ active = true }: { active?: boolean }) {
               </select>
             </div>
           ) : null}
-          <div className="field">
-            <span className="small secondary" id="mode-label">
-              Retrieval
-            </span>
-            <div className="segmented" role="group" aria-labelledby="mode-label">
-              {MODES.map((item) => (
-                <button
-                  key={item.value}
-                  type="button"
-                  aria-pressed={mode === item.value}
-                  title={item.description}
-                  onClick={() => setMode(item.value)}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="field" style={{ minWidth: 100 }}>
-            <label htmlFor="topk">Passages</label>
-            <select id="topk" value={topK} onChange={(event) => setTopK(Number(event.target.value))}>
-              {topKValues.map((value) => (
-                <option key={value} value={value}>
-                  {value}
-                </option>
-              ))}
-            </select>
-          </div>
-          <label className="checkbox">
-            <input type="checkbox" checked={diagnostics} onChange={(event) => setDiagnostics(event.target.checked)} />
-            Retrieval diagnostics
-          </label>
           <button
             type="submit"
             className="btn btn-primary"
@@ -305,19 +296,63 @@ export function AskPage({ active = true }: { active?: boolean }) {
             {loading ? <span className="spinner" /> : null} Ask question
           </button>
         </div>
-        <p className="small secondary" style={{ margin: "8px 0 0" }} id="mode-description">
-          {MODES.find((item) => item.value === mode)?.description} Up to {topK} passages go to the{" "}
-          {status?.generation.is_llm ? "language model" : "answer generator"}.
-          {mode !== "lexical" && status?.embedding.provider === "hashing"
-            ? ` ${browserApi ? "The demo" : "This server"} uses the hashing embedder, which matches words, not meaning.`
-            : ""}
-          {!isDemo && status?.quality === "light"
-            ? ` Ask with the words of the document${browserApi ? "." : ": this server runs in light mode (see Operations)."}`
-            : ""}
-          {isDemo
-            ? " Static demo: each combination of mode and passage count replays a recording made with exactly that setting."
-            : ""}
-        </p>
+        <details className="search-settings" open={isDemo || mode !== "hybrid" || chosenTopK !== null || undefined}>
+          <summary>
+            Search settings{" "}
+            <span className="muted">
+              · {modeLabel(mode)}, {topK} passages
+            </span>
+          </summary>
+          <div className="controls-row" style={{ marginTop: 10 }}>
+            <div className="field">
+              <span className="small secondary" id="mode-label">
+                Retrieval
+              </span>
+              <div className="segmented" role="group" aria-labelledby="mode-label">
+                {MODES.map((item) => (
+                  <button
+                    key={item.value}
+                    type="button"
+                    aria-pressed={mode === item.value}
+                    title={item.description}
+                    onClick={() => setMode(item.value)}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="field" style={{ minWidth: 100 }}>
+              <label htmlFor="topk">Passages</label>
+              <select id="topk" value={topK} onChange={(event) => setTopK(Number(event.target.value))}>
+                {topKValues.map((value) => (
+                  <option key={value} value={value}>
+                    {value}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <label className="checkbox">
+              <input type="checkbox" checked={diagnostics} onChange={(event) => setDiagnostics(event.target.checked)} />
+              Retrieval diagnostics
+            </label>
+          </div>
+          <p className="small secondary" style={{ margin: "8px 0 0" }} id="mode-description">
+            {MODES.find((item) => item.value === mode)?.description} Up to {topK} passages go to the{" "}
+            {status?.generation.is_llm ? "language model" : "answer generator"}.
+            {mode !== "lexical" && status?.embedding.provider === "hashing"
+              ? ` ${browserApi ? "The demo" : "This server"} uses the hashing embedder, which matches words, not meaning.`
+              : ""}
+            {isDemo
+              ? " Static demo: each combination of mode and passage count replays a recording made with exactly that setting."
+              : ""}
+          </p>
+        </details>
+        {!isDemo && status?.quality === "light" ? (
+          <p className="small secondary" style={{ margin: "8px 0 0" }}>
+            Ask with the words of the document{browserApi ? "." : ": this server runs in light mode (see Operations)."}
+          </p>
+        ) : null}
         {browserApi && readyDocs ? (
           <div style={{ marginTop: 16 }}>
             <p className="small secondary" style={{ margin: "0 0 6px" }}>

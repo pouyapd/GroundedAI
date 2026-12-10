@@ -67,7 +67,7 @@ from groundedai.persistence.repositories import (
     QueryEventRepository,
 )
 from groundedai.retrieval.engine import RetrievalEngine
-from groundedai.retrieval.passages import complete_passage
+from groundedai.retrieval.passages import complete_passage, joined, only_footnotes
 from groundedai.retrieval.references import without_references
 from groundedai.retrieval.types import (
     ChunkScores,
@@ -405,7 +405,7 @@ def one_sided_warnings(conflicts: Sequence[ConflictOut]) -> list[str]:
 def complete_passages(session: Session, chunks: Sequence[RetrievedChunk]) -> list[RetrievedChunk]:
     """The chunks, each extended where it cuts a list or a sentence (retrieval.passages)."""
     rows = ChunkRepository(session).neighbours(
-        [(chunk.document_id, chunk.chunk_index) for chunk in chunks]
+        [(chunk.document_id, chunk.chunk_index - back) for chunk in chunks for back in (0, 1)]
     )
 
     def neighbour(chunk: RetrievedChunk, index: int) -> RetrievedChunk | None:
@@ -426,10 +426,16 @@ def complete_passages(session: Session, chunks: Sequence[RetrievedChunk]) -> lis
             page_breaks=row.page_breaks,
         )
 
+    def before(chunk: RetrievedChunk) -> RetrievedChunk | None:
+        previous = neighbour(chunk, chunk.chunk_index - 1)
+        if previous is not None and only_footnotes(previous.text):
+            # The footnotes of a page stand between the list and the rest of its items.
+            earlier = neighbour(chunk, chunk.chunk_index - 2)
+            return joined(earlier, previous) if earlier is not None else previous
+        return previous
+
     return [
-        complete_passage(
-            chunk, neighbour(chunk, chunk.chunk_index - 1), neighbour(chunk, chunk.chunk_index + 1)
-        )
+        complete_passage(chunk, before(chunk), neighbour(chunk, chunk.chunk_index + 1))
         for chunk in chunks
     ]
 

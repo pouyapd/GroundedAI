@@ -6,7 +6,16 @@ import { openDocument } from "../lib/files";
 import { formatScore, pageRange } from "../lib/format";
 import { Badge } from "./Badge";
 
-export function SourceCard({ source, highlighted }: { source: SourceOut; highlighted: boolean }) {
+export function SourceCard({
+  source,
+  highlighted,
+  page = source.page_start,
+}: {
+  source: SourceOut;
+  highlighted: boolean;
+  /** The page of the quote, when the passage runs over several. */
+  page?: number | null;
+}) {
   const [expanded, setExpanded] = useState(false);
   const [openError, setOpenError] = useState<string | null>(null);
   const app = useContext(AppContext);
@@ -16,7 +25,7 @@ export function SourceCard({ source, highlighted }: { source: SourceOut; highlig
     if (!app) return;
     setOpenError(null);
     try {
-      await openDocument(app.api, source.document_id, source.page_start);
+      await openDocument(app.api, source.document_id, page);
     } catch {
       setOpenError("The original file could not be opened.");
     }
@@ -54,7 +63,7 @@ export function SourceCard({ source, highlighted }: { source: SourceOut; highlig
         </button>
         {documentFile ? (
           <button type="button" className="btn-link small" onClick={() => void openAtPage()}>
-            {source.page_start !== null ? `Open the document at p. ${source.page_start}` : "Open the document"}
+            {page !== null ? `Open the document at p. ${page}` : "Open the document"}
           </button>
         ) : null}
       </div>

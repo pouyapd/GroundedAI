@@ -10,6 +10,7 @@ from groundedai.generation.prompts import ABSTAIN_MARKER
 from groundedai.generation.semantic_answer import (
     compose_semantic,
     other_act,
+    list_intro,
     question_parts,
     unnamed_subject,
     words_as_asked,
@@ -486,3 +487,16 @@ def test_the_same_sentence_of_another_edition_is_not_quoted_again() -> None:
 
     assert "[S2]" not in ask(repeated)
     assert "within 10 days [S2]" in ask(changed)
+
+
+def test_an_item_keeps_its_heading_across_a_footnote_and_an_outer_list() -> None:
+    sentences = [
+        "Significant change:",
+        "Examples:",
+        "22 This section should be considered for every kind of software.",
+        "• new operating system;",
+        "• new user interface, such as:",
+        "o keyboard input to touchscreen;",
+    ]
+    assert list_intro(sentences, 3) == (0, 1)
+    assert list_intro(sentences, 5) == (0, 1, 4)

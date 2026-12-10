@@ -8,7 +8,7 @@ import pytest
 
 from groundedai.ingestion.chunking import ChunkingConfig, chunk_pages, join_pages, page_at
 from groundedai.ingestion.parsers import PageText
-from groundedai.retrieval.passages import complete_passage
+from groundedai.retrieval.passages import complete_passage, joined, only_footnotes
 from groundedai.retrieval.references import designation, without_references
 from groundedai.retrieval.types import ChunkScores, RetrievedChunk
 
@@ -122,3 +122,28 @@ def test_the_items_of_a_cut_list_get_the_line_that_introduces_them() -> None:
     # A passage that ends with a complete sentence and starts with one is left alone.
     whole = piece(0, 0, text.index("\nThe following"), 1)
     assert complete_passage(whole, None, second) is whole
+
+
+def test_footnotes_between_a_list_and_its_items_do_not_cut_the_heading_off() -> None:
+    texts = [
+        "Some text.\nSignificant change:\nExamples:",
+        "22 This section is considered for every kind of software.",
+        "• new operating system;\n• new architecture.",
+    ]
+    chunks, start = [], 0
+    for index, text in enumerate(texts):
+        chunks.append(
+            RetrievedChunk(
+                f"d:{index}", "d", "Guide", index, text, start, start + len(text),
+                13 if index == 2 else 12, 13 if index == 2 else 12, ChunkScores(),
+            )
+        )  # fmt: skip
+        start += len(text) + 2
+    assert only_footnotes(texts[1]) and not only_footnotes(texts[2])
+    before = joined(chunks[0], chunks[1])
+    assert before.text == f"{texts[0]}\n\n{texts[1]}"
+    completed = complete_passage(chunks[2], before, None)
+    assert completed.text.startswith("Significant change:\nExamples:")
+    assert (completed.page_start, completed.page_end) == (12, 13)
+    document = "\n\n".join(texts)
+    assert document[completed.char_start : completed.char_end] == completed.text

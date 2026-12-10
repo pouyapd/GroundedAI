@@ -1,6 +1,6 @@
 import { useContext, useState } from "react";
 
-import type { AnswerResponse, DocumentOut } from "../api/types";
+import type { AnswerResponse, DocumentOut, SourceOut } from "../api/types";
 import { AppContext } from "../context";
 import {
   buildEvidenceRecord,
@@ -11,6 +11,7 @@ import {
   type SourceReview,
 } from "../lib/evidenceRecord";
 import { download } from "../lib/files";
+import { quotePage } from "../lib/quotedAnswer";
 
 const STATES = Object.keys(REVIEW_LABELS) as ReviewState[];
 
@@ -83,49 +84,58 @@ export function EvidenceRecordPanel({
   };
 
   if (response.sources.length === 0) return null;
+  const quoted = (source: SourceOut) => source.cited || (source.supports_claims?.length ?? 0) > 0;
+  const used = response.sources.filter(quoted);
+  const others = response.sources.filter((source) => !quoted(source));
+  const reviewRow = (source: SourceOut) => {
+    const review = reviews[source.label] ?? { state: "not_reviewed", note: "" };
+    const page = quotePage(response, source.label);
+    return (
+      <li key={source.label}>
+        <span className="source-label">{source.label}</span>{" "}
+        <span className="small">
+          {source.document_title}
+          {page !== null ? `, p. ${page}` : ""}
+        </span>
+        <div className="review-controls">
+          <label>
+            <span className="sr-only">Review of {source.label}</span>
+            <select
+              value={review.state}
+              onChange={(event) => setReview(source.label, { state: event.target.value as ReviewState })}
+            >
+              {STATES.map((state) => (
+                <option key={state} value={state}>
+                  {REVIEW_LABELS[state]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            <span className="sr-only">Note on {source.label}</span>
+            <input
+              type="text"
+              placeholder="Note (optional)"
+              value={review.note}
+              maxLength={500}
+              onChange={(event) => setReview(source.label, { note: event.target.value })}
+            />
+          </label>
+        </div>
+      </li>
+    );
+  };
   return (
     <section className="evidence-record" aria-labelledby="evidence-record-heading">
       <h3 id="evidence-record-heading">Review and record the evidence</h3>
       <p className="small secondary">{DECISION_SUPPORT_NOTICE}</p>
-      <ul className="review-list">
-        {response.sources.map((source) => {
-          const review = reviews[source.label] ?? { state: "not_reviewed", note: "" };
-          return (
-            <li key={source.label}>
-              <span className="source-label">{source.label}</span>{" "}
-              <span className="small">
-                {source.document_title}
-                {source.page_start !== null ? `, p. ${source.page_start}` : ""}
-              </span>
-              <div className="review-controls">
-                <label>
-                  <span className="sr-only">Review of {source.label}</span>
-                  <select
-                    value={review.state}
-                    onChange={(event) => setReview(source.label, { state: event.target.value as ReviewState })}
-                  >
-                    {STATES.map((state) => (
-                      <option key={state} value={state}>
-                        {REVIEW_LABELS[state]}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  <span className="sr-only">Note on {source.label}</span>
-                  <input
-                    type="text"
-                    placeholder="Note (optional)"
-                    value={review.note}
-                    maxLength={500}
-                    onChange={(event) => setReview(source.label, { note: event.target.value })}
-                  />
-                </label>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+      <ul className="review-list">{(used.length > 0 ? used : response.sources).map(reviewRow)}</ul>
+      {used.length > 0 && others.length > 0 ? (
+        <details open={others.some((source) => reviews[source.label])}>
+          <summary>Other retrieved passages, not quoted ({others.length})</summary>
+          <ul className="review-list">{others.map(reviewRow)}</ul>
+        </details>
+      ) : null}
       <div className="record-actions">
         <label>
           Reviewer{" "}
