@@ -3,8 +3,9 @@
 Pages are joined into one text so that chunks may cross page boundaries; each
 chunk keeps its character span in that text, the first/last page it covers and,
 when it covers several pages, where each later page starts inside the chunk.
-Splitting uses LangChain's ``RecursiveCharacterTextSplitter`` (paragraph, then
-line, then sentence, then word boundaries).
+Splitting uses LangChain's ``RecursiveCharacterTextSplitter``: paragraph, then line, then
+sentence, then word boundaries; with ``boundaries="sentence"``, sentence ends come before line
+breaks, so a chunk does not stop in the middle of a sentence that a PDF wrapped over lines.
 """
 
 from __future__ import annotations
@@ -12,11 +13,17 @@ from __future__ import annotations
 import hashlib
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import TYPE_CHECKING, Literal
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
+if TYPE_CHECKING:
+    from groundedai.core.config import Settings
+
 from groundedai.ingestion.parsers import PageText, PdfEngine
 from groundedai.ingestion.pdf_cleanup import TextCleanup
+
+ChunkBoundaries = Literal["line", "sentence"]
 
 PAGE_SEPARATOR = "\n\n"
 # Between two pages when a sentence runs on from one to the next (text clean-up v2): a single
@@ -71,6 +78,19 @@ class ChunkingConfig:
     text_cleanup: TextCleanup = "v1"
     # Which PDF engine extracted the text (see parsers.PdfEngine).
     pdf_engine: PdfEngine = "pypdf"
+    # Where a chunk may end inside a paragraph ("line": any line break; "sentence": a sentence
+    # end first).
+    boundaries: ChunkBoundaries = "line"
+
+    @classmethod
+    def from_settings(cls, settings: Settings) -> ChunkingConfig:
+        return cls(
+            settings.chunk_size,
+            settings.chunk_overlap,
+            settings.text_cleanup,
+            settings.pdf_engine,
+            settings.chunk_boundaries,
+        )
 
     def as_dict(self) -> dict[str, object]:
         record: dict[str, object] = {
@@ -84,6 +104,8 @@ class ChunkingConfig:
             record["text_cleanup_revision"] = TEXT_CLEANUP_V2_REVISION
         if self.pdf_engine != "pypdf":  # pypdf records stay identical to earlier ones
             record["pdf_engine"] = self.pdf_engine
+        if self.boundaries != "line":  # line records stay identical to earlier ones
+            record["boundaries"] = self.boundaries
         return record
 
 
@@ -151,11 +173,28 @@ def chunk_id_for(document_id: str, index: int) -> str:
     return f"{document_id}:{index:04d}"
 
 
+_LINE_SEPARATORS = ["\n\n", "\n", ". ", "? ", "! ", "; ", ", ", " ", ""]
+# Regular expressions: a line that ends a sentence, a sentence end inside a line (before a
+# capital, a digit or a bullet), a clause end, then any line break, comma or space.
+_SENTENCE_SEPARATORS = [
+    r"\n\n",
+    r"(?<=[.!?;:])\n",
+    r"(?<=[.!?])[ \n](?=[\"'“(\[]?[A-Z0-9•])",
+    r"(?<=[;:])[ \n]",
+    r"\n",
+    r"(?<=,) ",
+    r" ",
+    "",
+]
+
+
 def _make_splitter(config: ChunkingConfig) -> RecursiveCharacterTextSplitter:
+    sentence = config.boundaries == "sentence"
     return RecursiveCharacterTextSplitter(
         chunk_size=config.chunk_size,
         chunk_overlap=config.chunk_overlap,
-        separators=["\n\n", "\n", ". ", "? ", "! ", "; ", ", ", " ", ""],
+        separators=_SENTENCE_SEPARATORS if sentence else _LINE_SEPARATORS,
+        is_separator_regex=sentence,
         keep_separator="end",
         strip_whitespace=True,
         add_start_index=True,

@@ -133,3 +133,24 @@ def test_chunks_keep_a_run_on_sentence_and_both_pages() -> None:
     chunks = chunk_pages(pages, ChunkingConfig(chunk_size=400, chunk_overlap=0, text_cleanup="v2"))
     assert len(chunks) == 1
     assert (chunks[0].page_start, chunks[0].page_end) == (1, 2)
+
+
+def test_sentence_boundaries_end_chunks_at_sentence_ends() -> None:
+    # PDF text breaks lines in mid-sentence; with "line" boundaries a chunk often stops there
+    # and an extractive answer quotes half a sentence (dev d032).
+    lines = []
+    for i in range(60):
+        lines.append(f"Requirement {i} applies to every device of the kind described in")
+        lines.append(f"section {i} of this guidance, unless the notified body agrees otherwise.")
+    pages = [PageText(1, "\n".join(lines))]
+    for boundaries, minimum in (("line", 0.0), ("sentence", 0.9)):
+        chunks = chunk_pages(pages, ChunkingConfig(400, 60, boundaries=boundaries))
+        ends = [chunk.text.rstrip().endswith(".") for chunk in chunks[:-1]]
+        assert sum(ends) / len(ends) >= minimum
+    sentence_chunks = chunk_pages(pages, ChunkingConfig(400, 60, boundaries="sentence"))
+    assert all(chunk.text.rstrip().endswith(".") for chunk in sentence_chunks)
+    full_text, _ = join_pages(pages)
+    for chunk in sentence_chunks:
+        assert full_text[chunk.char_start : chunk.char_end] == chunk.text
+    assert ChunkingConfig(400, 60, boundaries="sentence").as_dict()["boundaries"] == "sentence"
+    assert "boundaries" not in ChunkingConfig(400, 60).as_dict()

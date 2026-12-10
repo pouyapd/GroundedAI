@@ -17,8 +17,12 @@ reads the question and the sentence together and estimates how well the sentence
   specific identifier the question names (a code with digits such as "C1007" or an acronym in
   capitals such as "SBOM") must be in the passages: a model that reads meaning can still accept
   a passage about a neighbouring code.
-* **Completeness.** As in v4, the items of a list a sentence introduces and a qualifying
-  sentence that follows it ("This, however, is permissible only when ...") are quoted with it.
+* **Completeness.** As in v4, the items of a list a sentence introduces are quoted with it. A
+  sentence that follows and qualifies it (an exception, a condition, "instead", "only when") is
+  quoted too, and a list item is scored and quoted with the line that introduces the list
+  ("Significant change: change of the design that alter:"), which says what the item is.
+* **Statements first.** Headings, title lines and other fragments without sentence punctuation
+  read as on-topic to the model but answer nothing; they are scored lower than sentences.
 
 The answer is still made only of verbatim sentences from the passages, each cited.
 """
@@ -51,8 +55,21 @@ _CONDITION_RE = re.compile(
     r"(?:however|only|not)\b)",
     re.IGNORECASE,
 )
+# A following sentence that limits or replaces what was said is carried with it.
+_QUALIFIER_RE = re.compile(
+    r"\b(?:however|unless|except|exception|instead|only (?:if|when|where|in cases)|provided "
+    r"that|does not apply|do not apply|shall not apply)\b",
+    re.IGNORECASE,
+)
+_BULLET_START_RE = re.compile(r"^[•▪◦·\-*]\s|^\(?[a-z0-9]{1,3}\)\s")
+_TERMINAL = (".", "!", "?", ";", ":", ")", '"', "”", "'", "’")
 CARRY_CHARS = 500
 CARRY_ITEMS = 6
+QUALIFIER_MAX_CHARS = 400
+LIST_LOOKBACK = 12
+# Subtracted from the score of a fragment (no sentence punctuation at the end, or mostly the
+# words of the document title), so a sentence that answers ranks first when there is one.
+FRAGMENT_PENALTY = 0.3
 
 
 @dataclass(frozen=True, slots=True)
@@ -61,6 +78,13 @@ class _Candidate:
     index: int
     label: str
     text: str
+    # The sentence that introduces the list this candidate is an item of, if any.
+    intro: str = ""
+    fragment: bool = False
+
+    @property
+    def scored_text(self) -> str:
+        return f"{self.intro} {self.text}" if self.intro else self.text
 
 
 def sigmoid(value: float) -> float:
@@ -101,6 +125,35 @@ def missing_identifiers(question: str, titles: Sequence[str], bodies: Sequence[s
     ]
 
 
+def list_intro(sentences: Sequence[str], index: int) -> str:
+    """The sentence ending in ":" that introduces the list ``sentences[index]`` belongs to, or
+    "" when it is not a list item. Items are bullets or end in ";" or ","; the walk back stops
+    at running text."""
+    text = sentences[index].rstrip()
+    previous = sentences[index - 1].rstrip() if index else ""
+    is_item = (
+        bool(_BULLET_START_RE.match(text)) or text.endswith((";", ",")) or (previous.endswith(":"))
+    )
+    if not is_item:
+        return ""
+    for back in range(index - 1, max(-1, index - 1 - LIST_LOOKBACK), -1):
+        candidate = sentences[back].rstrip()
+        if candidate.endswith(":"):
+            return candidate
+        if not (_BULLET_START_RE.match(candidate) or candidate.endswith((";", ","))):
+            return ""
+    return ""
+
+
+def is_fragment(text: str, titles: Sequence[str]) -> bool:
+    """A heading, title line or cut-off line rather than a statement."""
+    stripped = text.rstrip()
+    if not stripped.endswith(_TERMINAL):
+        return True
+    words = set(tokenize(stripped))
+    return any(words and len(words & set(tokenize(title))) >= 0.7 * len(words) for title in titles)
+
+
 def _carried(sentences: list[str], index: int) -> list[str]:
     following = [text for text in sentences[index + 1 :] if not looks_like_instruction(text)]
     if sentences[index].rstrip().endswith(":"):
@@ -114,7 +167,14 @@ def _carried(sentences: list[str], index: int) -> list[str]:
             if not text.rstrip().endswith((";", ",", ":")) and len(carried) > 1:
                 break
         return carried
-    if following and _CONDITION_RE.match(following[0].lstrip()):
+    if following and (
+        _CONDITION_RE.match(following[0].lstrip())
+        or (
+            len(following[0]) <= QUALIFIER_MAX_CHARS
+            and _QUALIFIER_RE.search(following[0])
+            and not _BULLET_START_RE.match(following[0])
+        )
+    ):
         return following[:1]
     return []
 
@@ -140,7 +200,14 @@ def compose_semantic(
 
     split = [split_sentences(body) for _, body in sources]
     candidates = [
-        _Candidate(source_index, sentence_index, label, sentence)
+        _Candidate(
+            source_index,
+            sentence_index,
+            label,
+            sentence,
+            list_intro(split[source_index], sentence_index),
+            is_fragment(sentence, titles),
+        )
         for source_index, (label, _) in enumerate(sources)
         for sentence_index, sentence in enumerate(split[source_index])
         if not looks_like_instruction(sentence)
@@ -150,10 +217,13 @@ def compose_semantic(
     if not candidates:
         return f"{ABSTAIN_MARKER}: The sources do not appear to answer this question."
 
-    texts = [candidate.text for candidate in candidates]
+    texts = [candidate.scored_text for candidate in candidates]
     chosen: list[_Candidate] = []
     for part in question_parts(question):
-        scores = [sigmoid(value) for value in scorer(part, texts)]
+        scores = [
+            sigmoid(value) - (FRAGMENT_PENALTY if candidate.fragment else 0.0)
+            for value, candidate in zip(scorer(part, texts), candidates, strict=True)
+        ]
         ranked = sorted(range(len(candidates)), key=lambda i: (-scores[i], i))
         best = scores[ranked[0]]
         if best < min_answer_score:
@@ -171,7 +241,9 @@ def compose_semantic(
     parts: list[str] = []
     seen: set[str] = set()
     for candidate in chosen[: max(max_sentences, len(question_parts(question)))]:
-        for text in [candidate.text, *_carried(split[candidate.source], candidate.index)]:
+        intro = [candidate.intro] if candidate.intro else []
+        carried = _carried(split[candidate.source], candidate.index)
+        for text in [*intro, candidate.text, *carried]:
             key = text.casefold()
             if key in seen:
                 continue

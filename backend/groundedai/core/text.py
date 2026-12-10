@@ -31,8 +31,12 @@ _ABBREVIATION_END_RE = re.compile(
 )
 # A heading on its own line (as PDF text keeps section titles): short, capitalised, without
 # sentence punctuation, followed by a line that starts a sentence. Wrapped lines of running
-# text are longer or end in a connecting word, and stay in their sentence.
-_HEADING_LINE_RE = re.compile(r"(?m)^([A-Z][^\n.!?;:,]{0,58}[^\s.!?;:,])\n(?=[\"'“(\[]?[A-Z0-9])")
+# text are longer or end in a connecting word, and stay in their sentence. A section number
+# ("4.1", "4.1.", "d)") may come first.
+_HEADING_LINE_RE = re.compile(
+    r"(?m)^((?:(?:\d{1,2}(?:\.\d{1,2}){0,3}\.?|[a-z]\))\s+)?"
+    r"[A-Z][^\n.!?;:,]{0,58}[^\s.!?;:,])\n(?=[\"'“(\[]?[A-Z0-9])"
+)
 _HEADING_MAX_WORDS = 8
 _CONNECTING_WORDS = frozenset(
     [
@@ -151,6 +155,9 @@ def _heading_break(match: re.Match[str]) -> str:
     words = line.split()
     if len(words) > _HEADING_MAX_WORDS or words[-1].lower() in _CONNECTING_WORDS:
         return match.group(0)
+    if not line[0].isupper():
+        # A numbered heading also ends what came before it (a link, a table row).
+        return "\n\n" + line + "\n\n"
     return line + "\n\n"
 
 

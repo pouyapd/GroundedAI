@@ -113,3 +113,19 @@ def test_a_short_list_item_is_one_unit_and_ends_before_running_text() -> None:
         "The list is not exhaustive.",
         "It is updated.",
     ]
+
+
+def test_a_numbered_heading_is_split_from_the_text_around_it() -> None:
+    # Regression (dev d011, d060): "4.1 General" and "d) Communication Systems" were quoted as
+    # the start of an answer sentence.
+    assert split_sentences(
+        "4.1 General\nIn order to benefit from the transition, legacy devices may not change."
+    ) == ["4.1 General", "In order to benefit from the transition, legacy devices may not change."]
+    assert split_sentences(
+        "It will be published at https://example.eu/guidance\nd) Communication Systems\n"
+        "The healthcare sector uses communication systems."
+    ) == [
+        "It will be published at https://example.eu/guidance",
+        "d) Communication Systems",
+        "The healthcare sector uses communication systems.",
+    ]
