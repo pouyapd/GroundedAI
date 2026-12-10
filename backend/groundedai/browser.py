@@ -94,6 +94,7 @@ class BrowserDemo:
             _env_file=None,
             data_dir=Path(data_dir),
             generation_provider="extractive-demo",
+            quality="light",  # ONNX Runtime has no build for Pyodide
             pdf_engine="pypdf",  # PDFium has no build for Pyodide
             # requests come only from this page, addressed to BASE_URL; nothing listens on a network
             trusted_hosts=[BASE_HOST],

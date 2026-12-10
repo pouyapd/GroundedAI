@@ -230,14 +230,16 @@ export interface ConflictStatementOut {
   /** Absent in recordings made before 2026-10-14's fix. */
   affirms_requirement?: boolean;
   dates: string[];
-  /** disagreement-v3: the document's edition (label and date), for different_versions. */
+  /** disagreement-v3: the document's edition (label and date), for different_versions and different_wording. */
   edition?: string | null;
+  /** different_wording: the words the other version's sentence does not have. */
+  only_here?: string;
   /** disagreement-v3: the normative word ("SHALL", "SHOULD NOT"). */
   requirement?: string | null;
 }
 
 export interface ConflictOut {
-  kind: "conflict" | "different_dates" | "different_versions";
+  kind: "conflict" | "different_dates" | "different_versions" | "different_wording";
   statements: ConflictStatementOut[];
   explanation: string;
   answer_reports: string[];
@@ -315,6 +317,8 @@ export interface SystemStatus {
   auth_required: boolean;
   /** Several tenants with their own keys and documents (added 2026-12-07). */
   multi_tenant?: boolean;
+  /** "full": search and answers by meaning; "light": by shared words (added 2026-12-10). */
+  quality?: "full" | "light";
   database_backend: string;
   embedding: ComponentStatus;
   generation: ComponentStatus;

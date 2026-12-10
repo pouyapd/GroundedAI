@@ -18,17 +18,9 @@ import numpy as np
 from langchain_core.embeddings import Embeddings
 
 from groundedai.core.errors import ProviderUnavailable
-from groundedai.models.registry import ModelFile, ModelSpec
+from groundedai.models.registry import ModelSpec, file_path, missing_files
 
 BATCH_SIZE = 32
-
-
-def model_dir(models_dir: Path, spec: ModelSpec) -> Path:
-    return models_dir / spec.repo.replace("/", "--") / spec.revision
-
-
-def file_path(models_dir: Path, spec: ModelSpec, file: ModelFile) -> Path:
-    return model_dir(models_dir, spec) / file.path
 
 
 def sha256_of(path: Path) -> str:
@@ -37,15 +29,6 @@ def sha256_of(path: Path) -> str:
         for block in iter(lambda: handle.read(1 << 20), b""):
             digest.update(block)
     return digest.hexdigest()
-
-
-def missing_files(models_dir: Path, spec: ModelSpec) -> list[ModelFile]:
-    return [
-        file
-        for file in spec.files
-        if not file_path(models_dir, spec, file).is_file()
-        or file_path(models_dir, spec, file).stat().st_size != file.size
-    ]
 
 
 class _OnnxModel:

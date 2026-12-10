@@ -9,6 +9,7 @@ load only when a request needs them).
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import replace
 from time import perf_counter
 
 from sqlalchemy.orm import Session
@@ -22,6 +23,7 @@ from groundedai.retrieval.fusion import (
     reciprocal_rank_fusion,
     weighted_score_fusion,
 )
+from groundedai.retrieval.references import without_references
 from groundedai.retrieval.rerank import Reranker
 from groundedai.retrieval.types import (
     ChunkScores,
@@ -53,6 +55,9 @@ class RetrievalEngine:
         warnings: list[str] = []
         candidate_k = max(request.candidate_k, request.top_k)
         document_ids = list(request.document_ids) if request.document_ids else None
+        if request.focus_query:
+            titles = DocumentRepository(session, request.tenant).ready_titles(document_ids)
+            request = replace(request, query=without_references(request.query, titles))
 
         lexical: list[ScoredChunkId] = []
         dense: list[ScoredChunkId] = []

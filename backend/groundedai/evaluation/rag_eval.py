@@ -152,14 +152,16 @@ def score_question(
         "unsupported": statuses.count("unsupported"),
     }
     quotes = pages_ok = pages_known = verbatim = 0
+    starts = {source.label: source.char_start for source in response.sources}
     for claim in response.claims:
         for evidence in claim.evidence:
             located = chunk_index.get(evidence.chunk_id)
             if located is None:
                 continue
             doc_key, chunk_start = located
+            passage_start = starts.get(evidence.label)
             document = pages[doc_key]
-            start = chunk_start + evidence.quote_start
+            start = (chunk_start if passage_start is None else passage_start) + evidence.quote_start
             quotes += 1
             verbatim += int(document.text[start : start + len(evidence.quote)] == evidence.quote)
             true_page = document.page_at(start)
@@ -179,6 +181,10 @@ def score_question(
         conflict.kind in ("conflict", "different_versions") for conflict in response.conflicts
     )
     row["conflict_any"] = bool(response.conflicts)
+    # Not a disagreement: a quoted sentence is worded differently in another edition.
+    row["wording_reported"] = any(
+        conflict.kind == "different_wording" for conflict in response.conflicts
+    )
     row["answer_states_conflict"] = bool(answer) and states_conflict(answer)
     return row
 
@@ -307,6 +313,10 @@ def summarize(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
         }
     non_conflict = [row for row in answered_rows if row["expected_behavior"] != "flag_conflict"]
     summary["false_conflict_reports"] = sum(1 for row in non_conflict if row["conflict_reported"])
+    summary["wording_notes"] = {
+        "conflict_questions": sum(1 for row in conflicts if row.get("wording_reported")),
+        "other_questions": sum(1 for row in non_conflict if row.get("wording_reported")),
+    }
     totals = [row["timings_ms"]["total"] for row in answered_rows if row.get("timings_ms")]
     generation = [
         row["timings_ms"]["generation"]
@@ -409,6 +419,7 @@ def run_rag_eval(
                             "citations": {"valid": [], "invalid": []},
                             "conflict_reported": False,
                             "conflict_any": False,
+                            "wording_reported": False,
                             "answer_states_conflict": False,
                             "timings_ms": {
                                 "total": (perf_counter() - started) * 1000,

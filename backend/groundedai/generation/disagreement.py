@@ -83,7 +83,7 @@ from groundedai.generation.equivalents import rewrite_phrases
 from groundedai.generation.safety import detect_injection
 from groundedai.generation.versions import Edition
 
-DisagreementKind = Literal["conflict", "different_dates", "different_versions"]
+DisagreementKind = Literal["conflict", "different_dates", "different_versions", "different_wording"]
 DisagreementVersion = Literal["disagreement-v1", "disagreement-v2", "disagreement-v3"]
 MIN_FOCUS_WORDS = 2
 MAX_REPORTED = 3
@@ -247,6 +247,7 @@ class Statement:
     # disagreement-v3 only
     modal: str | None = None  # SHALL, SHOULD NOT, MAY, ...
     edition: str | None = None  # the document's edition, for different_versions
+    only_here: str = ""  # different_wording: the words the other edition does not have
 
     def value_texts(self) -> list[str]:
         if not self.ranges:
@@ -303,6 +304,18 @@ class Disagreement:
                 f"{b.edition or 'no edition given'}) and state different {what}: "
                 f"{a.label} says {a.stance()}, {b.label} says {b.stance()}. GroundedAI does not "
                 "decide which version applies; check both documents."
+            )
+        if self.kind == "different_wording":
+            a, b = self.first, self.second
+            only = " ".join(
+                f'Only {side.label} has: "{side.only_here}".' for side in (a, b) if side.only_here
+            )
+            return (
+                f"Sources {a.label} and {b.label} come from two versions of the same document "
+                f"({a.document_title}: {a.edition or 'no edition given'}; {b.document_title}: "
+                f"{b.edition or 'no edition given'}) and word this statement differently. "
+                f"{only} GroundedAI does not decide whether the difference matters or which "
+                "version applies; check both documents."
             )
         if self.kind == "different_dates":
             dates = "; ".join(

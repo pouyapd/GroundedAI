@@ -143,4 +143,54 @@ describe("two versions of the same document", () => {
     expect(screen.getByText(/Version: Revision A, November 2018 · Value: "SHOULD NOT"/)).toBeInTheDocument();
     expect(screen.getByText(/Version: Revision B, March 2024 · Value: "SHALL NOT"/)).toBeInTheDocument();
   });
+
+  it("shows a different wording as a note, with the words only one version has", () => {
+    const side = {
+      page_start: 2,
+      page_end: 2,
+      page: 2,
+      quote_start: 0,
+      values: [],
+      denies_requirement: false,
+      dates: [],
+    };
+    const response: AnswerResponse = {
+      ...ANSWER,
+      conflicts: [
+        {
+          kind: "different_wording",
+          explanation: "Sources S1 and S2 word this statement differently.",
+          answer_reports: [],
+          statements: [
+            {
+              ...side,
+              chunk_id: "a:1",
+              document_id: "a",
+              document_title: "Guide (Revision A)",
+              label: "S1",
+              quote: "Reports are sent at home.",
+              quote_end: 25,
+              edition: "Revision A",
+              only_here: "",
+            },
+            {
+              ...side,
+              chunk_id: "b:1",
+              document_id: "b",
+              document_title: "Guide (Revision B)",
+              label: "S2",
+              quote: "Reports are sent at home or in a vehicle.",
+              quote_end: 41,
+              edition: "Revision B",
+              only_here: "or in a vehicle",
+            },
+          ],
+        },
+      ],
+    };
+    render(<AnswerView response={response} />);
+    expect(screen.getByText("Worded differently in another version")).toBeInTheDocument();
+    expect(screen.getByText(/Version: Revision B · Only in this version: "or in a vehicle"/)).toBeInTheDocument();
+    expect(screen.getByText(/Version: Revision A · No words that the other version lacks/)).toBeInTheDocument();
+  });
 });

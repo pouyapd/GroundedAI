@@ -205,10 +205,9 @@ def chunk_pages(pages: Sequence[PageText], config: ChunkingConfig) -> list[Chunk
     full_text, spans = join_pages(pages, config.text_cleanup)
     if not full_text.strip():
         return []
-    documents = _make_splitter(config).create_documents([full_text])
-    chunks: list[ChunkSpec] = []
+    places: list[tuple[int, int]] = []
     search_from = 0
-    for document in documents:
+    for document in _make_splitter(config).create_documents([full_text]):
         text = document.page_content
         start = int(document.metadata.get("start_index", -1))
         if start < 0 or full_text[start : start + len(text)] != text:
@@ -218,8 +217,19 @@ def chunk_pages(pages: Sequence[PageText], config: ChunkingConfig) -> list[Chunk
                 start = full_text.find(text)
             if start < 0:  # pragma: no cover - would indicate a splitter bug
                 raise RuntimeError("chunk text not found in source text")
-        end = start + len(text)
+        places.append((start, start + len(text)))
         search_from = start + 1
+    if config.boundaries == "sentence":
+        # The splitter drops the white space it cuts at. The chunk before the cut keeps it, so
+        # that neighbouring chunks join into exactly the text of the document.
+        for index in range(len(places) - 1):
+            start, end = places[index]
+            following = places[index + 1][0]
+            if end < following and not full_text[end:following].strip():
+                places[index] = (start, following)
+
+    chunks: list[ChunkSpec] = []
+    for start, end in places:
         covered = [span.number for span in spans if span.start < end and span.end > start]
         numbered = [number for number in covered if number is not None]
         breaks = tuple(
@@ -230,7 +240,7 @@ def chunk_pages(pages: Sequence[PageText], config: ChunkingConfig) -> list[Chunk
         chunks.append(
             ChunkSpec(
                 index=len(chunks),
-                text=text,
+                text=full_text[start:end],
                 char_start=start,
                 char_end=end,
                 page_start=min(numbered) if numbered else None,

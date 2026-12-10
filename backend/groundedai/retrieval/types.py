@@ -24,6 +24,9 @@ class RetrievalRequest:
     rrf_k: int = 60
     use_reranker: bool = False
     rerank_candidates: int = 20
+    # Match what the question asks, without the numbers of the searched documents
+    # ("Under MDCG 2020-3, ..."; see retrieval.references).
+    focus_query: bool = False
     # Only this tenant's documents are searched; None searches every tenant
     # (offline evaluation tools only, never an API request).
     tenant: str | None = DEFAULT_TENANT

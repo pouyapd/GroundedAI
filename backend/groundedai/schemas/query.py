@@ -92,6 +92,11 @@ class SourceOut(BaseModel):
     document_title: str
     page_start: int | None = None
     page_end: int | None = None
+    char_start: int | None = Field(
+        default=None,
+        description="Where the passage starts in the document's text. A passage that cut a list "
+        "or a sentence is extended, so it can start before the chunk it was found as.",
+    )
     excerpt: str = Field(description="Short passage from the source that best matches the answer")
     text: str = Field(description="Text given to the model (may be truncated)")
     cited: bool
@@ -287,7 +292,11 @@ class ConflictStatementOut(BaseModel):
     edition: str | None = Field(
         default=None,
         description="disagreement-v3: the document's edition (label and date) for "
-        "different_versions",
+        "different_versions and different_wording",
+    )
+    only_here: str = Field(
+        default="",
+        description="different_wording: the words the other version's sentence does not have",
     )
     requirement: str | None = Field(
         default=None, description='disagreement-v3: its normative word ("SHALL", "SHOULD NOT")'
@@ -295,12 +304,13 @@ class ConflictStatementOut(BaseModel):
 
 
 class ConflictOut(BaseModel):
-    kind: Literal["conflict", "different_dates", "different_versions"] = Field(
+    kind: Literal["conflict", "different_dates", "different_versions", "different_wording"] = Field(
         description=(
             "conflict: different values with nothing that separates them, or a requirement and "
             "its denial; different_dates: different values that apply to different dates; "
             "different_versions: two versions of the same document state different values or "
-            "requirements (disagreement-v3)"
+            "requirements (disagreement-v3); different_wording: a sentence the answer quotes is "
+            "worded differently in another version of the document, which may or may not matter"
         )
     )
     statements: list[ConflictStatementOut]

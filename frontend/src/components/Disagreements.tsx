@@ -15,6 +15,7 @@ const KIND_TEXT: Record<ConflictOut["kind"], string> = {
   conflict: "Sources disagree",
   different_dates: "Different values for different dates",
   different_versions: "Two versions of the same document differ",
+  different_wording: "Worded differently in another version",
 };
 
 /** Retrieved passages that disagree. Both sides are shown; nothing is resolved. */
@@ -24,7 +25,7 @@ export function Disagreements({ conflicts, onCite }: { conflicts: ConflictOut[];
       {conflicts.map((conflict, index) => (
         <div className="disagreement" key={index}>
           <div className="claim-head">
-            <Badge tone="warning">{KIND_TEXT[conflict.kind]}</Badge>
+            <Badge tone={conflict.kind === "different_wording" ? "neutral" : "warning"}>{KIND_TEXT[conflict.kind]}</Badge>
           </div>
           <p className="small">{conflict.explanation}</p>
           <div className="disagreement-sides">
@@ -41,7 +42,11 @@ export function Disagreements({ conflicts, onCite }: { conflicts: ConflictOut[];
                 />
                 <p className="small secondary claim-note">
                   {statement.edition ? `Version: ${statement.edition} · ` : ""}
-                  {`Value: ${statedValue(statement)}`}
+                  {conflict.kind === "different_wording"
+                    ? statement.only_here
+                      ? `Only in this version: "${statement.only_here}"`
+                      : "No words that the other version lacks"
+                    : `Value: ${statedValue(statement)}`}
                   {statement.dates.length > 0 ? ` · Dates: ${statement.dates.join("; ")}` : ""}
                   {conflict.answer_reports.includes(statement.label) ? " · The answer reports this value." : ""}
                 </p>

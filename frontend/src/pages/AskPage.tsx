@@ -59,7 +59,7 @@ export function AskPage({ active = true }: { active?: boolean }) {
   const browserApi = api.mode === "browser" ? (api as BrowserApi) : null;
   const [question, setQuestion] = useState("");
   const [mode, setMode] = useState<RetrievalMode>("hybrid");
-  const [topK, setTopK] = useState(5);
+  const [chosenTopK, setTopK] = useState<number | null>(null);
   const [diagnostics, setDiagnostics] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -103,7 +103,11 @@ export function AskPage({ active = true }: { active?: boolean }) {
   const trimmed = question.trim();
   const tooShort = trimmed.length < 3;
   const tooLong = trimmed.length > maxChars;
-  const topKValues = isDemo && recorded ? recorded.top_k_values : TOP_K_VALUES;
+  // Until the user picks a number, use the server's own default (it depends on the pipeline).
+  const serverTopK = Number(status?.retrieval_defaults.top_k ?? 5);
+  const topK = chosenTopK ?? (isDemo ? (recorded?.defaults.top_k ?? 5) : serverTopK);
+  const topKValues =
+    isDemo && recorded ? recorded.top_k_values : [...new Set([...TOP_K_VALUES, serverTopK])].sort((a, b) => a - b);
   const noDocuments = !isDemo && readyDocs !== null && readyDocs.length === 0;
   const scopeLabel =
     scope === "all"
@@ -263,6 +267,9 @@ export function AskPage({ active = true }: { active?: boolean }) {
           {status?.generation.is_llm ? "language model" : "answer generator"}.
           {mode !== "lexical" && status?.embedding.provider === "hashing"
             ? ` ${browserApi ? "The demo" : "This server"} uses the hashing embedder, which matches words, not meaning.`
+            : ""}
+          {!isDemo && status?.quality === "light"
+            ? ` Ask with the words of the document${browserApi ? "." : ": this server runs in light mode (see Operations)."}`
             : ""}
           {isDemo
             ? " Static demo: each combination of mode and passage count replays a recording made with exactly that setting."

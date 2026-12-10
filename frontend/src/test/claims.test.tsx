@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
@@ -197,6 +197,21 @@ describe("claim check in the answer view", () => {
 });
 
 describe("dense retrieval with the hashing embedder", () => {
+  it("uses the server's own number of passages until another one is picked", async () => {
+    window.location.hash = "ask";
+    const query = vi.fn().mockResolvedValue(ANSWER);
+    const status = { ...STATUS, quality: "full" as const, retrieval_defaults: { mode: "hybrid", top_k: 8 } };
+    render(<App api={fakeApi({ query, systemStatus: vi.fn().mockResolvedValue(status) })} />);
+    const passages = await screen.findByLabelText("Passages");
+    await waitFor(() => expect(passages).toHaveValue("8"));
+    await userEvent.type(screen.getByLabelText("Question"), "What is the hotel limit?");
+    await userEvent.click(screen.getByRole("button", { name: "Ask question" }));
+    expect(query).toHaveBeenLastCalledWith(expect.objectContaining({ top_k: 8 }));
+    await userEvent.selectOptions(passages, "3");
+    await userEvent.click(screen.getByRole("button", { name: "Ask question" }));
+    expect(query).toHaveBeenLastCalledWith(expect.objectContaining({ top_k: 3 }));
+  });
+
   it("says that the embedder matches words, not meaning", async () => {
     window.location.hash = "ask";
     render(<App api={fakeApi({ systemStatus: vi.fn().mockResolvedValue({ ...STATUS, demo_mode: false }) })} />);

@@ -39,6 +39,11 @@ class SystemStatusOut(BaseModel):
         default=False,
         description="Member keys are configured; each sees only its own tenant's documents.",
     )
+    quality: Literal["full", "light"] = Field(
+        default="light",
+        description="'full': searches and answers by meaning with local models; 'light': by "
+        "shared words, without a model.",
+    )
     database_backend: str
     embedding: ComponentStatusOut
     generation: ComponentStatusOut

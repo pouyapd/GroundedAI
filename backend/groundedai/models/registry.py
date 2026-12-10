@@ -9,6 +9,7 @@ after that, nothing is downloaded and no document leaves the machine.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Literal
 
 ModelKind = Literal["embedding", "cross-encoder", "ocr"]
@@ -124,6 +125,23 @@ MODELS: dict[str, ModelSpec] = {
         ),
     )
 }
+
+
+def model_dir(models_dir: Path, spec: ModelSpec) -> Path:
+    return models_dir / spec.repo.replace("/", "--") / spec.revision
+
+
+def file_path(models_dir: Path, spec: ModelSpec, file: ModelFile) -> Path:
+    return model_dir(models_dir, spec) / file.path
+
+
+def missing_files(models_dir: Path, spec: ModelSpec) -> list[ModelFile]:
+    return [
+        file
+        for file in spec.files
+        if not file_path(models_dir, spec, file).is_file()
+        or file_path(models_dir, spec, file).stat().st_size != file.size
+    ]
 
 
 def model_spec(name: str, kind: ModelKind) -> ModelSpec | None:

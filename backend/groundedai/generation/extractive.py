@@ -33,7 +33,7 @@ from groundedai.generation.relevance import (
     words_match,
 )
 from groundedai.generation.safety import looks_like_instruction
-from groundedai.generation.semantic_answer import compose_semantic
+from groundedai.generation.semantic_answer import SemanticAnswer, compose_semantic
 
 _QUESTION_RE = re.compile(r"<question>\s*(.*?)\s*</question>", re.DOTALL)
 _SOURCE_RE = re.compile(r'<source id="(S\d+)"[^>]*>\n(.*?)\n</source>', re.DOTALL)
@@ -178,25 +178,35 @@ class ExtractiveDemoChatModel(BaseChatModel):
         question = question_match.group(1) if question_match else ""
         sources = _SOURCE_RE.findall(prompt)
         titles = [html.unescape(title) for title in _SOURCE_TITLE_RE.findall(prompt)]
-        answer = self.compose(question, sources, titles)
-        name = extractive_model_name(self.matching, self.relevance)
-        message = AIMessage(content=answer, response_metadata={"model_name": name})
+        metadata: dict[str, Any] = {
+            "model_name": extractive_model_name(self.matching, self.relevance)
+        }
+        if self.relevance == "v5":
+            result = self.compose_by_meaning(question, sources, titles)
+            answer = result.text
+            if result.unanswered:
+                metadata["unanswered_parts"] = list(result.unanswered)
+            if result.missing:
+                metadata["missing_terms"] = list(result.missing)
+        else:
+            answer = self.compose(question, sources, titles)
+        message = AIMessage(content=answer, response_metadata=metadata)
         return ChatResult(generations=[ChatGeneration(message=message)])
+
+    def compose_by_meaning(
+        self, question: str, sources: list[tuple[str, str]], titles: list[str] | None = None
+    ) -> SemanticAnswer:
+        if self.scorer is None:
+            raise ProviderUnavailable("Relevance v5 needs a sentence scorer (cross-encoder).")
+        return compose_semantic(
+            question, sources, titles or [], self.scorer, min_answer_score=self.min_answer_score
+        )
 
     def compose(
         self, question: str, sources: list[tuple[str, str]], titles: list[str] | None = None
     ) -> str:
         if self.relevance == "v5":
-            if self.scorer is None:
-                raise ProviderUnavailable("Relevance v5 needs a sentence scorer (cross-encoder).")
-            return compose_semantic(
-                question,
-                sources,
-                titles or [],
-                self.scorer,
-                min_answer_score=self.min_answer_score,
-                max_sentences=self.max_sentences,
-            )
+            return self.compose_by_meaning(question, sources, titles).text
         question_tokens = set(content_tokens(question))
         v4 = self.relevance == "v4"
         base_forms = question_lemmas(question) if v4 else {}

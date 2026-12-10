@@ -62,7 +62,7 @@ def main() -> int:
     from groundedai.generation.providers import build_generation_provider
     from groundedai.ingestion.chunking import ChunkingConfig
     from groundedai.retrieval.embeddings import build_embedding_provider
-    from groundedai.retrieval.rerank import CrossEncoderReranker
+    from groundedai.retrieval.rerank import shared_cross_encoder
 
     overrides = dict(item.split("=", 1) for item in args.set)
     values = {name: _value(value) for name, value in overrides.items()}
@@ -72,6 +72,11 @@ def main() -> int:
         values["generation_provider"] = "huggingface-local"
         if args.hf_model:
             values["hf_generation_model"] = args.hf_model
+    # Set explicitly, so a report does not depend on which models this machine has.
+    values.setdefault("quality", "light")
+    if values["quality"] == "full":
+        # The temporary data directory holds no models; use those of this installation.
+        values.setdefault("models_dir", Settings().resolved_models_dir)
     values.setdefault("generation_timeout_s", 600.0)
     values.setdefault("max_concurrent_generations", 1)
     values.setdefault("generation_queue_timeout_s", 600.0)
@@ -102,7 +107,7 @@ def main() -> int:
             provider.chat_model.invoke([HumanMessage(content="Hi")])
         load_seconds = round(time.perf_counter() - started, 2)
     reranker = (
-        CrossEncoderReranker(settings.reranker_model, offline=settings.hf_offline)
+        shared_cross_encoder(settings, settings.reranker_model)
         if settings.reranker == "cross-encoder"
         else None
     )
@@ -123,6 +128,14 @@ def main() -> int:
                 "chunk_size",
                 "chunk_overlap",
                 "text_cleanup",
+                "quality_in_use",
+                "pdf_engine",
+                "chunk_boundaries",
+                "model_runtime",
+                "focus_query",
+                "complete_passages",
+                "answer_scorer_model",
+                "answer_min_score",
                 "embedding_provider",
                 "embedding_model",
                 "retrieval_mode",

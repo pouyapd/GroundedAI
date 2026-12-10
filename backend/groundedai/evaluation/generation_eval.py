@@ -74,6 +74,8 @@ PIPELINE_SETTINGS: tuple[str, ...] = (
     "rrf_k",
     "hybrid_alpha",
     "rerank_candidates",
+    "focus_query",
+    "complete_passages",
     "unverified_answers",
     "max_question_chars",
     "claim_check",
@@ -124,6 +126,8 @@ ARGUMENT_SETTINGS: tuple[str, ...] = (
 # upload limits (the evaluation index uses its own); and the dataset location (the dataset is
 # recorded by name and fingerprint).
 NON_RESULT_SETTINGS: tuple[str, ...] = (
+    # Only chooses the values of the settings below, which are recorded themselves.
+    "quality",
     "env",
     "log_level",
     "log_json",

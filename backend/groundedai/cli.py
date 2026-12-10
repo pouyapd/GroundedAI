@@ -237,7 +237,7 @@ def cmd_eval_generation(args: argparse.Namespace) -> int:
     from groundedai.generation.providers import build_generation_provider
     from groundedai.ingestion.chunking import ChunkingConfig
     from groundedai.retrieval.embeddings import build_embedding_provider
-    from groundedai.retrieval.rerank import CrossEncoderReranker
+    from groundedai.retrieval.rerank import shared_cross_encoder
 
     recorded = None
     base = get_settings()
@@ -263,11 +263,7 @@ def cmd_eval_generation(args: argparse.Namespace) -> int:
             print(f"Differs from the recorded run: {note}", flush=True)
     embedding = build_embedding_provider(settings)
     provider = build_generation_provider(settings)
-    reranker = (
-        CrossEncoderReranker(settings.reranker_model, offline=settings.hf_offline)
-        if args.rerank
-        else None
-    )
+    reranker = shared_cross_encoder(settings, settings.reranker_model) if args.rerank else None
     with tempfile.TemporaryDirectory(prefix="groundedai-gen-", ignore_cleanup_errors=True) as tmp:
         corpus = build_index(
             dataset,
@@ -316,7 +312,11 @@ def cmd_eval_generation(args: argparse.Namespace) -> int:
 
 
 RecordedSettings = tuple[dict[str, Any], dict[str, Any], dict[str, Any]]
-PIPELINE_SETTINGS_BEFORE_THEY_EXISTED: dict[str, Any] = {"claim_detail_check": "off"}
+PIPELINE_SETTINGS_BEFORE_THEY_EXISTED: dict[str, Any] = {
+    "claim_detail_check": "off",
+    "focus_query": False,
+    "complete_passages": False,
+}
 SETTINGS_BEFORE_THEY_EXISTED: dict[str, Any] = {
     "text_cleanup": "v1",
     "extractive_matching": "exact",
@@ -393,8 +393,7 @@ def _differences_from_recording(
 
 def cmd_models(args: argparse.Namespace) -> int:
     from groundedai.models.download import DownloadError, download_models
-    from groundedai.models.onnx_models import missing_files
-    from groundedai.models.registry import MODELS
+    from groundedai.models.registry import MODELS, missing_files
 
     settings = get_settings()
     directory = settings.resolved_models_dir

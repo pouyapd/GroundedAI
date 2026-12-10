@@ -49,18 +49,31 @@ from groundedai.generation.claims import ClaimReport, EvidenceSource, check_clai
 from groundedai.generation.conflicts import find_figure_conflicts
 from groundedai.generation.context import AssembledContext, assemble_context, format_documents
 from groundedai.generation.disagreement import Disagreement, find_disagreements
+from groundedai.generation.disagreement_v3 import edition_wording
 from groundedai.generation.prompts import answer_prompt, format_notes
 from groundedai.generation.providers import GenerationProvider, translate_provider_error
 from groundedai.generation.relevance import question_relevance
 from groundedai.generation.safety import detect_injection
+from groundedai.generation.semantic_answer import other_act, words_as_asked
 from groundedai.generation.versions import Edition, edition_of, families, same_family
 from groundedai.ingestion.chunking import page_at
 from groundedai.observability.metrics import MetricsRegistry
 from groundedai.persistence.db import session_scope
 from groundedai.persistence.models import ChunkRow, DocumentRow, DocumentStatus, QueryEventRow
-from groundedai.persistence.repositories import DocumentRepository, QueryEventRepository
+from groundedai.persistence.repositories import (
+    ChunkRepository,
+    DocumentRepository,
+    QueryEventRepository,
+)
 from groundedai.retrieval.engine import RetrievalEngine
-from groundedai.retrieval.types import RetrievalDiagnostics, RetrievalRequest, RetrievedChunk
+from groundedai.retrieval.passages import complete_passage
+from groundedai.retrieval.references import without_references
+from groundedai.retrieval.types import (
+    ChunkScores,
+    RetrievalDiagnostics,
+    RetrievalRequest,
+    RetrievedChunk,
+)
 from groundedai.schemas.query import (
     AnswerResponse,
     AnswerStatus,
@@ -115,8 +128,11 @@ def _quoted(words: Sequence[str]) -> str:
     return ", ".join(f'"{word}"' for word in words)
 
 
-def refusal_out(kind: RefusalKind, missing: Sequence[str] = (), passages: int = 0) -> RefusalOut:
-    """The reader-facing reason for a refusal; each kind asks for a different next step."""
+def refusal_out(
+    kind: RefusalKind, missing: Sequence[str] = (), passages: int = 0, by_meaning: bool = False
+) -> RefusalOut:
+    """The reader-facing reason for a refusal; each kind asks for a different next step.
+    ``by_meaning``: the answer sentences were chosen by meaning, not by shared words."""
     listed = (
         f" The {passages} passage(s) found are listed below: check whether one answers the "
         "question in other words."
@@ -129,8 +145,13 @@ def refusal_out(kind: RefusalKind, missing: Sequence[str] = (), passages: int = 
         "terms_not_found": "Passages on the subject were found, but none of them mentions "
         f"{_quoted(missing)}, which the question asks about, so no answer is given.{listed} "
         "Asking with the document's own term may find it.",
-        "low_overlap": "Passages were found, but no sentence in them covers enough of the "
-        f"question to be quoted as an answer.{listed}",
+        "low_overlap": (
+            "Passages on the subject were found, but none of their sentences answers the "
+            f"question.{listed}"
+            if by_meaning
+            else "Passages were found, but no sentence in them covers enough of the question to "
+            f"be quoted as an answer.{listed}"
+        ),
         "model_declined": f"The model said the passages found do not answer the question.{listed}",
         "withheld_unverified": "An answer was produced, but none of its statements was found in "
         f"the passages, so it is not shown as an answer.{listed}",
@@ -329,6 +350,7 @@ def conflicts_out(
                     revision_dates=list(statement.revision_dates),
                     edition=statement.edition,
                     requirement=statement.modal,
+                    only_here=statement.only_here,
                 )
             )
             if any(figure_present(value, answer_figures) for value in statement.values):
@@ -377,6 +399,38 @@ def one_sided_warnings(conflicts: Sequence[ConflictOut]) -> list[str]:
                 f"{', '.join(other)} states a different one (see the disagreement below)."
             )
     return warnings
+
+
+def complete_passages(session: Session, chunks: Sequence[RetrievedChunk]) -> list[RetrievedChunk]:
+    """The chunks, each extended where it cuts a list or a sentence (retrieval.passages)."""
+    rows = ChunkRepository(session).neighbours(
+        [(chunk.document_id, chunk.chunk_index) for chunk in chunks]
+    )
+
+    def neighbour(chunk: RetrievedChunk, index: int) -> RetrievedChunk | None:
+        row = rows.get((chunk.document_id, index))
+        if row is None:
+            return None
+        return RetrievedChunk(
+            chunk_id=row.id,
+            document_id=row.document_id,
+            document_title=chunk.document_title,
+            chunk_index=row.chunk_index,
+            text=row.text,
+            char_start=row.char_start,
+            char_end=row.char_end,
+            page_start=row.page_start,
+            page_end=row.page_end,
+            scores=ChunkScores(),
+            page_breaks=row.page_breaks,
+        )
+
+    return [
+        complete_passage(
+            chunk, neighbour(chunk, chunk.chunk_index - 1), neighbour(chunk, chunk.chunk_index + 1)
+        )
+        for chunk in chunks
+    ]
 
 
 class QAService:
@@ -433,6 +487,7 @@ class QAService:
             rrf_k=settings.rrf_k,
             use_reranker=(settings.reranker != "none") if rerank is None else rerank,
             rerank_candidates=settings.rerank_candidates,
+            focus_query=settings.focus_query,
         )
 
     def document_editions(
@@ -700,6 +755,9 @@ class QAService:
                 chunks, editions = self.ensure_editions_retrieved(
                     session, retrieval_request, chunks
                 )
+        if self.settings.complete_passages:
+            with session_scope(self.session_factory) as session:
+                chunks = complete_passages(session, chunks)
         context = assemble_context(
             chunks, self.settings.max_context_chars, self.settings.prompt_version
         )
@@ -748,6 +806,10 @@ class QAService:
         message = self._invoke(provider, question, context, notes)
         generation_ms = (perf_counter() - generation_started) * 1000
 
+        metadata = getattr(message, "response_metadata", None) or {}
+        by_meaning = not provider.is_llm and self.settings.extractive_relevance == "v5"
+        for part in metadata.get("unanswered_parts") or []:
+            warnings.append(f'No passage answers this part of the question: "{part}"')
         raw = _message_text(message)
         usage = _usage(message, provider)
         provider_out = ProviderOut(name=provider.name, model=provider.model, is_llm=provider.is_llm)
@@ -831,6 +893,11 @@ class QAService:
         claims = claims_out(report, context) if report else []
         if report:
             warnings.extend(verification_warnings(report))
+        if report and self.settings.conflict_check == "disagreement-v3":
+            quoted = [(quote.label, quote.quote) for c in report.claims for quote in c.evidence]
+            wording = edition_wording(quoted, context.sources, editions, disagreements)
+            warnings.extend(disagreement.explanation() for disagreement in wording)
+            disagreements = [*disagreements, *wording]
         conflicts = conflicts_out(
             disagreements, context, None if parsed.is_abstention else parsed.text
         )
@@ -849,9 +916,12 @@ class QAService:
             if report.version == "claims-v2"
             else report.verdict == "unverified"
         )
+        titles = sorted({block.chunk.document_title for block in context.sources})
+        # The number of a searched document says where to look, not what is asked.
+        asked_for = without_references(question, titles) if by_meaning else question
         relevance = question_relevance(
-            question,
-            sorted({block.chunk.document_title for block in context.sources}),
+            asked_for,
+            titles,
             [block.text for block in context.sources],
             version="v4"
             if self.settings.extractive_relevance in ("v4", "v5")
@@ -859,19 +929,31 @@ class QAService:
             if self.settings.extractive_relevance == "v3"
             else "v2",
         )
+        unmatched = list(dict.fromkeys(words_as_asked(question, relevance.unmatched)))
         relevance_out = RelevanceOut(
             asked=sorted(relevance.asked),
-            unmatched=list(relevance.unmatched),
+            unmatched=unmatched,
             answer_coverage=round(relevance.coverage(parsed.text), 3)
             if not parsed.is_abstention
             else None,
         )
-        if relevance.unmatched and not parsed.is_abstention:
-            missing = ", ".join(f'"{word}"' for word in relevance.unmatched)
+        if relevance.unmatched and not parsed.is_abstention and by_meaning:
+            # Other words for the same thing are expected here, so this is a hint to check, not
+            # a sign of a wrong answer.
             warnings.append(
-                f"The retrieved passages do not mention {missing}, which the question asks "
-                "about. The answer may not address the question, even where its statements "
-                "match the passages."
+                f"The answer was chosen by meaning: the passages do not use {_quoted(unmatched)} "
+                "from the question. Check that the quoted sentences are about the same thing."
+            )
+        elif relevance.unmatched and not parsed.is_abstention:
+            warnings.append(
+                f"The retrieved passages do not mention {_quoted(unmatched)}, which the "
+                "question asks about. The answer may not address the question, even where its "
+                "statements match the passages."
+            )
+        if by_meaning and not parsed.is_abstention and (acts := other_act(question, parsed.text)):
+            warnings.append(
+                f'The question is about "{acts[0]}", but the quoted text speaks of "{acts[1]}". '
+                "These are different acts: the quote may not answer the question."
             )
         checks_run = ["citation_labels", "relevance"]
         if report is not None:
@@ -881,14 +963,15 @@ class QAService:
         checks_run.append("disagreement")
         refusal: RefusalOut | None = None
         if parsed.is_abstention:
+            missing_terms = (metadata.get("missing_terms") or []) if by_meaning else unmatched
             kind: RefusalKind
             if provider.is_llm:
                 kind = "model_declined"
-            elif relevance.unmatched:
+            elif missing_terms:
                 kind = "terms_not_found"
             else:
                 kind = "low_overlap"
-            refusal = refusal_out(kind, relevance.unmatched, len(context.sources))
+            refusal = refusal_out(kind, missing_terms, len(context.sources), by_meaning)
         if nothing_found and self.settings.unverified_answers == "withhold":
             status, answer, unverified_answer = "insufficient_evidence", None, parsed.text
             abstention_reason = (
@@ -1029,6 +1112,7 @@ class QAService:
                     document_title=chunk.document_title,
                     page_start=chunk.page_start,
                     page_end=chunk.page_end,
+                    char_start=chunk.char_start,
                     excerpt=best_excerpt(block.text, reference),
                     text=block.text,
                     cited=block.label in cited_by,

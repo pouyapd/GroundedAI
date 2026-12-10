@@ -15,8 +15,7 @@ from pathlib import Path
 
 import httpx
 
-from groundedai.models.onnx_models import file_path, missing_files
-from groundedai.models.registry import ModelFile, ModelSpec
+from groundedai.models.registry import ModelFile, ModelSpec, file_path, missing_files
 
 Progress = Callable[[str], None]
 

@@ -27,8 +27,8 @@ import numpy as np
 
 from groundedai.core.errors import ProviderUnavailable
 from groundedai.ingestion.parsers import OcrOptions
-from groundedai.models.onnx_models import file_path, missing_files, sha256_of
-from groundedai.models.registry import ModelSpec, model_spec
+from groundedai.models.onnx_models import sha256_of
+from groundedai.models.registry import ModelSpec, file_path, missing_files, model_spec
 
 if TYPE_CHECKING:
     from groundedai.core.config import Settings

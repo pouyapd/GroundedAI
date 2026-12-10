@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import Select, delete, func, select
+from sqlalchemy import Select, and_, delete, func, or_, select
 from sqlalchemy.orm import Session
 
 from groundedai.persistence.models import (
@@ -81,6 +81,15 @@ class DocumentRepository:
             )
         )
 
+    def ready_titles(self, document_ids: Sequence[str] | None = None) -> list[str]:
+        """Titles of the searchable documents, of those given or of all."""
+        query = self._scoped(select(DocumentRow.title)).where(
+            DocumentRow.status == DocumentStatus.READY
+        )
+        if document_ids:
+            query = query.where(DocumentRow.id.in_(list(document_ids)))
+        return [str(title) for title in self.session.scalars(query)]
+
     def ids_with_status(self, statuses: Sequence[str]) -> list[str]:
         return list(
             self.session.scalars(
@@ -121,6 +130,28 @@ class ChunkRepository:
     def delete_for_document(self, document_id: str) -> int:
         result = self.session.execute(delete(ChunkRow).where(ChunkRow.document_id == document_id))
         return int(getattr(result, "rowcount", 0) or 0)
+
+    def neighbours(self, chunks: Sequence[tuple[str, int]]) -> dict[tuple[str, int], ChunkRow]:
+        """The chunks right before and after each (document id, chunk index)."""
+        wanted: dict[str, set[int]] = {}
+        for document_id, index in chunks:
+            wanted.setdefault(document_id, set()).update((index - 1, index + 1))
+        if not wanted:
+            return {}
+        rows = self.session.scalars(
+            select(ChunkRow).where(
+                or_(
+                    *(
+                        and_(
+                            ChunkRow.document_id == document_id,
+                            ChunkRow.chunk_index.in_(sorted(indices)),
+                        )
+                        for document_id, indices in wanted.items()
+                    )
+                )
+            )
+        ).all()
+        return {(row.document_id, row.chunk_index): row for row in rows}
 
     def get_many(self, chunk_ids: Sequence[str]) -> dict[str, tuple[ChunkRow, str]]:
         """Chunks by id together with their document title."""

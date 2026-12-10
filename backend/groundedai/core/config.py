@@ -1,8 +1,9 @@
 """Application configuration, loaded from environment variables (prefix ``GROUNDEDAI_``).
 
-All settings have safe local defaults: the application starts with the
-deterministic hashing embedder and the extractive demo generator, so it runs
-without any model download, API key or external service.
+All settings have safe local defaults: the application runs without any model
+download, API key or external service. Once the two small local models are
+downloaded (``groundedai models download``), it searches and answers by meaning
+(see ``quality``).
 """
 
 from __future__ import annotations
@@ -10,7 +11,7 @@ from __future__ import annotations
 import enum
 from functools import lru_cache
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
@@ -20,6 +21,24 @@ GenerationProviderName = Literal["extractive-demo", "ollama", "huggingface-local
 RerankerName = Literal["none", "cross-encoder"]
 RetrievalMode = Literal["lexical", "dense", "hybrid"]
 FusionMethod = Literal["rrf", "weighted"]
+Quality = Literal["auto", "full", "light"]
+
+# What quality="full" changes, for every setting that is not set explicitly. The values were
+# chosen together on the development datasets (docs/EVALUATION.md); "light" keeps the defaults
+# of the fields, which need no model.
+FULL_QUALITY: dict[str, Any] = {
+    "pdf_engine": "pdfium",
+    "chunk_boundaries": "sentence",
+    "embedding_provider": "onnx",
+    "reranker": "cross-encoder",
+    "candidate_k": 50,
+    "top_k": 8,
+    "focus_query": True,
+    "complete_passages": True,
+    "extractive_relevance": "v5",
+    "answer_min_score": 0.3,
+    "max_context_chars": 16000,
+}
 
 _PACKAGE_DIR = Path(__file__).resolve().parents[1]
 _REPO_ROOT = _PACKAGE_DIR.parents[1]
@@ -52,6 +71,17 @@ class Settings(BaseSettings):
     log_json: bool = True
     log_query_text: bool = Field(
         default=False, description="Log question text. Off by default to avoid logging user data."
+    )
+
+    quality: Quality = Field(
+        default="auto",
+        description=(
+            "Which pipeline reads, searches and answers: 'full' works by meaning with two small "
+            "local models (about 225 MB on disk; see 'groundedai models download'); 'light' "
+            "works by shared words and needs no model; 'auto' (default) is 'full' when the "
+            "models are downloaded and 'light' otherwise. Any setting given explicitly wins. "
+            "Documents keep the settings they were indexed with: re-index them after a change."
+        ),
     )
 
     # --- storage ---------------------------------------------------------
@@ -164,6 +194,20 @@ class Settings(BaseSettings):
     reranker: RerankerName = "none"
     reranker_model: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
     rerank_candidates: int = Field(default=20, ge=1, le=200)
+    focus_query: bool = Field(
+        default=False,
+        description=(
+            "Search for what the question asks, without the numbers of the searched documents "
+            "('Under MDCG 2020-3, ...'), which only title pages and scope paragraphs repeat."
+        ),
+    )
+    complete_passages: bool = Field(
+        default=False,
+        description=(
+            "Extend a retrieved passage that cuts a list or a sentence into the neighbouring "
+            "chunk, so a list is read with its introduction and all its items."
+        ),
+    )
 
     # --- generation ------------------------------------------------------
     generation_provider: GenerationProviderName = "extractive-demo"
@@ -334,6 +378,15 @@ class Settings(BaseSettings):
         return value
 
     @model_validator(mode="after")
+    def _apply_quality(self) -> Settings:
+        if self.quality_in_use == "full":
+            for name, value in FULL_QUALITY.items():
+                if name not in self.model_fields_set:
+                    # Not through setattr: the field stays "not set by the user".
+                    self.__dict__[name] = value
+        return self
+
+    @model_validator(mode="after")
     def _check_consistency(self) -> Settings:
         if self.chunk_overlap >= self.chunk_size:
             raise ValueError("chunk_overlap must be smaller than chunk_size")
@@ -380,6 +433,16 @@ class Settings(BaseSettings):
     @property
     def uploads_dir(self) -> Path:
         return self.data_dir / "uploads"
+
+    @property
+    def quality_in_use(self) -> Literal["full", "light"]:
+        if self.quality != "auto":
+            return self.quality
+        from groundedai.models.registry import MODELS, missing_files
+
+        needed = (MODELS["BAAI/bge-small-en-v1.5"], MODELS["cross-encoder/ms-marco-MiniLM-L-6-v2"])
+        ready = not any(missing_files(self.resolved_models_dir, spec) for spec in needed)
+        return "full" if ready else "light"
 
     @property
     def resolved_models_dir(self) -> Path:

@@ -29,12 +29,20 @@ word ("library" is in every library's rules). On 242 questions asked across five
 NIST publications, v1 and v2 reported 18 and 23 disagreements, all false; v2's reading of
 other pairs was therefore not taken over.
 
+:func:`edition_wording` adds, once the answer is known, the differences that are neither a value
+nor a requirement word: "supported by clinical evidence" in one edition and "supported by an
+appropriate level of clinical evidence" in the next. It looks only at the sentences the answer
+quotes and at their closest counterpart in the other edition. The result is
+``different_wording``, which is a note, not a conflict: most rewordings change nothing, and
+whether one does is for the reader to decide.
+
 Retrieval is outside this module: when two editions are in scope and one has no passage among
 the retrieved ones, the QA service adds its best passages (``ensure_editions_retrieved``).
 """
 
 from __future__ import annotations
 
+import difflib
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
@@ -68,6 +76,10 @@ from groundedai.generation.safety import detect_injection
 from groundedai.generation.versions import Edition, edition_of, same_family
 
 ALIGNMENT = 0.3
+# A sentence and its counterpart in another edition share at least this much of their words; a
+# less similar sentence is a different statement, not another wording of the same one.
+WORDING_ALIGNMENT = 0.6
+_FOOTNOTE_MARKS_RE = re.compile(r"[⁰¹²³⁴-⁹]+|(?<=[a-z.,;)])\d{1,2}(?=\s|$)|^\d{1,3}\s+(?=[A-Z])")
 _ACRONYM_RE = re.compile(r"\b(?=[A-Za-z]*\d|[A-Z]{2,})([A-Z][A-Za-z]*\d+[A-Za-z]*|[A-Z]{2,}\d*)\b")
 _NAME_RUN_RE = re.compile(r"(?:\b[A-Z][a-z][\w'-]*(?:\s+|$))+")
 _MODAL_RE = re.compile(
@@ -296,6 +308,98 @@ def _version_pair(
     first = replace(first, edition=editions[first.document_id].describe())
     second = replace(second, edition=editions[second.document_id].describe())
     return Disagreement("different_versions", first, second, show_dates=False, reason=reason)
+
+
+def _wording(text: str) -> list[str]:
+    return tokenize(_FOOTNOTE_MARKS_RE.sub(" ", text))
+
+
+def words_changed(first: str, second: str) -> tuple[str, str]:
+    """The words only the first and only the second sentence has, in order ("" for none), without
+    footnote numbers, punctuation and changes that only inflect a word."""
+    a, b = _wording(first), _wording(second)
+    only_a: list[str] = []
+    only_b: list[str] = []
+    for tag, a1, a2, b1, b2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        if tag == "equal":
+            continue
+        left, right = a[a1:a2], b[b1:b2]
+        if len(left) == len(right) and all(
+            words_match(x, y) for x, y in zip(left, right, strict=True)
+        ):
+            continue
+        if "".join(left) == "".join(right):  # a word the PDF text splits ("D evice")
+            continue
+        only_a += left
+        only_b += right
+    content = claim_words(" ".join([*only_a, *only_b]), claim_key_v2)
+    return (" ".join(only_a), " ".join(only_b)) if content else ("", "")
+
+
+def edition_wording(
+    quoted: Sequence[tuple[str, str]],
+    sources: Sequence[SourceBlock],
+    editions: Mapping[str, Edition],
+    known: Sequence[Disagreement] = (),
+) -> list[Disagreement]:
+    """Sentences the answer quotes, as (label, sentence), that another edition words differently.
+    At most one pair per two editions: the first quoted one."""
+    blocks = {block.label: block for block in sources}
+    done = {
+        tuple(sorted((item.first.document_id, item.second.document_id)))
+        for item in known
+        if item.kind == "different_versions"
+    }
+    found: list[Disagreement] = []
+    for label, quote in quoted:
+        block = blocks.get(label)
+        if block is None or block.chunk.document_id not in editions:
+            continue
+        own = block.chunk.document_id
+        words = frozenset(claim_words(quote, claim_key_v2))
+        best: dict[str, tuple[float, SourceBlock, str]] = {}
+        for other in sources:
+            document_id = other.chunk.document_id
+            if document_id not in editions or not same_family(editions[own], editions[document_id]):
+                continue
+            for sentence in split_sentences(other.text):
+                if detect_injection(sentence):
+                    continue
+                score = aligned_similarity(words, frozenset(claim_words(sentence, claim_key_v2)))
+                if score > best.get(document_id, (0.0,))[0]:
+                    best[document_id] = (score, other, sentence)
+        for document_id, (score, other, sentence) in best.items():
+            pair = tuple(sorted((own, document_id)))
+            if pair in done or score < WORDING_ALIGNMENT:
+                continue
+            changed = words_changed(quote, sentence)
+            if not any(changed):
+                continue
+            done.add(pair)
+            sides = [
+                Statement(
+                    label=source.label,
+                    document_id=source.chunk.document_id,
+                    document_title=source.chunk.document_title,
+                    sentence=text,
+                    start=span[0],
+                    end=span[1],
+                    values=(),
+                    denies=False,
+                    words=frozenset(),
+                    focus=0,
+                    edition=editions[source.chunk.document_id].describe(),
+                    only_here=only,
+                )
+                for source, text, only in (
+                    (block, quote, changed[0]),
+                    (other, sentence, changed[1]),
+                )
+                for span in [find_normalized_span(source.text, text) or (0, 0)]
+            ]
+            first, second = sorted(sides, key=lambda side: int(side.label[1:]))
+            found.append(Disagreement("different_wording", first, second, show_dates=False))
+    return found[:MAX_REPORTED]
 
 
 def _named_sources(sources: Sequence[SourceBlock], question: str) -> list[SourceBlock]:

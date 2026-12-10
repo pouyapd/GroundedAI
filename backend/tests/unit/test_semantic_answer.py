@@ -6,7 +6,14 @@ from collections.abc import Sequence
 
 from groundedai.generation.extractive import ExtractiveDemoChatModel
 from groundedai.generation.prompts import ABSTAIN_MARKER
-from groundedai.generation.semantic_answer import compose_semantic, question_parts
+from groundedai.generation.semantic_answer import (
+    abbreviations,
+    compose_semantic,
+    other_act,
+    question_parts,
+    unnamed_subject,
+    words_as_asked,
+)
 
 
 def fake_scorer(pairs: dict[str, dict[str, float]]):  # type: ignore[no-untyped-def]
@@ -50,7 +57,7 @@ def test_a_paraphrased_question_is_answered_by_meaning() -> None:
         [],
         scorer,
         min_answer_score=0.5,
-    )
+    ).text
     assert answer.startswith("Telemedicine that solely transfers")
     assert answer.endswith("[S2].")
 
@@ -67,7 +74,7 @@ def test_each_part_of_a_two_part_question_gets_its_own_sentence() -> None:
         [],
         scorer,
         min_answer_score=0.5,
-    )
+    ).text
     assert "contracted either by the manufacturer or the operator" in answer
     assert "installation and configuration" in answer
     assert "vary in size" not in answer
@@ -76,7 +83,7 @@ def test_each_part_of_a_two_part_question_gets_its_own_sentence() -> None:
 def test_no_sentence_scoring_high_enough_is_a_refusal() -> None:
     answer = compose_semantic(
         "What is the annual fee?", [INTEGRATOR], [], fake_scorer({}), min_answer_score=0.5
-    )
+    ).text
     assert answer.startswith(ABSTAIN_MARKER)
 
 
@@ -85,7 +92,7 @@ def test_a_code_the_passages_do_not_name_is_refused_whatever_the_score() -> None
     scorer = fake_scorer({"code": {"code": 4.0}})
     answer = compose_semantic(
         "What does code C2009 refer to?", [passage], [], scorer, min_answer_score=0.5
-    )
+    ).text
     assert answer.startswith(ABSTAIN_MARKER)
     assert '"c2009"' in answer
 
@@ -105,7 +112,7 @@ def test_a_qualifying_sentence_is_quoted_with_the_answer() -> None:
         [],
         scorer,
         min_answer_score=0.5,
-    )
+    ).text
     assert "permissible only when the competent authority has agreed" in answer
     assert "electronically" not in answer
 
@@ -143,7 +150,7 @@ def test_a_title_line_does_not_outrank_a_sentence_that_answers() -> None:
         ["MDCG 2019-16 Rev.1 Guidance on Cybersecurity for medical devices"],
         scorer,
         min_answer_score=0.5,
-    )
+    ).text
     assert answer.startswith("The medical device should have the highest possible")
     assert "Guidance on Cybersecurity" not in answer
 
@@ -170,9 +177,10 @@ def test_a_list_item_is_scored_and_quoted_with_its_list_intro() -> None:
         [],
         scorer,
         min_answer_score=0.5,
-    )
+    ).text
     assert answer.startswith("Significant change: change of the design that alter: [S1]")
     assert "reduction of battery operating time" in answer
+    assert "alarm system" not in answer  # a yes/no question is answered by its own item
     assert any(text.startswith("Significant change:") and "battery" in text for text in seen)
 
 
@@ -193,6 +201,213 @@ def test_an_exception_in_the_next_sentence_is_quoted_with_the_answer() -> None:
         [],
         scorer,
         min_answer_score=0.5,
-    )
+    ).text
     assert "requirements of Practice 1 (Security Management) apply instead" in answer
     assert "Practice 5" not in answer
+
+
+def test_an_open_question_gets_the_whole_list() -> None:
+    passage = (
+        "S1",
+        "The report shall include:\n\u2022 the device identifier;\n\u2022 the incident date;\n"
+        "\u2022 the corrective action.\nReports are sent electronically.",
+    )
+    scorer = fake_scorer({"report": {"incident date": 3.0}})
+    answer = compose_semantic(
+        "What must the report include?", [passage], [], scorer, min_answer_score=0.5
+    ).text
+    for item in ("The report shall include", "identifier", "incident date", "corrective action"):
+        assert item in answer
+    assert "electronically" not in answer
+
+
+def test_a_sentence_that_refers_back_is_quoted_with_the_sentence_before_it() -> None:
+    # Regression (dev): "This app should be classified as class I" does not say which app.
+    passage = (
+        "S1",
+        "Apps that support conception calculate the fertility status of a user. "
+        "This app should be classified as class I per Rule 11.",
+    )
+    scorer = fake_scorer({"conception": {"should be classified": 3.0}})
+    answer = compose_semantic(
+        "Which risk class has an app for conception support?",
+        [passage],
+        [],
+        scorer,
+        min_answer_score=0.5,
+    ).text
+    assert answer.startswith("Apps that support conception calculate")
+    assert "class I per Rule 11" in answer
+
+
+def test_a_question_for_a_class_or_a_period_needs_a_statement_that_gives_one() -> None:
+    passage = ("S1", "Serious incidents must be reported to the competent authority at once.")
+    scorer = fake_scorer({"incident": {"reported": 4.0}})
+    for question in (
+        "Within how many days must a serious incident be reported?",
+        "Which class does a serious incident reporting app fall into?",
+    ):
+        answer = compose_semantic(question, [passage], [], scorer, min_answer_score=0.5)
+        assert answer.text.startswith(ABSTAIN_MARKER), question
+        assert answer.unanswered or answer.text
+
+
+def test_the_asked_value_may_stand_in_a_following_sentence() -> None:
+    passage = (
+        "S1",
+        "Serious incidents must be reported to the authority. The report is due no later than "
+        "15 days after the manufacturer becomes aware.",
+    )
+    scorer = fake_scorer({"incident": {"must be reported": 4.0}})
+    answer = compose_semantic(
+        "Within how many days must a serious incident be reported?",
+        [passage],
+        [],
+        scorer,
+        min_answer_score=0.5,
+    ).text
+    assert "15 days" in answer
+
+
+def test_a_figure_for_another_subject_is_not_an_answer() -> None:
+    # Regression (dev-v1): the price of a car permit answered a question about motorcycles.
+    passage = ("S1", "A parking permit for a car costs 40 euros per month for each resident.")
+    scorer = fake_scorer({"permit": {"parking permit": 4.0}})
+    answer = compose_semantic(
+        "How much does a motorcycle permit cost per month?",
+        [passage],
+        [],
+        scorer,
+        min_answer_score=0.5,
+    ).text
+    assert answer.startswith(ABSTAIN_MARKER)
+    assert '"motorcycle"' in answer
+
+
+def test_a_part_without_an_answer_is_named_when_the_other_part_is_answered() -> None:
+    scorer = fake_scorer({"contract": {"contracted either": 2.5}})
+    answer = compose_semantic(
+        "Who can contract the integrator, and what is the fee of the notified body?",
+        [INTEGRATOR],
+        [],
+        scorer,
+        min_answer_score=0.5,
+    )
+    assert "contracted either by the manufacturer" in answer.text
+    assert answer.unanswered == ("what is the fee of the notified body?",)
+
+
+def test_the_document_number_is_not_part_of_the_scored_question() -> None:
+    asked: list[str] = []
+
+    def scorer(question: str, sentences: Sequence[str]) -> list[float]:
+        asked.append(question)
+        return [2.0] * len(sentences)
+
+    compose_semantic(
+        "Under MDCG 2019-16 Rev.1, who can contract the integrator?",
+        [INTEGRATOR],
+        ["MDCG 2019-16 Rev.1: Guidance on Cybersecurity"],
+        scorer,
+        min_answer_score=0.5,
+    )
+    assert asked == ["Who can contract the integrator?"]
+
+
+def test_abbreviations_the_passages_define_are_written_out_for_scoring() -> None:
+    text = "Hospital Information Systems (HIS) support patient management. LIS are not covered."
+    assert abbreviations(text) == {"HIS": "Hospital Information Systems"}
+    seen: list[str] = []
+
+    def scorer(question: str, sentences: Sequence[str]) -> list[float]:
+        seen.extend(sentences)
+        return [3.0] * len(sentences)
+
+    answer = compose_semantic(
+        "Is a hospital information system a medical device?",
+        [("S1", text), ("S2", "HIS are not in themselves qualified as medical devices.")],
+        [],
+        scorer,
+        min_answer_score=0.5,
+    ).text
+    assert any(text.startswith("Hospital Information Systems (HIS) are not") for text in seen)
+    assert "HIS are not in themselves qualified" in answer  # the quote stays as printed
+
+
+def test_one_question_about_two_things_is_two_questions() -> None:
+    assert question_parts("What is the loan period for books and for DVDs?") == [
+        "What is the loan period for books?",
+        "What is the loan period for DVDs?",
+    ]
+    between = "What is the difference between software in class I and in class IIa?"
+    assert question_parts(between) == [between]
+
+
+def test_sentences_of_overlapping_chunks_take_one_place() -> None:
+    sentence = "The integrator is contracted either by the manufacturer or the operator."
+    scorer = fake_scorer({"contract": {"contracted either": 2.5}})
+    answer = compose_semantic(
+        "Who can contract the integrator?",
+        [("S1", sentence), ("S2", sentence)],
+        [],
+        scorer,
+        min_answer_score=0.5,
+    ).text
+    assert answer.count("contracted either") == 1
+
+
+def test_when_questions_need_a_date() -> None:
+    # Regression (dev v033): a sentence about the last revision answered "when is the next one?".
+    past = "This revision of the guidance was published in May 2022 after a long consultation."
+    due = "The next revision of the guidance is planned for June 2027 after a consultation."
+    scorer = fake_scorer({"revis": {"revision": 4.0}, "published": {"revision": 4.0}})
+
+    def ask(question: str, text: str) -> str:
+        return compose_semantic(question, [("S1", text)], [], scorer, min_answer_score=0.5).text
+
+    assert ask("When will the guidance be revised?", past).startswith(ABSTAIN_MARKER)
+    assert "June 2027" in ask("When will the guidance be revised?", due)
+    assert "May 2022" in ask("When was the guidance published?", past)
+    undated = "This revision of the guidance was published after a long consultation of experts."
+    assert ask("When was the guidance published?", undated).startswith(ABSTAIN_MARKER)
+
+
+def test_a_measure_needs_its_subject_but_not_the_verb_of_the_question() -> None:
+    scorer = fake_scorer({"": {"households": 4.0, "voltage": 4.0}})
+    supply = ("S1", "Corvane Water supplies drinking water to about 226,000 households today.")
+    hardness = compose_semantic(
+        "What is the water hardness in the area?", [supply], [], scorer, min_answer_score=0.5
+    ).text
+    assert hardness.startswith(ABSTAIN_MARKER)
+    inverter = ("S1", "The DC input voltage range of the inverter is 150 to 850 V.")
+    accepted = compose_semantic(
+        "What DC input voltage range does the inverter accept?",
+        [inverter],
+        [],
+        scorer,
+        min_answer_score=0.5,
+    ).text
+    assert "150 to 850 V" in accepted
+
+
+def test_regulated_acts_are_not_interchangeable() -> None:
+    assert other_act("Who certifies the software?", "The software is validated by the maker.") == (
+        "certify",
+        "validate",
+    )
+    assert other_act("Who approves the plan?", "The plan needs approval and verification.") is None
+    assert other_act("Who approves the plan?", "The plan is kept for ten years.") is None
+    assert other_act("What is the plan?", "The plan is verified.") is None
+
+
+def test_the_noun_at_the_end_of_a_question_is_its_subject() -> None:
+    # Regression (versions-v1 r09): "motorcycle" was taken for the verb of the question.
+    passage = ["A residents' permit costs GBP 110 per year."]
+    asked = "How much does a residents' permit cost for a motorcycle?"
+    assert [word[:8] for word in unnamed_subject(asked, [], passage)] == ["motorcyc"]
+    assert unnamed_subject("How long does a permit last?", [], ["A permit is for a year."]) == []
+
+
+def test_missing_words_are_named_as_they_were_asked() -> None:
+    question = "How much is the late fee for e-books notified late?"
+    assert words_as_asked(question, ["e", "notifi"]) == ["e-books", "notified"]

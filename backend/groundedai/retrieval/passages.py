@@ -1,0 +1,127 @@
+"""Completes a retrieved passage that was cut inside a list or a sentence.
+
+Guidance documents put much of what they require in lists: "Software ... is classified as class
+IIa, except if such decisions have an impact that may cause:" followed by the exceptions. Chunks
+have a size limit, so a list can be divided between two chunks, and the retrieved one may hold
+the introduction without the items, or items without the line that says what they are (for
+example "non-significant changes"). Quoting either half is misleading.
+
+A passage that ends inside a list or a sentence is extended with the start of the next chunk of
+the same document up to the end of that list or sentence; one that starts with a list item is
+extended back to the line that introduces the list. Only text of the document is added, at its
+own place, and the offsets and page breaks are kept, so quotes and pages stay exact.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import replace
+
+from groundedai.core.text import find_normalized_span, split_sentences
+from groundedai.retrieval.types import RetrievedChunk
+
+MAX_FORWARD_CHARS = 900
+MAX_BACKWARD_CHARS = 900
+LIST_ITEM_RE = re.compile(r"^[•▪◦·‣–\-*]\s|^\(?(?:[a-z]|[ivx]{1,4}|\d{1,2})\)\s")
+_SENTENCE_END = (".", "!", "?", '."', ".”", ".)")
+
+
+def is_list_item(sentence: str) -> bool:
+    return bool(LIST_ITEM_RE.match(sentence)) or sentence.rstrip().endswith((";", "; and", "; or"))
+
+
+def _forward_length(text: str, rest: str) -> int:
+    """How many characters of ``rest``, the text that follows ``text``, finish what it starts."""
+    sentences = split_sentences(text)
+    if not sentences:
+        return 0
+    last = sentences[-1].rstrip()
+    in_list = last.endswith((":", ";", ",", " and", " or")) or bool(LIST_ITEM_RE.match(last))
+    if not in_list and last.endswith(_SENTENCE_END):
+        return 0
+    length = 0
+    previous = last
+    for number, sentence in enumerate(split_sentences(rest)):
+        continues = previous.endswith((":", ";", ",", " and", " or")) or not previous.endswith(
+            _SENTENCE_END
+        )
+        if not (is_list_item(sentence) or (continues and (number == 0 or in_list))):
+            break
+        span = find_normalized_span(rest[length:], sentence)
+        if span is None or length + span[1] > MAX_FORWARD_CHARS:
+            break
+        length += span[1]
+        previous = sentence.rstrip()
+    return length
+
+
+def _backward_length(text: str, before: str) -> int:
+    """How many characters at the end of ``before`` introduce the list ``text`` starts with."""
+    sentences = split_sentences(text)
+    if not sentences or not is_list_item(sentences[0]):
+        return 0
+    earlier = split_sentences(before)
+    for sentence in reversed(earlier):
+        if sentence.rstrip().endswith(":"):
+            # The last place where the introduction occurs.
+            start, offset = -1, 0
+            while (span := find_normalized_span(before[offset:], sentence)) is not None:
+                start, offset = offset + span[0], offset + span[1]
+            length = len(before) - start
+            return length if start >= 0 and length <= MAX_BACKWARD_CHARS else 0
+        if not is_list_item(sentence):
+            return 0
+    return 0
+
+
+def complete_passage(
+    chunk: RetrievedChunk, previous: RetrievedChunk | None, following: RetrievedChunk | None
+) -> RetrievedChunk:
+    """``chunk`` extended into its neighbours where it cuts a list or a sentence."""
+    text, start, end = chunk.text, chunk.char_start, chunk.char_end
+    breaks = {int(offset) + start: int(page) for offset, page in chunk.page_breaks or []}
+    page_start, page_end = chunk.page_start, chunk.page_end
+
+    if following is not None and following.char_end > end:
+        # Chunks are cut at white space, which neither of them keeps.
+        gap = "\n" * max(0, following.char_start - end)
+        rest = following.text[max(0, end - following.char_start) :]
+        length = _forward_length(text, rest)
+        if length:
+            for offset, page in following.page_breaks or []:
+                breaks[int(offset) + following.char_start] = int(page)
+            if following.page_start is not None and following.page_start != page_end:
+                breaks.setdefault(following.char_start, following.page_start)
+            text = f"{text}{gap}{rest[:length]}"
+            end = start + len(text)
+
+    if previous is not None and previous.char_start < start:
+        gap = "\n" * max(0, start - previous.char_end)
+        before = previous.text[: max(0, start - previous.char_start)]
+        length = _backward_length(text, before)
+        if length:
+            new_start = start - len(gap) - length
+            if page_start is not None and previous.page_end != page_start:
+                breaks.setdefault(start, page_start)
+            for offset, page in previous.page_breaks or []:
+                breaks[int(offset) + previous.char_start] = int(page)
+            page_start = previous.page_start
+            text = f"{before[len(before) - length :]}{gap}{text}"
+            start = new_start
+
+    if start == chunk.char_start and end == chunk.char_end:
+        return chunk
+    for offset in sorted(breaks):
+        if offset <= start:
+            page_start = breaks[offset]
+    inside = [[offset - start, breaks[offset]] for offset in sorted(breaks) if start < offset < end]
+    page_end = inside[-1][1] if inside else page_start
+    return replace(
+        chunk,
+        text=text,
+        char_start=start,
+        char_end=end,
+        page_start=page_start,
+        page_end=page_end,
+        page_breaks=inside or None,
+    )

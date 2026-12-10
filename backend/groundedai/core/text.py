@@ -27,6 +27,7 @@ _ITEM_END_RE = re.compile(r"(?<=[.!?;])\n(?=[A-Z])")
 # Abbreviations after which a full stop does not end the sentence ("i.e. 26 May 2021").
 _ABBREVIATION_END_RE = re.compile(
     r"(?:\b(?i:i\.e|e\.g|cf|vs|viz|approx|incl|resp)\.|"
+    r"\b(?:U\.S|U\.K|U\.N)\.|"
     r"\b(?:No|Nos|Art|Arts|Fig|Figs|Ref|Vol|Ch|Sect|para|paras|pp|Rev)\.)$"
 )
 # A heading on its own line (as PDF text keeps section titles): short, capitalised, without

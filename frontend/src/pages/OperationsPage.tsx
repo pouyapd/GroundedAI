@@ -168,6 +168,23 @@ export function OperationsPage() {
       {status ? (
         <section className="card">
           <h2>Model providers</h2>
+          {status.quality ? (
+            <p className="small secondary" style={{ marginTop: 0 }}>
+              {status.quality === "full" ? (
+                <>
+                  <strong>Full quality:</strong> passages and answer sentences are chosen by meaning, with small models
+                  that run on this server.
+                </>
+              ) : (
+                <>
+                  <strong>Light mode:</strong> passages and answer sentences are chosen by shared words, so a question in
+                  other words than the document&apos;s is often refused. For answers by meaning, the operator runs{" "}
+                  <code>groundedai models download</code> once (about 225 MB), restarts the server and re-indexes the
+                  documents.
+                </>
+              )}
+            </p>
+          ) : null}
           <div className="grid-2">
             <Provider title="Generation" component={status.generation} />
             <Provider title="Embeddings" component={status.embedding} />
