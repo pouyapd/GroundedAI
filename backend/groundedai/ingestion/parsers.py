@@ -306,7 +306,7 @@ def _pdfium_pages(
 ) -> tuple[list[PageText], str | None, int, int]:
     import pypdfium2 as pdfium
 
-    from groundedai.ingestion.pdfium_text import page_text
+    from groundedai.ingestion.pdfium_text import cover_title, document_title, page_text
 
     started = clock()
     try:
@@ -324,12 +324,15 @@ def _pdfium_pages(
         pages: list[PageText] = []
         total_chars = 0
         markers = 0
+        cover: str | None = None
         for index in range(page_count):
             number = index + 1
             _check_page(number, page_count, total_chars, max_chars, started, max_seconds, clock)
             page = document[index]
             try:
                 extracted = page_text(page)
+                if index == 0:
+                    cover = cover_title(page)
             finally:
                 page.close()
             text = clean_extracted_text(extracted.text)
@@ -337,7 +340,7 @@ def _pdfium_pages(
             total_chars += len(text)
             _check_page(number, page_count, total_chars, max_chars, started, None, clock)
             pages.append(PageText(number=number, text=text))
-        title = _metadata_title(_pdfium_metadata_title(document))
+        title = document_title(_metadata_title(_pdfium_metadata_title(document)), cover)
     except GroundedAIError:
         raise
     except Exception as exc:  # malformed content inside pages

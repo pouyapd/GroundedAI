@@ -10,7 +10,8 @@ from __future__ import annotations
 
 import hashlib
 import threading
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -20,7 +21,37 @@ from langchain_core.embeddings import Embeddings
 from groundedai.core.errors import ProviderUnavailable
 from groundedai.models.registry import ModelSpec, file_path, missing_files
 
-BATCH_SIZE = 32
+# Small batches of texts of similar length: less padding and less memory, and a question waits
+# for one batch at most.
+BATCH_SIZE = 8
+# Indexing lets questions go first, but not for longer than this before each batch.
+MAX_YIELD_SECONDS = 5.0
+
+
+class _Questions:
+    """Counts the questions being answered, so that indexing can let them use the processor."""
+
+    def __init__(self) -> None:
+        self._condition = threading.Condition()
+        self._active = 0
+
+    @contextmanager
+    def answering(self) -> Iterator[None]:
+        with self._condition:
+            self._active += 1
+        try:
+            yield
+        finally:
+            with self._condition:
+                self._active -= 1
+                self._condition.notify_all()
+
+    def let_pass(self, seconds: float = MAX_YIELD_SECONDS) -> None:
+        with self._condition:
+            self._condition.wait_for(lambda: not self._active, timeout=seconds)
+
+
+questions = _Questions()
 
 
 def sha256_of(path: Path) -> str:
@@ -102,21 +133,24 @@ class OnnxEmbeddings(_OnnxModel, Embeddings):
         super().__init__(spec, models_dir, threads)
         self.query_prefix = query_prefix
 
-    def _embed(self, texts: Sequence[str]) -> list[list[float]]:
+    def _embed(self, texts: Sequence[str], *, yielding: bool = False) -> list[list[float]]:
         tokenizer, _ = self._load()
-        vectors: list[np.ndarray] = []
-        for start in range(0, len(texts), BATCH_SIZE):
-            batch = list(texts[start : start + BATCH_SIZE])
-            hidden = self._run(tokenizer.encode_batch(batch))
+        vectors: list[list[float]] = [[] for _ in texts]
+        order = sorted(range(len(texts)), key=lambda i: len(texts[i]))
+        for start in range(0, len(order), BATCH_SIZE):
+            if yielding:
+                questions.let_pass()
+            batch = order[start : start + BATCH_SIZE]
+            hidden = self._run(tokenizer.encode_batch([texts[i] for i in batch]))
             cls = hidden[:, 0, :]
             norms = np.linalg.norm(cls, axis=1, keepdims=True)
-            vectors.append(cls / np.maximum(norms, 1e-12))
-        if not vectors:
-            return []
-        return np.vstack(vectors).astype(np.float32).tolist()  # type: ignore[no-any-return]
+            unit = (cls / np.maximum(norms, 1e-12)).astype(np.float32)
+            for i, vector in zip(batch, unit, strict=True):
+                vectors[i] = vector.tolist()
+        return vectors
 
     def embed_documents(self, texts: list[str]) -> list[list[float]]:
-        return self._embed(texts)
+        return self._embed(texts, yielding=True)
 
     def embed_query(self, text: str) -> list[float]:
         return self._embed([f"{self.query_prefix}{text}"])[0]
@@ -133,9 +167,11 @@ class OnnxCrossEncoder(_OnnxModel):
         if not passages:
             return []
         tokenizer, _ = self._load()
-        scores: list[float] = []
-        for start in range(0, len(passages), BATCH_SIZE):
-            batch = [(query, passage) for passage in passages[start : start + BATCH_SIZE]]
-            logits = self._run(tokenizer.encode_batch(batch))
-            scores.extend(float(value) for value in logits.reshape(len(batch), -1)[:, 0])
+        scores = [0.0] * len(passages)
+        order = sorted(range(len(passages)), key=lambda i: len(passages[i]))
+        for start in range(0, len(order), BATCH_SIZE):
+            batch = order[start : start + BATCH_SIZE]
+            logits = self._run(tokenizer.encode_batch([(query, passages[i]) for i in batch]))
+            for i, value in zip(batch, logits.reshape(len(batch), -1)[:, 0], strict=True):
+                scores[i] = float(value)
         return scores

@@ -27,6 +27,13 @@ class RetrievalRequest:
     # Match what the question asks, without the numbers of the searched documents
     # ("Under MDCG 2020-3, ..."; see retrieval.references).
     focus_query: bool = False
+    # Search for each part of a question that asks several things (see retrieval.parts).
+    search_each_part: bool = False
+    # A passage that two documents share takes one place in the list, not two.
+    collapse_copies: bool = False
+    # Score a passage together with the title of its document, which says what the passage is
+    # about when its own text does not ("change of battery chemistry;").
+    rerank_with_title: bool = False
     # Only this tenant's documents are searched; None searches every tenant
     # (offline evaluation tools only, never an API request).
     tenant: str | None = DEFAULT_TENANT

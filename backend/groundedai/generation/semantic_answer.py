@@ -55,6 +55,12 @@ from groundedai.generation.answer_checks import expected_answer_type, gives_valu
 from groundedai.generation.prompts import ABSTAIN_MARKER
 from groundedai.generation.relevance import question_relevance
 from groundedai.generation.safety import looks_like_instruction
+from groundedai.retrieval.parts import (
+    CONTEXT_RE,
+    REFERS_BACK_RE,
+    question_parts,
+    same_statement,
+)
 from groundedai.retrieval.passages import is_list_item
 from groundedai.retrieval.references import without_references
 
@@ -63,11 +69,6 @@ SentenceScorer = Callable[[str, Sequence[str]], list[float]]
 
 MIN_ANSWER_WORDS = 5
 _ACRONYM_RE = re.compile(r"\b[A-Z][A-Z0-9]{1,9}s?\b")
-_WH = r"(?:what|which|who|whom|whose|when|where|why|how|is|are|can|could|does|do|must|may|should)"
-# ", and what is ...", " and who must ..." start a second question.
-_PART_SPLIT_RE = re.compile(rf",?\s+and\s+(?={_WH}\b)", re.IGNORECASE)
-# The context a question starts with ("Under MDCG 2019-16, ", "In the GDPR discussion of X, ").
-_CONTEXT_RE = re.compile(r"^((?:under|in|according to|per|for)\b[^,?]{3,120},)\s*", re.IGNORECASE)
 _CONDITION_RE = re.compile(
     r"^(?:however|but|unless|except|this does not apply|this applies only|only if|provided "
     r"that|otherwise|in that case|this is not the case|(?:this|that|these|such)\b[^.]{0,40}\b"
@@ -99,12 +100,21 @@ STATEMENTS_PER_PART = 2
 # words of the document title), so a sentence that answers ranks first when there is one.
 FRAGMENT_PENALTY = 0.3
 COMMON_TERM_SHARE = 0.1
+# How much a sentence loses, in logits, per logit its passage is behind the best passage. The
+# scorer reads a sentence alone; how well its whole passage fits the question says whether the
+# sentence is where the question is answered or only uses the same words.
+PASSAGE_WEIGHT = 0.75
+
+# A list item ("change of battery chemistry;") says little without its document: it is also
+# scored with the document's title, and so are sentences, but for them being on the topic of the
+# document is no answer, so that score is lowered. Such a score can make a sentence acceptable;
+# it is capped, so that it does not pass a sentence that answers by itself.
+TITLED_DISCOUNT = 4.0
+TITLED_CAP = 1.0
+# No sentence needs that help when one scores at least this much by itself.
+CONVINCING = 2.0
 
 
-# Words that refer back to an earlier part of the question.
-_REFERS_BACK_RE = re.compile(
-    r"\b(?:it|its|they|their|them|this|these|those|there)\b", re.IGNORECASE
-)
 _YES_NO_RE = re.compile(
     r"^(?:(?:if|when|under|in|for)\b[^?]*,\s*)?(?:is|are|was|were|do|does|did|can|could|may|must|"
     r"should|shall|will|would|has|have)\b",
@@ -181,52 +191,12 @@ def sigmoid(value: float) -> float:
     return 1.0 / (1.0 + math.exp(-value))
 
 
-# "loan periods for books and for DVDs", "the meal allowance ... and the receipt threshold ..."
-_PARALLEL_RE = re.compile(
-    r"^(?P<head>(?:what|which|how|when|where|who)\b.*?)\b(?P<word>for|in|on|at|the|by|from|to)"
-    r"\s+(?P<first>[^,?]+?)\s+and\s+(?P=word)\s+(?P<second>[^?]+)\??$",
-    re.IGNORECASE,
-)
-
-
-def _parallel_parts(part: str) -> list[str]:
-    """The two questions of a question that asks the same thing about two things."""
-    match = _PARALLEL_RE.match(part)
-    if (
-        match is None
-        or len(match["head"].split()) < 2
-        or re.search(r"\b(?:between|both)\b", part, re.IGNORECASE)
-    ):
-        return [part]
-    head, word = match["head"], match["word"]
-    return [f"{head}{word} {match['first']}?", f"{head}{word} {match['second'].strip()}?"]
-
-
-def question_parts(question: str) -> list[str]:
-    """The questions a question asks: one, or several joined by "and" or written in turn."""
-    question = " ".join(question.split())
-    context_match = _CONTEXT_RE.match(question)
-    context = context_match.group(1) if context_match else ""
-    pieces: list[str] = []
-    for chunk in re.split(r"(?<=\?)\s+", question):
-        pieces.extend(part for part in _PART_SPLIT_RE.split(chunk) if part.strip())
-    if len(pieces) <= 1:
-        return _parallel_parts(question)
-    parts = [pieces[0].rstrip(" ?,") + "?"]
-    for piece in pieces[1:]:
-        piece = piece.strip().rstrip(" ?,") + "?"
-        if context and not piece.lower().startswith(context.lower()):
-            piece = f"{context} {piece[0].lower()}{piece[1:]}"
-        parts.append(piece)
-    return parts
-
-
 def missing_identifiers(question: str, titles: Sequence[str], bodies: Sequence[str]) -> list[str]:
     """Specific names the question asks about that no passage mentions: words with digits
     ("C1007" is matched as in v4) and acronyms written in capitals. The clause that names the
     source ("Under MDCG 2019-16, ...") is not asked about: passages rarely repeat the number of
     their own document, and which documents are searched is decided by the scope."""
-    question = _CONTEXT_RE.sub("", " ".join(question.split()), count=1)
+    question = CONTEXT_RE.sub("", " ".join(question.split()), count=1)
     relevance = question_relevance(question, titles, bodies, version="v4")
     acronyms = {word.casefold() for word in _ACRONYM_RE.findall(question)}
     return [
@@ -416,6 +386,17 @@ def _quote(sentences: Sequence[str], candidate: _Candidate, part: str) -> list[i
     return sorted(chosen)
 
 
+def _repeats(
+    first: tuple[int, list[int]], second: tuple[int, list[int]], split: Sequence[Sequence[str]]
+) -> bool:
+    """Two editions of a document say the same: the second adds nothing to the answer. A changed
+    figure does."""
+    if first[0] == second[0]:
+        return False
+    a, b = (" ".join(split[source][i] for i in indices) for source, indices in (first, second))
+    return same_statement(a, b)
+
+
 def _context(sentences: Sequence[str], index: int) -> tuple[int, ...]:
     """The sentences a statement cannot be read without: the introduction of its list, or the
     sentence before it when it refers back."""
@@ -517,27 +498,58 @@ def compose_semantic(
 
     topic = without_references(question, titles)
     texts = [candidate.scored_text for candidate in candidates]
+    titled = (
+        [f"{titles[c.source]}\n{c.scored_text}" for c in candidates]
+        if len(titles) == len(sources)
+        else []
+    )
+    discounts = [
+        0.0 if c.intro or is_list_item(split[c.source][c.index]) else TITLED_DISCOUNT
+        for c in candidates
+    ]
     quoted: list[tuple[int, list[int]]] = []
     used: set[tuple[int, int]] = set()
     unanswered: list[str] = []
     unnamed: list[str] = []
     bodies = [body for _, body in sources]
+    passages = (
+        [f"{title}\n{body}" for title, body in zip(titles, bodies, strict=True)]
+        if len(titles) == len(bodies)
+        else bodies
+    )
     for number, part in enumerate(question_parts(topic)):
         if subject := unnamed_subject(part, titles, bodies):
             unnamed.extend(subject)
             unanswered.append(part)
             continue
-        asked = topic if number and _REFERS_BACK_RE.search(part) else part
+        asked = topic if number and REFERS_BACK_RE.search(part) else part
+        raw = scorer(asked, texts)
+        if titled and max(raw) < CONVINCING:
+            raw = [
+                max(alone, min(TITLED_CAP, with_title - discount))
+                for alone, with_title, discount in zip(
+                    raw, scorer(asked, titled), discounts, strict=True
+                )
+            ]
         scores = [
             sigmoid(value) - (FRAGMENT_PENALTY if candidate.fragment else 0.0)
-            for value, candidate in zip(scorer(asked, texts), candidates, strict=True)
+            for value, candidate in zip(raw, candidates, strict=True)
+        ]
+        fit = scorer(asked, passages)
+        behind = [PASSAGE_WEIGHT * (max(fit) - value) for value in fit]
+        rank = [
+            sigmoid(value - behind[candidate.source])
+            - (FRAGMENT_PENALTY if candidate.fragment else 0.0)
+            for value, candidate in zip(raw, candidates, strict=True)
         ]
         best: float | None = None
         taken = 0
-        for i in sorted(range(len(candidates)), key=lambda i: (-scores[i], i)):
-            if taken >= statements_per_part or scores[i] < min_answer_score:
+        for i in sorted(range(len(candidates)), key=lambda i: (-rank[i], i)):
+            if taken >= statements_per_part:
                 break
-            if best is not None and scores[i] < best - close_margin:
+            if scores[i] < min_answer_score:
+                continue
+            if best is not None and rank[i] < best - close_margin:
                 break
             candidate = candidates[i]
             if candidate.fragment and taken:
@@ -547,7 +559,9 @@ def compose_semantic(
             indices = _quote(split[candidate.source], candidate, part)
             if indices is None:
                 continue
-            best = scores[i] if best is None else best
+            if taken and _repeats(quoted[-1], (candidate.source, indices), split):
+                continue
+            best = rank[i] if best is None else best
             taken += 1
             quoted.append((candidate.source, indices))
             used.update((candidate.source, index) for index in indices)

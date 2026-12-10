@@ -16,7 +16,10 @@ so older quotes written against glued text are still found.
 
 from __future__ import annotations
 
+import re
+from collections import Counter
 from dataclasses import dataclass
+from statistics import median
 
 SUPERSCRIPTS = str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹")
 _MARKED = frozenset("⁰¹²³⁴⁵⁶⁷⁸⁹")
@@ -105,3 +108,77 @@ def _mark_superscripts(textpage: object, text: str) -> tuple[str, int]:
         else:
             reference = index  # a normal digit: the next one is compared with it
     return "".join(chars), marked
+
+
+# --- titles ---------------------------------------------------------------------------------
+
+# A title is set at least this much larger than the running text of the cover page, and its
+# lines (number, revision, name) do not differ by more than this.
+TITLE_MIN_RAISE = 1.2
+TITLE_MIN_SHARE = 0.6
+TITLE_MAX_CHARS = 250
+_MONTH = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*"
+_DATE_LINE_RE = re.compile(
+    rf"^(?:\d{{1,2}}\s+)?{_MONTH}\b\.?(?:\s+\d{{1,2}},?)?\s*(?:\d{{4}})?\b", re.I
+)
+# Titles that programs write: "untitled", "Microsoft Word - report.doc", "2020-3", "scan0001".
+_POOR_TITLE_RE = re.compile(
+    r"^(?:untitled|microsoft \w+ - .*|.*\.(?:docx?|pdf|indd|rtf|pptx?)|\S+|[\d\W_]*)$",
+    re.IGNORECASE,
+)
+
+
+def cover_title(page: object) -> str | None:
+    """The title on a cover page: the lines set in the largest type, down to the date or the
+    running text. None when nothing on the page is clearly larger than the rest."""
+    textpage = page.get_textpage()  # type: ignore[attr-defined]
+    try:
+        count = textpage.count_chars()
+        text = textpage.get_text_range(0, count) if count > 0 else ""
+        if not text or len(text) != count:
+            return None
+        lines: list[tuple[str, float]] = []
+        heights: Counter[int] = Counter()
+        start = 0
+        for raw in text.split("\n"):
+            line = " ".join(raw.split())
+            boxes = [
+                textpage.get_charbox(start + i, loose=True)
+                for i, char in enumerate(raw)
+                if not char.isspace()
+            ]
+            if boxes:
+                height = median(top - bottom for _, bottom, _, top in boxes)
+                lines.append((line, height))
+                heights[round(height)] += len(boxes)
+            start += len(raw) + 1
+    finally:
+        textpage.close()
+    if len(heights) < 2:
+        return None
+    body = heights.most_common(1)[0][0]
+    tallest = max(height for _, height in lines)
+    if tallest < TITLE_MIN_RAISE * body:
+        return None
+    least = max(TITLE_MIN_RAISE * body, TITLE_MIN_SHARE * tallest)
+    first = next(i for i, (_, height) in enumerate(lines) if height == tallest)
+    title: list[str] = []
+    for line, height in lines[first:]:
+        if height < least or _DATE_LINE_RE.match(line):
+            break
+        title.append(line)
+    joined = " ".join(title)
+    return joined if len(joined.split()) >= 2 and len(joined) <= TITLE_MAX_CHARS else None
+
+
+def document_title(metadata: str | None, cover: str | None) -> str | None:
+    """The title from the file's metadata, or the one on the cover when the metadata has none,
+    has one that a program made up, or has only a part of what the cover says."""
+    stored = " ".join((metadata or "").split())
+    if not cover:
+        return stored or None
+    words = set(re.findall(r"\w+", stored.casefold()))
+    on_cover = set(re.findall(r"\w+", cover.casefold()))
+    if not words or _POOR_TITLE_RE.match(stored) or words <= on_cover:
+        return cover
+    return stored

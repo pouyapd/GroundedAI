@@ -57,6 +57,7 @@ from groundedai.generation.safety import detect_injection
 from groundedai.generation.semantic_answer import other_act, words_as_asked
 from groundedai.generation.versions import Edition, edition_of, families, same_family
 from groundedai.ingestion.chunking import page_at
+from groundedai.models.onnx_models import questions
 from groundedai.observability.metrics import MetricsRegistry
 from groundedai.persistence.db import session_scope
 from groundedai.persistence.models import ChunkRow, DocumentRow, DocumentStatus, QueryEventRow
@@ -488,6 +489,9 @@ class QAService:
             use_reranker=(settings.reranker != "none") if rerank is None else rerank,
             rerank_candidates=settings.rerank_candidates,
             focus_query=settings.focus_query,
+            search_each_part=settings.search_each_part,
+            collapse_copies=settings.collapse_copies,
+            rerank_with_title=settings.rerank_with_title,
         )
 
     def document_editions(
@@ -670,7 +674,8 @@ class QAService:
             "retrieval_mode": request.retrieval_mode or self.settings.retrieval_mode,
         }
         try:
-            response = self._answer(request, descriptor, started, tenant)
+            with questions.answering():
+                response = self._answer(request, descriptor, started, tenant)
             if response.status == "insufficient_evidence":
                 note = self.unsearched_pages_note(tenant, request.document_ids)
                 if note:

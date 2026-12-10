@@ -315,6 +315,9 @@ RecordedSettings = tuple[dict[str, Any], dict[str, Any], dict[str, Any]]
 PIPELINE_SETTINGS_BEFORE_THEY_EXISTED: dict[str, Any] = {
     "claim_detail_check": "off",
     "focus_query": False,
+    "search_each_part": False,
+    "collapse_copies": False,
+    "rerank_with_title": False,
     "complete_passages": False,
 }
 SETTINGS_BEFORE_THEY_EXISTED: dict[str, Any] = {

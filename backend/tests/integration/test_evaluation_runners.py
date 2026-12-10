@@ -147,6 +147,9 @@ def test_environment_settings_are_recorded_and_reproduce_the_run(
             "claim_check": "claims-v1",
             "claim_detail_check": "off",
             "focus_query": False,
+            "search_each_part": False,
+            "collapse_copies": False,
+            "rerank_with_title": False,
             "complete_passages": False,
         }
         assert config["environment_variables"] == sorted(PIPELINE_ENV)

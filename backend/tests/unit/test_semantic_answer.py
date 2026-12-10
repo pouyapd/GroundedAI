@@ -311,7 +311,7 @@ def test_the_document_number_is_not_part_of_the_scored_question() -> None:
         scorer,
         min_answer_score=0.5,
     )
-    assert asked == ["Who can contract the integrator?"]
+    assert set(asked) == {"Who can contract the integrator?"}
 
 
 def test_abbreviations_the_passages_define_are_written_out_for_scoring() -> None:
@@ -418,3 +418,71 @@ def test_the_noun_at_the_end_of_a_question_is_its_subject() -> None:
 def test_missing_words_are_named_as_they_were_asked() -> None:
     question = "How much is the late fee for e-books notified late?"
     assert words_as_asked(question, ["e", "notifi"]) == ["e-books", "notified"]
+
+
+CHANGES = (
+    "S1",
+    "Non-significant change: Examples:\n• change of battery chemistry;\n• change of the grip;",
+)
+
+
+def _titled_scorer(alone: float, titled: float):  # type: ignore[no-untyped-def]
+    """The battery item scores ``alone`` by itself and ``titled`` below its document's title."""
+
+    def score(question: str, sentences: Sequence[str]) -> list[float]:
+        return [
+            -9.0 if "battery" not in text else titled if text.startswith("Guide") else alone
+            for text in sentences
+        ]
+
+    return score
+
+
+def test_a_list_item_is_also_scored_with_the_title_of_its_document() -> None:
+    def ask(scorer, sources=CHANGES):  # type: ignore[no-untyped-def]
+        return compose_semantic(
+            "May we swap the battery?", [sources], ["Guide to changes"], scorer,
+            min_answer_score=0.3,
+        ).text  # fmt: skip
+
+    assert "change of battery chemistry" in ask(_titled_scorer(-6.0, 1.5))
+    assert ask(_titled_scorer(-6.0, -3.0)).startswith("INSUFFICIENT_EVIDENCE")
+    # A full sentence on the topic of the document is not yet an answer.
+    sentence = ("S1", "The battery is described in the second part of the guide for changes.")
+    assert ask(_titled_scorer(-6.0, 1.5), sentence).startswith("INSUFFICIENT_EVIDENCE")
+    assert "The battery is described" in ask(_titled_scorer(-6.0, 4.5), sentence)
+
+
+def test_the_passage_decides_between_sentences_that_fit_alike() -> None:
+    sources = [
+        ("S1", "Rule 11 applies to widgets that are used for taking decisions every day."),
+        ("S2", "Widgets that monitor vital signs are in the highest class under the rule."),
+    ]
+
+    def scorer(question: str, sentences: Sequence[str]) -> list[float]:
+        passages = {
+            f"T\n{body}": score for (_, body), score in zip(sources, (1.0, 7.0), strict=True)
+        }
+        return [passages.get(text, 4.0 if "Rule 11" in text else 3.0) for text in sentences]
+
+    answer = compose_semantic(
+        "What about widgets that monitor vital signs?", sources, ["T", "T"], scorer,
+        min_answer_score=0.3, statements_per_part=1,
+    )  # fmt: skip
+    assert answer.text.startswith("Widgets that monitor vital signs")
+
+
+def test_the_same_sentence_of_another_edition_is_not_quoted_again() -> None:
+    old = "The manufacturer shall report every serious incident of a widget within 15 days."
+    repeated = old.replace("widget", "device")
+    changed = old.replace("15", "10")
+    scorer = fake_scorer({"report": {"serious incident": 3.0}})
+
+    def ask(second: str) -> str:
+        return compose_semantic(
+            "When must incidents be reported?", [("S1", old), ("S2", second)], ["Old", "New"],
+            scorer, min_answer_score=0.3,
+        ).text  # fmt: skip
+
+    assert "[S2]" not in ask(repeated)
+    assert "within 10 days [S2]" in ask(changed)

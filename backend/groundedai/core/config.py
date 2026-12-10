@@ -34,6 +34,9 @@ FULL_QUALITY: dict[str, Any] = {
     "candidate_k": 50,
     "top_k": 8,
     "focus_query": True,
+    "search_each_part": True,
+    "collapse_copies": True,
+    "rerank_with_title": True,
     "complete_passages": True,
     "extractive_relevance": "v5",
     "answer_min_score": 0.3,
@@ -199,6 +202,27 @@ class Settings(BaseSettings):
         description=(
             "Search for what the question asks, without the numbers of the searched documents "
             "('Under MDCG 2020-3, ...'), which only title pages and scope paragraphs repeat."
+        ),
+    )
+    search_each_part: bool = Field(
+        default=False,
+        description=(
+            "Search for each part of a question that asks several things, and take the best "
+            "passages of each part in turn."
+        ),
+    )
+    collapse_copies: bool = Field(
+        default=False,
+        description=(
+            "A passage that two documents share (two editions of one text) takes one place among "
+            "the top_k passages; up to 4 such copies are listed in addition."
+        ),
+    )
+    rerank_with_title: bool = Field(
+        default=False,
+        description=(
+            "Give the reranker each passage with the title of its document, so that a list item "
+            "is ranked for what its document is about."
         ),
     )
     complete_passages: bool = Field(
