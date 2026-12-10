@@ -12,7 +12,7 @@ import re
 from collections.abc import Sequence
 from itertools import zip_longest
 
-from groundedai.comparison.editions import signals
+from groundedai.comparison.wording import signals
 from groundedai.core.text import tokenize
 from groundedai.retrieval.types import RetrievedChunk
 

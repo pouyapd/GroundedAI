@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from groundedai.comparison.editions import signals
+from groundedai.comparison.wording import signals
 from groundedai.core.references import without_references
 
 

@@ -43,19 +43,22 @@ from __future__ import annotations
 
 import re
 import time
-import unicodedata
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher
 from typing import Literal
 
+from groundedai.comparison.wording import (
+    SUPERSCRIPT_RUN_RE,
+    is_number,
+    signals,
+    squashed,
+    tokens,
+)
 from groundedai.core.quantities import MONTHS
-from groundedai.core.references import without_references
 from groundedai.core.text import (
-    WORD_RE,
     abbreviations,
-    extract_numbers,
     normalize_whitespace,
     split_sentences,
 )
@@ -87,30 +90,11 @@ _TOC_LINE_RE = re.compile(r"\S.*\s\d{1,3}$")
 _CONTENTS_HEADING_RE = re.compile(r"^(table of contents|contents|index)\b", re.IGNORECASE)
 TOC_MIN_LINES = 5
 TOC_SHARE = 0.5
-# Footnote markers glued to a word ("regulations1", "process.26", "process .31"): they are
-# renumbered whenever a footnote is added, so they are left out of the comparison.
-_FOOTNOTE_RE = re.compile(
-    r"(?<=[A-Za-z]{3})\d{1,2}(?=[\s,;:)]|$)|(?<=[A-Za-z)])\s?\.\d{1,3}(?=\s|$)"
-)
-_SUPERSCRIPT_RUN_RE = re.compile("[⁰¹²³⁴⁵⁶⁷⁸⁹]+")
 _SUPERSCRIPT_DIGITS = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹", "0123456789")
 # A footnote body: a line that starts with a number, then a capital or an opening quote; the
 # number may stand on a line of its own.
 _BODY_LINE_RE = re.compile(r"(?m)^(\d{1,3})[ \n](?=[A-Z“\"(])")
 _SENTENCE_END = (".", "!", "?", ":", ";", '"', "”", ")")
-_OBLIGATION = (
-    "shall",
-    "must",
-    "should",
-    "may",
-    "can",
-    "required",
-    "mandatory",
-    "recommended",
-    "optional",
-    "need",
-)
-_NEGATION = ("not", "no", "never", "none", "without", "neither", "nor")
 # Words of an edition label ("Rev.1", "June 2025", "revision 1 changes"): a change made only of
 # these, digits and words of the other edition's cover pages is the edition's label, not content.
 LABEL_WORDS = frozenset(
@@ -120,40 +104,6 @@ LABEL_WORDS = frozenset(
 COVER_PAGES = 2
 COVER_MAX_WORDS = 20
 _YEAR_RE = re.compile(r"^(19|20|21)\d\d$")
-# Figures written as words count as figures, so "fifteen days" -> "ten days" is flagged.
-NUMBER_WORDS = {
-    word: str(value)
-    for value, word in enumerate(
-        [
-            "zero",
-            "one",
-            "two",
-            "three",
-            "four",
-            "five",
-            "six",
-            "seven",
-            "eight",
-            "nine",
-            "ten",
-            "eleven",
-            "twelve",
-            "thirteen",
-            "fourteen",
-            "fifteen",
-            "sixteen",
-            "seventeen",
-            "eighteen",
-            "nineteen",
-            "twenty",
-        ]
-    )
-} | {"thirty": "30", "forty": "40", "fifty": "50", "sixty": "60", "ninety": "90"}
-_CLASS_RE = re.compile(r"\bclass(?:es)?\s+(I{1,3}[ab]?|[A-D])\b", re.IGNORECASE)
-_REFERENCE_RE = re.compile(
-    r"\b(article|annex|rule|section|chapter|appendix)\s+([0-9IVXL]+(?:\.[0-9]+)*[a-z]?)\b",
-    re.IGNORECASE,
-)
 
 
 class ComparisonTooLarge(ValueError):
@@ -219,26 +169,12 @@ class Comparison:
 Page = tuple[int | None, str]
 
 
-def _canonical(text: str) -> str:
-    text = unicodedata.normalize("NFKC", text)
-    text = re.sub(r"[‘’´`]", "'", text)
-    text = re.sub(r"[“”]", '"', text)
-    return re.sub(r"[‐-―]", "-", text)
-
-
-def _without_footnotes(text: str) -> str:
-    if _SUPERSCRIPT_RUN_RE.search(text):
-        # Markers are marked: nothing else is one (a figure glued to a word stays a figure).
-        return _SUPERSCRIPT_RUN_RE.sub("", text)
-    return _FOOTNOTE_RE.sub(lambda match: "." if "." in match.group(0) else "", text)
-
-
 def _superscript_markers(pages: Sequence[Page]) -> frozenset[str]:
     """The footnote numbers an edition marks as superscripts (empty without PDFium text)."""
     return frozenset(
         run.translate(_SUPERSCRIPT_DIGITS)
         for _, text in pages
-        for run in _SUPERSCRIPT_RUN_RE.findall(text)
+        for run in SUPERSCRIPT_RUN_RE.findall(text)
     )
 
 
@@ -254,18 +190,8 @@ def _split_footnote_bodies(text: str, markers: frozenset[str]) -> str:
     )
 
 
-def _words(text: str) -> tuple[str, ...]:
-    return tuple(word.casefold() for word in WORD_RE.findall(_canonical(_without_footnotes(text))))
-
-
-def _squashed(words: Sequence[str]) -> str:
-    """The words without the spaces between them: "se rvice" and "service" are one word that
-    the PDF extraction split in one edition only."""
-    return "".join(words)
-
-
 def _line_key(line: str) -> str:
-    return _DIGITS_RE.sub("#", " ".join(_words(line)))
+    return _DIGITS_RE.sub("#", " ".join(tokens(line)))
 
 
 def _edge_lines(text: str) -> list[str]:
@@ -355,60 +281,12 @@ def sentences(pages: Sequence[Page], layout: set[str] | None = None) -> list[Sen
     units.extend(notes)
     result = []
     for page, last, text in units:
-        words = _words(text)
+        words = tokens(text)
         if words:
             result.append(
                 Sentence(page, normalize_whitespace(text), words, last if last != page else None)
             )
     return result
-
-
-def _numbers(text: str) -> set[str]:
-    spelled = {NUMBER_WORDS[word] for word in _words(text) if word in NUMBER_WORDS}
-    return set(extract_numbers(text)) | spelled
-
-
-def _terms(words: Sequence[str], vocabulary: Sequence[str]) -> list[str]:
-    return [word for word in vocabulary if word in words]
-
-
-def signals(old: str, new: str) -> tuple[str, ...]:
-    """What differs between two wordings that a reviewer should check first.
-
-    The number of an article, an act or a standard is a reference, not a figure: "Regulation
-    (EU) 2017/745" does not put 745 among the changed figures."""
-    found: list[str] = []
-    old_text, old_places = without_references(_without_footnotes(old))
-    new_text, new_places = without_references(_without_footnotes(new))
-    old_numbers, new_numbers = _numbers(old_text), _numbers(new_text)
-    if old_numbers != new_numbers and (old_numbers or new_numbers):
-        gone = ", ".join(sorted(old_numbers - new_numbers)) or "none"
-        added = ", ".join(sorted(new_numbers - old_numbers)) or "none"
-        found.append(f"figures: {gone} -> {added}")
-    old_words, new_words = _words(old), _words(new)
-    old_obligation = _terms(old_words, _OBLIGATION)
-    new_obligation = _terms(new_words, _OBLIGATION)
-    if old_obligation != new_obligation:
-        found.append(
-            "obligation wording: "
-            f"{'/'.join(old_obligation) or 'none'} -> {'/'.join(new_obligation) or 'none'}"
-        )
-    old_negations = sum(old_words.count(word) for word in _NEGATION)
-    new_negations = sum(new_words.count(word) for word in _NEGATION)
-    if old_negations != new_negations:
-        found.append("negation added" if new_negations > old_negations else "negation removed")
-    old_classes = {match.upper() for match in _CLASS_RE.findall(old)}
-    new_classes = {match.upper() for match in _CLASS_RE.findall(new)}
-    if old_classes != new_classes:
-        found.append(
-            f"classes: {', '.join(sorted(old_classes)) or 'none'} -> "
-            f"{', '.join(sorted(new_classes)) or 'none'}"
-        )
-    old_refs = {" ".join(match).casefold() for match in _REFERENCE_RE.findall(old)}
-    new_refs = {" ".join(match).casefold() for match in _REFERENCE_RE.findall(new)}
-    if old_refs != new_refs or old_places != new_places:
-        found.append("references changed")
-    return tuple(found)
 
 
 def _on_cover(unit: Sentence) -> bool:
@@ -568,8 +446,9 @@ def _pages(units: Sequence[Sentence]) -> tuple[int, ...]:
 
 
 def _abbreviated(words: Sequence[str], terms: Mapping[str, str]) -> str:
-    """The words with each defined term written as its abbreviation, without spaces."""
-    text = f" {' '.join(words)} "
+    """The words with each defined term written as its abbreviation, without spaces (figures
+    keep their borders, as in :func:`squashed`)."""
+    text = " ".join(["", *(f"|{word}|" if is_number(word) else word for word in words), ""])
     for term, short in terms.items():
         text = text.replace(f" {term} ", f" {short} ").replace(f" {term}s ", f" {short}s ")
     # "medical device software (MDSW)" says the same as "MDSW".
@@ -580,7 +459,7 @@ def _abbreviated(words: Sequence[str], terms: Mapping[str, str]) -> str:
 def _defined_terms(*editions: Sequence[Sentence]) -> dict[str, str]:
     """Terms either edition defines an abbreviation for, longest first."""
     found = abbreviations("\n".join(unit.text for units in editions for unit in units))
-    terms = {" ".join(_words(term)): short.casefold() for short, term in found.items()}
+    terms = {" ".join(tokens(term)): short.casefold() for short, term in found.items()}
     return dict(sorted(terms.items(), key=lambda item: -len(item[0])))
 
 
@@ -705,8 +584,8 @@ def compare(old_pages: Sequence[Page], new_pages: Sequence[Page]) -> Comparison:
     truncated = False
     matcher = SequenceMatcher(
         None,
-        [_squashed(unit.words) for unit in old_units],
-        [_squashed(unit.words) for unit in new_units],
+        [squashed(unit.words) for unit in old_units],
+        [squashed(unit.words) for unit in new_units],
         autojunk=False,
     )
     modified: list[tuple[Sentence, Sentence, float]] = []
@@ -729,8 +608,8 @@ def compare(old_pages: Sequence[Page], new_pages: Sequence[Page]) -> Comparison:
             if new:
                 added.append(new)
     # A sentence that was removed in one place and added unchanged in another only moved.
-    removed_words = Counter(_squashed(unit.words) for block in removed for unit in block)
-    added_words = Counter(_squashed(unit.words) for block in added for unit in block)
+    removed_words = Counter(squashed(unit.words) for block in removed for unit in block)
+    added_words = Counter(squashed(unit.words) for block in added for unit in block)
     moved_words = removed_words & added_words
     moved = sum(moved_words.values())
 
@@ -740,7 +619,7 @@ def compare(old_pages: Sequence[Page], new_pages: Sequence[Page]) -> Comparison:
         for block in blocks:
             kept = []
             for unit in block:
-                key = _squashed(unit.words)
+                key = squashed(unit.words)
                 if budget[key] > 0:
                     budget[key] -= 1
                 else:
@@ -750,12 +629,12 @@ def compare(old_pages: Sequence[Page], new_pages: Sequence[Page]) -> Comparison:
         return kept_blocks
 
     removed, added = without_moved(removed), without_moved(added)
-    old_text = "".join(_squashed(unit.words) for unit in old_units)
-    new_text = "".join(_squashed(unit.words) for unit in new_units)
+    old_text = "".join(squashed(unit.words) for unit in old_units)
+    new_text = "".join(squashed(unit.words) for unit in new_units)
 
     def still_there(unit: Sentence, own: str, other: str) -> bool:
         """It stands in the other edition as often, inside a longer or between other sentences."""
-        key = _squashed(unit.words)
+        key = squashed(unit.words)
         return (
             len(unit.words) >= MOVED_MIN_WORDS
             and key in other
@@ -789,7 +668,7 @@ def compare(old_pages: Sequence[Page], new_pages: Sequence[Page]) -> Comparison:
     labels = 0
     changes: list[Change] = []
     for a, b, score in modified:
-        if _squashed(a.words) == _squashed(b.words):
+        if squashed(a.words) == squashed(b.words):
             continue
         if still_there(a, old_text, new_text) and still_there(b, new_text, old_text):
             moved += 1  # the same words, cut into sentences differently

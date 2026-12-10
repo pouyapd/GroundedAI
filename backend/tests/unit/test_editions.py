@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from groundedai.comparison.editions import compare, layout_lines, sentences, signals
+from groundedai.comparison.editions import compare, layout_lines, sentences
+from groundedai.comparison.wording import signals
 
 HEADER_OLD = "Medical Device Coordination Group Document MDCG 2099-1"
 HEADER_NEW = "Medical Device Coordination Group Document MDCG 2099-1 Rev.1"
