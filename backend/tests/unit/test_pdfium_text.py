@@ -72,3 +72,27 @@ def test_quotes_still_match_text_with_markers_and_other_spacing() -> None:
     # reference quotes recorded with spurious spaces still locate the passage
     assert find_evidence_span(text, "placed on the mar ket until 31 Dec ember") is not None
     assert find_evidence_span(text, "placed on the market until 1 January") is None
+
+
+def test_a_marker_set_after_a_space_or_on_the_next_line_is_marked() -> None:
+    # Regression (MDCG 2019-11 Rev.1, MDCG 2019-16): "the MDR ³⁴" with a space before the raised
+    # digits, was read as the number 34.
+    spaced = _pdf(
+        "BT /F1 11 Tf 72 700 Td (The table is set out in the MDR ) Tj "
+        "/F1 6 Tf 5 Ts (34) Tj /F1 11 Tf 0 Ts ( and the annex.) Tj ET"
+    )
+    text, markers = _text(spaced)
+    assert "MDR ³⁴" in text
+    assert markers == 2
+    # A footnote body starting the next line is text of normal size: it stays a number.
+    body = _pdf(
+        "BT /F1 11 Tf 72 700 Td (Other users are protected.) Tj "
+        "0 -14 Td (22 Software follows.) Tj ET"
+    )
+    text, markers = _text(body)
+    assert "22 Software follows." in text
+    assert markers == 0
+    # A number of normal size after a space stays a number.
+    text, markers = _text(_pdf("BT /F1 11 Tf 72 700 Td (Devices of class I. 24 apply.) Tj ET"))
+    assert "I. 24" in text
+    assert markers == 0

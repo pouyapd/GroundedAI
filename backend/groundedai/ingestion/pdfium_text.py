@@ -68,14 +68,24 @@ def _mark_superscripts(textpage: object, text: str) -> tuple[str, int]:
     last_reference: int | None = None  # ... of the last marked run ("considerations⁹ ¹⁰")
     for index, char in enumerate(text):
         if not char.isdigit() or not char.isascii():
-            if not (char == " " and index > 0 and chars[index - 1] in _MARKED):
+            # "considerations⁹ ¹⁰" and "users).¹⁷, 18": a list of markers continues.
+            if not (char in " ," and index > 0 and chars[index - 1] in _MARKED | {","}):
                 last_reference = None
             reference = None
             continue
         if reference is None:
             previous = index - 1
-            if previous >= 0 and text[previous] == " " and last_reference is not None:
-                reference = last_reference  # a second marker after the first one
+            # The raw text breaks lines with "\r\n".
+            crlf = previous >= 1 and text[previous - 1 : previous + 1] == "\r\n"
+            before = previous - 1 if crlf else previous
+            if previous >= 0 and text[previous] in " ,\n" and last_reference is not None:
+                reference = last_reference  # a further marker after the first one ("²⁹,30")
+            elif before >= 1 and text[previous] in " \n" and not text[before - 1].isspace():
+                # Some PDFs set a space before the marker ("the MDR ³⁴", "class I. ²⁴"), or the
+                # marker wraps to the next line: the character before the break is the
+                # reference. Normal digits there are as tall as it and not raised, so they stay
+                # as they are.
+                reference = before - 1
             elif previous < 0 or text[previous].isspace():
                 continue  # a marker is attached to what it annotates
             else:

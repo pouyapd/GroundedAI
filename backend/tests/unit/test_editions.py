@@ -223,3 +223,34 @@ def test_a_limit_at_the_end_of_a_sentence_is_not_a_footnote() -> None:
     old = [(3, "The limit is 30. Other text follows here.")]
     new = [(3, "The limit is 35. Other text follows here.")]
     assert [change.kind for change in compare(old, new).changes] == ["modified"]
+
+
+def test_superscript_markers_are_not_changes_and_never_hide_a_figure() -> None:
+    # PDFium marks footnote references as superscripts. A marker that is renumbered is not a
+    # change; a plain figure next to one is always compared ("2027¹" is the year 2027).
+    old = [
+        (4, "Legacy devices may be placed on the market until 31 December 2027¹."),
+        (4, "The regulations¹² apply to every device."),
+    ]
+    new = [
+        (4, "Legacy devices may be placed on the market until 31 December 2028²."),
+        (4, "The regulations¹⁴ apply to every device."),
+    ]
+    changes = compare(old, new).changes
+    assert [change.kind for change in changes] == ["modified"]
+    assert changes[0].signals == ("figures: 2027 -> 2028",)
+
+
+def test_a_footnote_body_under_a_table_is_its_own_sentence() -> None:
+    # Regression (MDCG 2019-11, 2019 p27 / Rev.1 p34): the renumbered footnote body "34 Annex
+    # III ..." was read as part of the table heading above it and reported as a figure change.
+    old = [
+        (26, "The classification is set out in the MDR³⁴ and the table."),
+        (27, "Table 1: Classification Guidance on Rule 11\n34 Annex III and IV are not relevant."),
+    ]
+    new = [
+        (33, "The classification is set out in the MDR³⁷ and the table."),
+        (34, "Table 1: Classification Guidance on Rule 11\n37 Annex III and IV are not relevant."),
+    ]
+    kinds = [(change.kind, change.new_text) for change in compare(old, new).changes]
+    assert kinds == [("footnote_number", "37 Annex III and IV are not relevant.")]

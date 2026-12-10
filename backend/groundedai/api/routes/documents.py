@@ -243,11 +243,13 @@ def compare_editions(
     if not slots.acquire(blocking=False):
         raise ServerBusy("Another comparison is running. Try again shortly.")
     try:
+        # PDFium marks footnote references as superscripts, so a renumbered footnote is never
+        # confused with a changed figure, whatever engine the index was built with.
         old_row, old_pages = services.ingestion.document_pages(
-            request.old_document_id, principal.tenant
+            request.old_document_id, principal.tenant, engine="pdfium"
         )
         new_row, new_pages = services.ingestion.document_pages(
-            request.new_document_id, principal.tenant
+            request.new_document_id, principal.tenant, engine="pdfium"
         )
         try:
             result = compare(old_pages, new_pages)

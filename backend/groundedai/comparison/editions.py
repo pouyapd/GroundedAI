@@ -20,6 +20,14 @@ question happens to retrieve. Steps:
    obligation words that differ ("should" / "shall"), a negation added or removed, device
    classes, and references to articles, annexes, rules or sections.
 
+Footnote markers. Text read with PDFium marks footnote references as superscripts ("2027¹"):
+they are left out of the comparison, so renumbered footnotes are not reported, and a plain
+number that differs is always a figure ("31 December 2027" -> "2028"), never taken for a
+marker. A line that starts with the number of a marker on the same page is a footnote body and
+is compared as its own sentence. Text without superscripts (pypdf, plain text) falls back to
+recognising markers by position (glued to a word, between a word and punctuation), and differences
+made only of such numbers are listed apart as "footnote_number".
+
 Limits: the comparison is textual. It reports what changed in the wording and points at
 changes that often matter; it does not decide whether a change matters for a given device, and
 a change in meaning expressed with the same words (a changed table layout, a figure) is not
@@ -66,6 +74,10 @@ TOC_SHARE = 0.5
 _FOOTNOTE_RE = re.compile(
     r"(?<=[A-Za-z]{3})\d{1,2}(?=[\s,;:)]|$)|(?<=[A-Za-z)])\s?\.\d{1,3}(?=\s|$)"
 )
+_SUPERSCRIPT_RUN_RE = re.compile("[⁰¹²³⁴⁵⁶⁷⁸⁹]+")
+_SUPERSCRIPT_DIGITS = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹", "0123456789")
+# A footnote body: a line that starts with a number, then a capital or an opening quote.
+_BODY_LINE_RE = re.compile(r"(?m)^(\d{1,3}) (?=[A-Z“\"(])")
 _SENTENCE_END = (".", "!", "?", ":", ";", '"', "”", ")")
 _OBLIGATION = (
     "shall",
@@ -189,7 +201,31 @@ def _canonical(text: str) -> str:
 
 
 def _without_footnotes(text: str) -> str:
+    if _SUPERSCRIPT_RUN_RE.search(text):
+        # Markers are marked: nothing else is one (a figure glued to a word stays a figure).
+        return _SUPERSCRIPT_RUN_RE.sub("", text)
     return _FOOTNOTE_RE.sub(lambda match: "." if "." in match.group(0) else "", text)
+
+
+def _superscript_markers(pages: Sequence[Page]) -> frozenset[str]:
+    """The footnote numbers an edition marks as superscripts (empty without PDFium text)."""
+    return frozenset(
+        run.translate(_SUPERSCRIPT_DIGITS)
+        for _, text in pages
+        for run in _SUPERSCRIPT_RUN_RE.findall(text)
+    )
+
+
+def _split_footnote_bodies(text: str, markers: frozenset[str]) -> str:
+    """A blank line before each footnote body (a line starting with the number of a superscript
+    marker of the edition), so the body is not read as part of the sentence above it, such as a
+    table heading. A body can be printed on the page after its marker."""
+    if not markers:
+        return text
+    return _BODY_LINE_RE.sub(
+        lambda match: "\n" + match.group(0) if match.group(1) in markers else match.group(0),
+        text,
+    )
 
 
 def _words(text: str) -> tuple[str, ...]:
@@ -255,9 +291,10 @@ def _clean_page(text: str, layout: set[str]) -> str:
 def sentences(pages: Sequence[Page], layout: set[str] | None = None) -> list[Sentence]:
     """The document's sentences in reading order, each with the page it starts on."""
     layout = layout_lines(pages) if layout is None else layout
+    markers = _superscript_markers(pages)
     units: list[tuple[int | None, str]] = []
     for number, text in pages:
-        parts = split_sentences(_clean_page(text, layout))
+        parts = split_sentences(_split_footnote_bodies(_clean_page(text, layout), markers))
         if units and parts and not units[-1][1].endswith(_SENTENCE_END) and parts[0][:1].islower():
             page, previous = units[-1]
             units[-1] = (page, f"{previous} {parts[0]}")
