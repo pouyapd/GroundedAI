@@ -3,6 +3,10 @@
 #   cp .env.example .env            # then set POSTGRES_PASSWORD (and GROUNDEDAI_API_KEY if needed)
 #   docker compose up --build       # http://127.0.0.1:8000
 #
+# Full quality (search by meaning, answer scoring, OCR; about 250 MB, downloaded once):
+#   docker compose exec api groundedai models download
+#   docker compose restart api
+#
 # Optional local LLM (downloads the Ollama image; the model is pulled only when you ask):
 #   docker compose --profile llm up --build
 #   docker compose exec ollama ollama pull qwen2.5:1.5b

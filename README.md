@@ -440,7 +440,7 @@ models. Ollama is optional.
 git clone https://github.com/pouyapd/GroundedAI.git && cd GroundedAI
 python -m venv .venv
 source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\Activate.ps1
-pip install -r backend/requirements/dev.txt
+pip install --no-deps -r backend/requirements/dev.txt
 pip install --no-deps -e backend
 cp .env.example .env               # optional: every setting has a safe default
 groundedai serve                   # API on http://127.0.0.1:8000, OpenAPI docs at /docs

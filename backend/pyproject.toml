@@ -44,7 +44,7 @@ ml = [
 ]
 # OCR for scanned PDF pages (RapidOCR: PaddleOCR PP-OCRv5 models on ONNX Runtime; no PyTorch).
 # The model files are fetched explicitly: groundedai models download ocr-latin
-ocr = ["rapidocr>=3.10,<4"]
+ocr = ["rapidocr>=3.10,<4", "opencv-python-headless>=4.10,<6"]
 dev = [
     "pytest>=9.1,<10",
     "pytest-cov>=7.1,<8",

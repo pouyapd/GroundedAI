@@ -1,0 +1,3 @@
+# rapidocr asks for opencv-python, which needs X11 libraries that a server image does not have.
+# The headless build has the same Python module.
+opencv-python; python_version < '0'

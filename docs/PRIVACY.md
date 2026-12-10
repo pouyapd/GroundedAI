@@ -12,8 +12,16 @@ which documents may be uploaded to it.
 | The cloud API on Render's free tier | in the Render container (Frankfurt) | indexed text in the Neon PostgreSQL database (Frankfurt) until deleted; originals on the container disk until the next restart | as above |
 | The browser demo on GitHub Pages | in the visitor's browser (WebAssembly) | in the tab's memory; in this browser's IndexedDB only if the visitor ticks *Keep my documents* | stay in the browser |
 
-Nothing is sent to an outside service by default. The only outbound connection the server can
-make is to an Ollama server whose address the operator sets (below).
+Nothing is sent to an outside service by default. The only outbound connections the server can
+make are to an Ollama server whose address the operator sets (below), and to Hugging Face and
+ModelScope when the operator runs `groundedai models download`.
+
+**Usage reporting of the libraries is switched off.** The official ONNX Runtime package, which
+runs the models for search by meaning, answer scoring and OCR, reports usage events to Microsoft
+by default. GroundedAI sets `ORT_DISABLE_TELEMETRY=1` before it is loaded, whatever the
+environment says, and does the same for huggingface_hub and for LangSmith tracing
+(`backend/groundedai/__init__.py`). Measured in the Docker image on 2026-12-10: with the package's
+default, loading a model opened a connection to a Microsoft address; through GroundedAI, none.
 
 ## The server (local, Docker or cloud)
 
@@ -54,12 +62,21 @@ encryption on the host, and TLS in front of the API.
 | Answer generator: `huggingface-local` | a model loaded into the server process | nowhere (the model is downloaded only by an explicit script) |
 | Answer generator: `ollama` | `http://localhost:11434` | each question and its retrieved passages go to the Ollama server at `GROUNDEDAI_OLLAMA_BASE_URL` |
 | Embeddings | hashing (in the server process, no model) | nowhere |
+| Embeddings, reranking, answer scoring: `onnx` (full quality) | models in the server process, downloaded once by `groundedai models download` | nowhere |
+| OCR of scanned pages | RapidOCR models in the server process | nowhere |
 | Embeddings: `sentence-transformers` | a local model in the server process | nowhere |
 | Embeddings: `ollama` | `http://localhost:11434` | the text of every document and every question goes to the Ollama server |
 
 If `GROUNDEDAI_OLLAMA_BASE_URL` is not a loopback address, the status shown on the
 **Operations** page and by `GET /api/v1/system/status` says that questions, passages or
 document text are sent to that server. GroundedAI never chooses such an address itself.
+
+### Answers kept in the web interface
+
+The interface keeps the last answers, with their quotes, in the browser tab, so that a reload
+does not lose them; they are gone when the tab is closed. Only when the user ticks *Keep after
+closing this tab* are they kept in this browser's local storage, until *Clear the list*. The server
+does not get or store them.
 
 ### The cloud API
 

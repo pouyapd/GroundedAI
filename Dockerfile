@@ -1,12 +1,12 @@
 # syntax=docker/dockerfile:1.7
 # GroundedAI: API + built web UI in one image.
 #
-#   docker build -t groundedai .                         # lightweight (no PyTorch, ~250 MB)
+#   docker build -t groundedai .                         # no PyTorch; the full mode runs on ONNX Runtime
 #   docker build -t groundedai:ml --build-arg INSTALL_ML=true .   # + sentence-transformers, CPU-only PyTorch
 #
-# Models are never baked into the image. With INSTALL_ML=true, mount a Hugging Face
-# cache (see docker-compose.yml) or download models explicitly with
-# scripts/download_models.py.
+# Models are never baked into the image. For search by meaning, answer scoring and OCR, run
+# "groundedai models download" once in the container: the files go to /data/models and are used
+# from the next start. Only INSTALL_ML=true needs a Hugging Face cache (see docker-compose.yml).
 
 # ---------------------------------------------------------------- frontend build
 FROM node:24.21.0-alpine3.24 AS frontend
@@ -20,7 +20,9 @@ RUN npm run build
 FROM python:3.12.15-slim-bookworm AS runtime
 
 ARG INSTALL_ML=false
-ENV PYTHONDONTWRITEBYTECODE=1 \
+ENV ORT_DISABLE_TELEMETRY=1 \
+    HF_HUB_DISABLE_TELEMETRY=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
@@ -34,12 +36,12 @@ RUN groupadd --system --gid 10001 app && useradd --system --uid 10001 --gid app 
 
 WORKDIR /app
 COPY backend/requirements/ backend/requirements/
-# ml.txt pins the CPU-only PyTorch wheel (served from the PyTorch index), which
+# The locks are complete and are installed as they are (--no-deps). ml.txt pins the CPU-only PyTorch wheel (served from the PyTorch index), which
 # avoids several GB of CUDA libraries on Linux.
 RUN if [ "$INSTALL_ML" = "true" ]; then \
-      pip install --extra-index-url https://download.pytorch.org/whl/cpu -r backend/requirements/ml.txt; \
+      pip install --no-deps --extra-index-url https://download.pytorch.org/whl/cpu -r backend/requirements/ml.txt; \
     else \
-      pip install -r backend/requirements/prod.txt; \
+      pip install --no-deps -r backend/requirements/prod.txt; \
     fi
 
 COPY backend/ backend/
