@@ -631,6 +631,7 @@ class IngestionService:
 
     def recover_interrupted(self) -> int:
         """Mark documents left pending/processing by a previous process as failed."""
+        self.file_store.remove_partial_files()
         with session_scope(self.session_factory) as session:
             ids = DocumentRepository(session).ids_with_status(
                 [DocumentStatus.PENDING, DocumentStatus.PROCESSING]
@@ -639,6 +640,6 @@ class IngestionService:
             self._mark_failed(
                 document_id,
                 "interrupted",
-                "Processing was interrupted by a server restart. Use re-ingest to retry.",
+                "Processing was interrupted by a server restart. Read the document again to retry.",
             )
         return len(ids)

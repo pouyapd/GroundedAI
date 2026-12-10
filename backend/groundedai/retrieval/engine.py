@@ -232,5 +232,5 @@ class RetrievalEngine:
             return []
         return [
             f"{other} document(s) were indexed with a different embedding model and are "
-            "excluded from dense search. Re-ingest them to include them."
+            "left out of the search by meaning. Read them again (Documents page) to include them."
         ]
