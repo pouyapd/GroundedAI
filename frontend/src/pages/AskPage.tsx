@@ -155,7 +155,7 @@ export function AskPage({ active = true }: { active?: boolean }) {
   const scopeLabel =
     scope === "all"
       ? readyDocs
-        ? `all ${readyDocs.length} ready document${readyDocs.length === 1 ? "" : "s"}`
+        ? readyDocs.length === 1 ? "the one ready document" : `all ${readyDocs.length} ready documents`
         : "all documents"
       : `“${readyDocs?.find((doc) => doc.id === scope)?.title ?? scope}”`;
 

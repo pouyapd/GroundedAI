@@ -70,6 +70,7 @@ from dataclasses import dataclass, field, replace
 from typing import Literal
 
 from groundedai.core.quantities import MONTHS, Quantity, Range, read_quantities, read_ranges
+from groundedai.core.references import label_spans, reference_spans
 from groundedai.core.text import find_normalized_span, split_sentences, tokenize
 from groundedai.generation.claims import (
     QUESTION_FILLERS,
@@ -112,27 +113,6 @@ _EDITION_RE = re.compile(
 _YEAR_IN_TITLE_RE = re.compile(r"\b(?:19|20)\d{2}\b")
 # "2017/745": the number of a regulation, not a year the document applies to ("2025/26" is one).
 _ACT_NUMBER_RE = re.compile(r"\b(?:19|20)\d{2}/(?!(?:19|20)\d{2}\b)\d{3,}\b")
-# Where a text is, not how much of something: "Article 120(3c)", "Rules 3 to 5", "Section 3.5".
-_PLACE_RE = re.compile(
-    r"(?:\b(?:art(?:icle|s)?|annex(?:es)?|rule|sub-?rule|section|sect|chapter|appendix|paragraph|"
-    r"para|point|recital|footnote|note|table|figure|fig|page|p|pp|step|clause|chart|part|version|"
-    r"revision|rev)s?\b\.?|§+)\s*(?:no\.?\s*)?\d[\w.]*(?:\(\w+\))*"
-    r"(?:(?:\s*(?:,|-|–|and|or|to)\s*)\d[\w.]*(?:\(\w+\))*(?!\s+[a-z]{3,}))*",
-    re.IGNORECASE,
-)
-# The name of an act or a standard: "(EU) 2017/745", "93/42/EEC", "ISO 13485:2016".
-_NAMED_TEXT_RE = re.compile(
-    r"\b(?:19|20)\d{2}/\d{2,4}\b|\b\d{2,4}/\d{1,4}/E[A-Z]{1,2}\b"
-    r"|\b(?:ISO|IEC|EN|DIN|ASTM|MDCG|MEDDEV|IMDRF|NIST|SP|RFC|FIPS)"
-    r"(?:[ /-](?:ISO|IEC|EN|TR|TS|SP))*"
-    r"[ -]?\d[\d.:/-]*"
-)
-# "3.3. 'Software driving ...", "29 Specific rules ...", "(1)": a heading, footnote or list mark.
-_OPENING_LABEL_RE = re.compile(r"\(\d{1,2}\)|^\W*[A-Z]?\d{1,3}(?:\.\d+)*\.?\s+(?=[‘“'\"(]?[A-Z])")
-# A footnote mark the text extraction glued to a word or a stop: "devices.10 The ...".
-_GLUED_MARK_RE = re.compile(
-    r"(?<=[A-Za-z;)\]’”])\d{1,3}\b|(?<=[A-Za-z)\]][.,;])\d{1,3}(?![\d.,]*\d)"
-)
 # disagreement-v2: a date that only says when a document was written or edited.
 _REVISION_RE = re.compile(
     rf"\b(?:last\s+)?(?:updated|revised|edited|reviewed|modified|amended|published|issued|"
@@ -443,11 +423,7 @@ def stated_values(sentence: str, quantities: Sequence[Quantity]) -> list[Quantit
     not amounts of anything: two passages that name different articles do not disagree. Only
     numbers without a unit can be such a label, so "30 days" is always a value.
     """
-    places = [
-        match.span()
-        for pattern in (_PLACE_RE, _NAMED_TEXT_RE, _OPENING_LABEL_RE, _GLUED_MARK_RE)
-        for match in pattern.finditer(sentence)
-    ]
+    places = reference_spans(sentence) + label_spans(sentence)
     return [
         quantity
         for quantity in quantities

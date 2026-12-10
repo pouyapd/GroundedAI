@@ -284,21 +284,21 @@ export function DocumentsPage() {
         ) : null}
         {page && page.items.length > 0 ? (
           <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Title</th>
-                  <th>Status</th>
-                  <th className="num">Pages</th>
-                  <th className="num">Passages</th>
-                  <th className="num">Size</th>
-                  <th>Added</th>
-                  <th>
+            <table className="documents-table" role="table">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th role="columnheader">Title</th>
+                  <th role="columnheader">Status</th>
+                  <th role="columnheader" className="num">Pages</th>
+                  <th role="columnheader" className="num">Passages</th>
+                  <th role="columnheader" className="num">Size</th>
+                  <th role="columnheader">Added</th>
+                  <th role="columnheader">
                     <span className="sr-only">Actions</span>
                   </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {page.items.map((doc) => (
                   <DocumentRow
                     key={doc.id}
@@ -365,8 +365,8 @@ function DocumentRow({
   const settled = doc.status === "ready" || doc.status === "failed";
   return (
     <>
-      <tr>
-        <td>
+      <tr role="row">
+        <td role="cell" className="document-name">
           <div style={{ fontWeight: 600 }}>{doc.title}</div>
           <div className="small muted">
             {onOpen && doc.source_stored !== false ? (
@@ -401,14 +401,14 @@ function DocumentRow({
             </div>
           ) : null}
         </td>
-        <td>
+        <td role="cell">
           <DocumentStatusBadge status={doc.status} />
         </td>
-        <td className="num">{doc.page_count ?? "–"}</td>
-        <td className="num">{doc.chunk_count}</td>
-        <td className="num">{formatBytes(doc.size_bytes)}</td>
-        <td className="small">{formatDate(doc.created_at)}</td>
-        <td style={{ whiteSpace: "nowrap" }}>
+        <td role="cell" className="num" data-label="Pages">{doc.page_count ?? "–"}</td>
+        <td role="cell" className="num" data-label="Passages">{doc.chunk_count}</td>
+        <td role="cell" className="num" data-label="Size">{formatBytes(doc.size_bytes)}</td>
+        <td role="cell" className="small" data-label="Added">{formatDate(doc.created_at)}</td>
+        <td role="cell" className="document-actions">
           {!readOnly ? (
             <>
               <button
@@ -440,8 +440,8 @@ function DocumentRow({
         </td>
       </tr>
       {chunks ? (
-        <tr>
-          <td colSpan={7}>
+        <tr role="row">
+          <td role="cell" colSpan={7}>
             <div className="source-list">
               <p className="small muted" role="status">
                 Showing {chunks.length} of {chunkTotal} passages

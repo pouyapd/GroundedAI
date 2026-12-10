@@ -756,6 +756,61 @@ th.num {
   white-space: nowrap;
 }
 
+.document-actions {
+  white-space: nowrap;
+}
+
+/* On a phone each document is a block: the title, its figures on one line, then its buttons.
+   As a wide table the buttons were outside the screen. */
+@media (max-width: 720px) {
+  .documents-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .documents-table,
+  .documents-table tbody,
+  .documents-table tr {
+    display: block;
+  }
+
+  .documents-table tr {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--grid);
+  }
+
+  .documents-table td {
+    display: inline-block;
+    padding: 4px 12px 4px 0;
+    border-bottom: 0;
+    text-align: left;
+  }
+
+  .documents-table td.document-name,
+  .documents-table td.document-actions,
+  .documents-table td[colspan] {
+    display: block;
+    padding-right: 0;
+  }
+
+  .documents-table td[data-label]::before {
+    content: attr(data-label) " ";
+    color: var(--text-2);
+    font-size: 0.82rem;
+  }
+
+  .documents-table .document-actions {
+    white-space: normal;
+  }
+
+  .documents-table .document-actions .btn {
+    margin: 4px 0;
+  }
+}
+
 /* ---------------------------------------------------------------- dropzone */
 .dropzone {
   border: 1.5px dashed var(--border-strong);
@@ -1040,6 +1095,20 @@ th.num {
   /* On a phone the header wraps to several rows; keeping it pinned would cover the page. */
   .app-header {
     position: static;
+  }
+
+  .header-inner {
+    row-gap: 0;
+    padding-top: 8px;
+  }
+
+  .tabs {
+    order: 3;
+    width: 100%;
+  }
+
+  .tab {
+    padding: 12px 10px 10px;
   }
 }
 

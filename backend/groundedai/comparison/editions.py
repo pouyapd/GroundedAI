@@ -51,6 +51,7 @@ from difflib import SequenceMatcher
 from typing import Literal
 
 from groundedai.core.quantities import MONTHS
+from groundedai.core.references import without_references
 from groundedai.core.text import (
     WORD_RE,
     abbreviations,
@@ -372,10 +373,14 @@ def _terms(words: Sequence[str], vocabulary: Sequence[str]) -> list[str]:
 
 
 def signals(old: str, new: str) -> tuple[str, ...]:
-    """What differs between two wordings that a reviewer should check first."""
+    """What differs between two wordings that a reviewer should check first.
+
+    The number of an article, an act or a standard is a reference, not a figure: "Regulation
+    (EU) 2017/745" does not put 745 among the changed figures."""
     found: list[str] = []
-    old_numbers = _numbers(_without_footnotes(old))
-    new_numbers = _numbers(_without_footnotes(new))
+    old_text, old_places = without_references(_without_footnotes(old))
+    new_text, new_places = without_references(_without_footnotes(new))
+    old_numbers, new_numbers = _numbers(old_text), _numbers(new_text)
     if old_numbers != new_numbers and (old_numbers or new_numbers):
         gone = ", ".join(sorted(old_numbers - new_numbers)) or "none"
         added = ", ".join(sorted(new_numbers - old_numbers)) or "none"
@@ -401,7 +406,7 @@ def signals(old: str, new: str) -> tuple[str, ...]:
         )
     old_refs = {" ".join(match).casefold() for match in _REFERENCE_RE.findall(old)}
     new_refs = {" ".join(match).casefold() for match in _REFERENCE_RE.findall(new)}
-    if old_refs != new_refs:
+    if old_refs != new_refs or old_places != new_places:
         found.append("references changed")
     return tuple(found)
 
