@@ -5,6 +5,8 @@ export interface DiffPart {
 }
 
 const MAX_CELLS = 1_000_000;
+// "10⁶", "5m²", "m³": the superscript is part of the value, not the mark of a footnote.
+const POWER = /(?:(?:^|[^0-9.,])10|(?:^|[0-9(])[cdkmµμ]?m)[⁺⁻]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+/;
 
 /** Both texts as runs of shared and own words (longest common subsequence of words). White space
  * and footnote superscripts do not count as a difference; every character of both texts is kept. */
@@ -14,7 +16,7 @@ export function wordDiff(oldText: string, newText: string): { old: DiffPart[]; n
   if (a.length * b.length > MAX_CELLS) {
     return { old: [{ text: oldText, changed: true }], new: [{ text: newText, changed: true }] };
   }
-  const key = (word: string) => word.trim().replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, "");
+  const key = (word: string) => (POWER.test(word) ? word.trim() : word.trim().replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, ""));
   const ka = a.map(key);
   const kb = b.map(key);
   const width = b.length + 1;

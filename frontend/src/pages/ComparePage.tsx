@@ -11,7 +11,7 @@ import { pageList } from "../lib/format";
 import { wordDiff, type DiffPart } from "../lib/wordDiff";
 
 const FILTERS = [
-  { id: "check", label: "Check first", title: "Changes of figures, obligation words, negations, classes or references" },
+  { id: "check", label: "Check first", title: "Changes of figures, units, limits, intervals, conditions, obligation words, negations, actors, classes or references" },
   { id: "all", label: "All changes", title: "Every added, removed and changed passage" },
   { id: "minor", label: "Numbering and abbreviations", title: "Only footnote numbers or a term written as its abbreviation" },
 ] as const;
@@ -103,8 +103,8 @@ export function ComparePage({ active = true }: { active?: boolean }) {
       <div>
         <h1 className="page-title">Compare two editions</h1>
         <p className="page-intro">
-          See what a revision added, removed or reworded, with the page in each edition. Figures, obligation words,
-          negations, classes and references that differ are pointed out. Whether a change matters for your device is your
+          See what a revision added, removed or reworded, with the page in each edition. Changed figures, limits, conditions,
+          obligation words, classes and references are pointed out. Whether a change matters for your device is your
           decision.
         </p>
       </div>

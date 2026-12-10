@@ -18,9 +18,10 @@ question happens to retrieve. Steps:
    that moved and changed is one change; the rest are "added" or "removed". A sentence that only
    moved, or that now stands inside a longer one, is counted, not reported. Consecutive added
    (or removed) sentences form one change.
-4. **Signals.** Each change lists what a reviewer should look at first: figures that differ,
-   obligation words that differ ("should" / "shall"), a negation added or removed, device
-   classes, and references to articles, annexes, rules or sections.
+4. **Signals.** Each change lists what a reviewer should look at first: figures, units, limits,
+   conditions, obligation words ("should" / "shall"), negations, who acts and what is done,
+   device classes and references. How sentences are read and flagged is in
+   :mod:`groundedai.comparison.wording`.
 
 Footnote markers. Text read with PDFium marks footnote references as superscripts ("2027¹"):
 they are left out of the comparison, so renumbered footnotes are not reported, and a plain

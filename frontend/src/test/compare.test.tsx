@@ -102,6 +102,14 @@ describe("the comparison page", () => {
 });
 
 describe("comparison helpers", () => {
+  it("marks a changed power, which is not a footnote mark", () => {
+    const marked = (a: string, b: string) => wordDiff(a, b).new.filter((part) => part.changed).map((part) => part.text.trim());
+    expect(marked("about 10² cells", "about 10⁶ cells")).toEqual(["10⁶"]);
+    expect(marked("an area of 5 m²", "an area of 5 m³")).toEqual(["m³"]);
+    expect(marked("stored at -20 °C", "stored at 20 °C")).toEqual(["20"]);
+    expect(marked("in 2027¹ only", "in 2027² only")).toEqual([]);
+  });
+
   it("marks only the words that differ and keeps every character", () => {
     const diff = wordDiff("Report within 15 days¹ to us.", "Report within 10 days² to  us.");
     expect(diff.old.filter((part) => part.changed).map((part) => part.text.trim())).toEqual(["15"]);
