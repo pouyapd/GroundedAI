@@ -173,8 +173,8 @@ export function DocumentsPage() {
       <div>
         <h1 className="page-title">Documents</h1>
         <p className="page-intro">
-          Upload PDF, plain-text or Markdown files. They are parsed, split into chunks with page numbers, embedded and
-          indexed for lexical and vector search.
+          Upload PDF, plain-text or Markdown files. Their text is read page by page, so that every answer can
+          name the page it comes from. A page that cannot be read is listed with the document.
           {api.mode === "browser"
             ? " In this demo everything happens in your browser: files are processed in this tab, are not uploaded anywhere, and are gone when you close it or reset the demo."
             : ""}
@@ -268,7 +268,7 @@ export function DocumentsPage() {
 
       <section className="card" aria-labelledby="docs-heading">
         <div className="card-header">
-          <h2 id="docs-heading">Indexed documents</h2>
+          <h2 id="docs-heading">Your documents</h2>
           <span className="small muted">
             {page ? `${page.total} total` : ""} {busy ? "· updating" : ""}
           </span>
@@ -290,7 +290,7 @@ export function DocumentsPage() {
                   <th>Title</th>
                   <th>Status</th>
                   <th className="num">Pages</th>
-                  <th className="num">Chunks</th>
+                  <th className="num">Passages</th>
                   <th className="num">Size</th>
                   <th>Added</th>
                   <th>
@@ -312,7 +312,7 @@ export function DocumentsPage() {
                     onOpen={api.documentFile ? () => void act(() => openDocument(api, doc.id, null)) : undefined}
                     onReingest={() => void act(() => api.reingestDocument(doc.id))}
                     onDelete={() => {
-                      if (window.confirm(`Delete "${doc.title}" and its chunks?`)) void act(() => api.deleteDocument(doc.id));
+                      if (window.confirm(`Delete "${doc.title}"? The file and its text are removed.`)) void act(() => api.deleteDocument(doc.id));
                     }}
                   />
                 ))}
@@ -421,16 +421,16 @@ function DocumentRow({
                 Ask
               </button>{" "}
               <button type="button" className="btn btn-small" onClick={onToggleChunks} disabled={doc.status !== "ready"}>
-                {chunks ? "Hide chunks" : "Chunks"}
+                {chunks ? "Hide text" : "Show text"}
               </button>{" "}
               <button
                 type="button"
                 className="btn btn-small"
                 onClick={onReingest}
                 disabled={!settled || doc.source_stored === false}
-                title={doc.source_stored === false ? "The file was not kept; upload it again to retry." : undefined}
+                title={doc.source_stored === false ? "The file was not kept; upload it again to retry." : "Read the file again, for example after an update or a failure"}
               >
-                Re-ingest
+                Read again
               </button>{" "}
               <button type="button" className="btn btn-small btn-danger" onClick={onDelete} disabled={doc.status === "processing"}>
                 Delete
@@ -444,7 +444,7 @@ function DocumentRow({
           <td colSpan={7}>
             <div className="source-list">
               <p className="small muted" role="status">
-                Showing {chunks.length} of {chunkTotal} chunks
+                Showing {chunks.length} of {chunkTotal} passages
               </p>
               {chunks.map((chunk) => (
                 <div key={chunk.id} className="source">
@@ -457,7 +457,7 @@ function DocumentRow({
               ))}
               {chunks.length < chunkTotal ? (
                 <button type="button" className="btn btn-small" onClick={onMoreChunks}>
-                  Show more chunks
+                  Show more
                 </button>
               ) : null}
             </div>

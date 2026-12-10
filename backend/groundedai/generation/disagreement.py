@@ -110,6 +110,29 @@ _EDITION_RE = re.compile(
     re.IGNORECASE,
 )
 _YEAR_IN_TITLE_RE = re.compile(r"\b(?:19|20)\d{2}\b")
+# "2017/745": the number of a regulation, not a year the document applies to ("2025/26" is one).
+_ACT_NUMBER_RE = re.compile(r"\b(?:19|20)\d{2}/(?!(?:19|20)\d{2}\b)\d{3,}\b")
+# Where a text is, not how much of something: "Article 120(3c)", "Rules 3 to 5", "Section 3.5".
+_PLACE_RE = re.compile(
+    r"(?:\b(?:art(?:icle|s)?|annex(?:es)?|rule|sub-?rule|section|sect|chapter|appendix|paragraph|"
+    r"para|point|recital|footnote|note|table|figure|fig|page|p|pp|step|clause|chart|part|version|"
+    r"revision|rev)s?\b\.?|§+)\s*(?:no\.?\s*)?\d[\w.]*(?:\(\w+\))*"
+    r"(?:(?:\s*(?:,|-|–|and|or|to)\s*)\d[\w.]*(?:\(\w+\))*(?!\s+[a-z]{3,}))*",
+    re.IGNORECASE,
+)
+# The name of an act or a standard: "(EU) 2017/745", "93/42/EEC", "ISO 13485:2016".
+_NAMED_TEXT_RE = re.compile(
+    r"\b(?:19|20)\d{2}/\d{2,4}\b|\b\d{2,4}/\d{1,4}/E[A-Z]{1,2}\b"
+    r"|\b(?:ISO|IEC|EN|DIN|ASTM|MDCG|MEDDEV|IMDRF|NIST|SP|RFC|FIPS)"
+    r"(?:[ /-](?:ISO|IEC|EN|TR|TS|SP))*"
+    r"[ -]?\d[\d.:/-]*"
+)
+# "3.3. 'Software driving ...", "29 Specific rules ...", "(1)": a heading, footnote or list mark.
+_OPENING_LABEL_RE = re.compile(r"\(\d{1,2}\)|^\W*[A-Z]?\d{1,3}(?:\.\d+)*\.?\s+(?=[‘“'\"(]?[A-Z])")
+# A footnote mark the text extraction glued to a word or a stop: "devices.10 The ...".
+_GLUED_MARK_RE = re.compile(
+    r"(?<=[A-Za-z;)\]’”])\d{1,3}\b|(?<=[A-Za-z)\]][.,;])\d{1,3}(?![\d.,]*\d)"
+)
 # disagreement-v2: a date that only says when a document was written or edited.
 _REVISION_RE = re.compile(
     rf"\b(?:last\s+)?(?:updated|revised|edited|reviewed|modified|amended|published|issued|"
@@ -413,12 +436,37 @@ def asked_words(question: str, stem: Stemmer = claim_stem) -> set[str]:
     return claim_words(question, stem) - names - fillers
 
 
-def _document_dates(sources: Sequence[SourceBlock]) -> dict[str, tuple[str, ...]]:
-    """Dates that say when a document applies, from its title and its passages in the context."""
+def stated_values(sentence: str, quantities: Sequence[Quantity]) -> list[Quantity]:
+    """``quantities`` without the numbers that only say where a text is.
+
+    "Article 120(3c)", "Rule 22", "3.3. Software driving ..." and the mark of a footnote are
+    not amounts of anything: two passages that name different articles do not disagree. Only
+    numbers without a unit can be such a label, so "30 days" is always a value.
+    """
+    places = [
+        match.span()
+        for pattern in (_PLACE_RE, _NAMED_TEXT_RE, _OPENING_LABEL_RE, _GLUED_MARK_RE)
+        for match in pattern.finditer(sentence)
+    ]
+    return [
+        quantity
+        for quantity in quantities
+        if quantity.kind not in ("count", "number")
+        or not any(start <= quantity.start < end for start, end in places)
+    ]
+
+
+def _document_dates(
+    sources: Sequence[SourceBlock], acts_are_dates: bool = True
+) -> dict[str, tuple[str, ...]]:
+    """Dates that say when a document applies, from its title and its passages in the context.
+    Without ``acts_are_dates`` the number of a regulation in the title is not a year."""
     found: dict[str, list[str]] = {}
     for block in sources:
         dates = found.setdefault(block.chunk.document_id, [])
         title = block.chunk.document_title
+        if not acts_are_dates:
+            title = _ACT_NUMBER_RE.sub(" ", title)
         for match in _EDITION_RE.finditer(title):
             dates.append(match.group(0))
         if not _EDITION_RE.search(title):
@@ -429,7 +477,11 @@ def _document_dates(sources: Sequence[SourceBlock]) -> dict[str, tuple[str, ...]
 
 
 def _statements(
-    question: str, focus: set[str], sources: Sequence[SourceBlock], v2: bool = False
+    question: str,
+    focus: set[str],
+    sources: Sequence[SourceBlock],
+    v2: bool = False,
+    same_subject: bool = False,
 ) -> list[Statement]:
     dates_are_values = bool(_ASKS_FOR_DATE_RE.search(question))
     kinds = asked_kinds(question)
@@ -453,6 +505,8 @@ def _statements(
             if not words - title_words:
                 continue  # a heading that only repeats the title
             found_quantities = read_quantities(sentence).quantities
+            if same_subject:
+                found_quantities = stated_values(sentence, found_quantities)
             values = tuple(
                 quantity
                 for quantity in found_quantities
@@ -690,8 +744,15 @@ def find_disagreements(
     sources: Sequence[SourceBlock],
     version: DisagreementVersion = "disagreement-v1",
     editions: Mapping[str, Edition] | None = None,
+    same_subject: bool = False,
 ) -> list[Disagreement]:
     """Pairs of passages from different documents that disagree about what is asked.
+
+    ``same_subject`` (used by ``disagreement-v3`` since 2026-12-10) is stricter about what can
+    disagree: article, section and footnote numbers are not values, and both statements must
+    contain the *same* asked words. "Invoices are paid within 45 days" and "claims must be
+    submitted within 30 days" each contain words of a question about both, and say nothing
+    about each other.
 
     ``version`` chooses the method. Since 2026-10-19 both versions leave out statements from
     documents that never mention a name the question gives (a question about one organisation
@@ -707,17 +768,20 @@ def find_disagreements(
     if not focus:
         return []
     stem = claim_key_v2 if v2 else claim_stem
-    statements = _statements(question, focus, sources, v2)
+    statements = _statements(question, focus, sources, v2, same_subject)
     # Both versions (fixed 2026-10-19): another organisation's document is not about the question.
     statements = _from_named_documents(statements, sources, question_names(question, stem), stem)
     candidates = _about_the_question(statements, focus, v2)
-    document_dates = _document_dates(sources)
+    document_dates = _document_dates(sources, acts_are_dates=not same_subject)
     dates_v2 = _document_dates_v2(sources) if v2 else {}
+    needed = min(MIN_FOCUS_WORDS, len(focus))
     found: dict[tuple[str, str], Disagreement] = {}
     ranked = sorted(candidates, key=lambda statement: -statement.focus)
     for index, first in enumerate(ranked):
         for second in ranked[index + 1 :]:
             if first.document_id == second.document_id:
+                continue
+            if same_subject and len(first.words & second.words & focus) < needed:
                 continue
             disagreement = (
                 _classify_v2(first, second, dates_v2)

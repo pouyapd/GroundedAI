@@ -150,7 +150,7 @@ describe("Ask controls against the live API", () => {
   it("says when the settings changed after an answer and re-asks with the new ones", async () => {
     const api = await askLive();
     await userEvent.click(screen.getByRole("button", { name: /Ask question/ }));
-    expect(await screen.findByText(/Hybrid retrieval · 2 of up to 5 passages used/)).toBeInTheDocument();
+    expect(await screen.findByText(/Hybrid retrieval · 2 passages used/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Dense" }));
     expect(screen.getByText(/The answer below used Hybrid retrieval with 5 passages/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Ask again with Dense, 5 passages" }));
@@ -219,13 +219,13 @@ describe("choosing which documents to search", () => {
       .mockResolvedValueOnce({ items: [chunk(2)], total: 3, offset: 2, limit: 2 });
     render(<App api={fakeApi({ listChunks })} />);
     await userEvent.click(screen.getByRole("button", { name: "Documents" }));
-    await userEvent.click(await screen.findByRole("button", { name: /^Chunks/ }));
-    expect(await screen.findByText("Showing 2 of 3 chunks")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Show more chunks" }));
+    await userEvent.click(await screen.findByRole("button", { name: /^Show text/ }));
+    expect(await screen.findByText("Showing 2 of 3 passages")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Show more" }));
     expect(await screen.findByText("Chunk text 2")).toBeInTheDocument();
-    expect(screen.getByText("Showing 3 of 3 chunks")).toBeInTheDocument();
+    expect(screen.getByText("Showing 3 of 3 passages")).toBeInTheDocument();
     expect(listChunks).toHaveBeenLastCalledWith(READY_DOCUMENTS[0]?.id, 2);
-    expect(screen.queryByRole("button", { name: "Show more chunks" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Show more" })).not.toBeInTheDocument();
   });
 
   it("disables re-ingest for a failed document whose unreadable file was not kept", async () => {
@@ -239,7 +239,7 @@ describe("choosing which documents to search", () => {
     render(<App api={fakeApi({ listDocuments: vi.fn().mockResolvedValue(documentPage([failed, FERRY])) })} />);
     await userEvent.click(screen.getByRole("button", { name: "Documents" }));
     expect(await screen.findByText(/The file was not kept/)).toBeInTheDocument();
-    const [failedReingest, readyReingest] = screen.getAllByRole("button", { name: "Re-ingest" });
+    const [failedReingest, readyReingest] = screen.getAllByRole("button", { name: "Read again" });
     expect(failedReingest).toBeDisabled();
     expect(readyReingest).toBeEnabled();
     expect(screen.getByRole("button", { name: "Ask about damaged" })).toBeDisabled();

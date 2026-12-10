@@ -39,6 +39,14 @@ _HEADING_LINE_RE = re.compile(
     r"[A-Z][^\n.!?;:,]{0,58}[^\s.!?;:,])\n(?=[\"'“(\[]?[A-Z0-9])"
 )
 _HEADING_MAX_WORDS = 8
+# "As set out in Article" / "7 of MDR": the line ends in a reference and the next one has its
+# number, so the line is not a heading.
+_REFERENCE_WORD_RE = re.compile(
+    r"\s(?:art(?:icle)?|annex|appendix|chapter|clause|directive|figure|paragraph|point|recital|"
+    r"regulation|rule|section|step|table)(?:s|es)?$",
+    re.IGNORECASE,
+)
+_REFERENCE_NUMBER_RE = re.compile(r"\(?(?:\d|[IVXL]+\b|[A-Z]\b|EU\b|EC\b)")
 _CONNECTING_WORDS = frozenset(
     [
         "a",
@@ -155,6 +163,8 @@ def _heading_break(match: re.Match[str]) -> str:
     line = match.group(1)
     words = line.split()
     if len(words) > _HEADING_MAX_WORDS or words[-1].lower() in _CONNECTING_WORDS:
+        return match.group(0)
+    if _REFERENCE_WORD_RE.search(line) and _REFERENCE_NUMBER_RE.match(match.string, match.end()):
         return match.group(0)
     if not line[0].isupper():
         # A numbered heading also ends what came before it (a link, a table row).

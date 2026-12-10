@@ -70,7 +70,7 @@ export function OperationsPage() {
         <>
           <div className="stats">
             <Stat label="Documents ready" value={`${metrics.documents_by_status.ready ?? 0}`} note={`${metrics.documents_total} total, ${metrics.documents_by_status.failed ?? 0} failed`} />
-            <Stat label="Indexed chunks" value={metrics.chunks_total.toLocaleString()} />
+            <Stat label="Indexed passages" value={metrics.chunks_total.toLocaleString()} />
             <Stat
               label={`Questions, last ${metrics.queries_window_hours} h`}
               value={metrics.queries_in_window.toLocaleString()}

@@ -250,3 +250,50 @@ def test_pairs_that_are_not_editions_are_judged_as_in_v1() -> None:
     v1 = [(d.kind, d.labels) for d in find_disagreements(question, sources, "disagreement-v1")]
     v3 = [(d.kind, d.labels) for d in find_disagreements(question, sources, "disagreement-v3")]
     assert v3 == v1 == [("conflict", ("S1", "S2"))]
+
+
+@pytest.mark.parametrize(
+    ("first", "second"),
+    [
+        # Articles, rules, headings, footnotes, acts and standards say where, not how much.
+        (
+            "The change of the device is significant per Art. 120(3c), point (b) MDR.",
+            "Rule 22 applies when a change of the device is significant.",
+        ),
+        (
+            "3.3. Significant change of a device is described by the manufacturer.",
+            "29 Specific rules for a significant change of a device are provided.",
+        ),
+        (
+            "A significant change of a device follows Regulation (EU) 2017/745.",
+            "A significant change of a device is assessed with ISO 13485.",
+        ),
+        (
+            "A significant change of a device is documented.12 The file is kept.",
+            "(1) a significant change of a device;",
+        ),
+    ],
+)
+def test_numbers_that_say_where_a_text_is_do_not_disagree(first: str, second: str) -> None:
+    sources = _sources(("a", "Transition guidance", first), ("b", "Classification", second))
+    assert not find_disagreements(
+        "Is it a significant change of the device?", sources, "disagreement-v3"
+    )
+
+
+def test_values_with_a_unit_still_disagree_next_to_references() -> None:
+    sources = _sources(
+        ("a", "Handbook", "Under Section 4, incidents are reported within 10 days."),
+        ("b", "Procedure", "Under Section 7, incidents are reported within 15 days."),
+    )
+    (found,) = find_disagreements("How soon are incidents reported?", sources, "disagreement-v3")
+    assert (found.first.value_texts(), found.second.value_texts()) == (["10 days"], ["15 days"])
+
+
+def test_statements_about_different_parts_of_the_question_do_not_disagree() -> None:
+    sources = _sources(
+        ("a", "Suppliers", "Supplier invoices are paid within 45 days."),
+        ("b", "Expenses", "Expense claims must be submitted within 30 days."),
+    )
+    question = "How long does it take to pay a supplier invoice and an expense claim?"
+    assert not find_disagreements(question, sources, "disagreement-v3")

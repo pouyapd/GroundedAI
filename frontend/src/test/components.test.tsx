@@ -106,7 +106,7 @@ describe("AnswerView", () => {
 
   it("states which retrieval settings produced the answer", () => {
     render(<AnswerView response={ANSWER} askedWith={{ mode: "lexical", topK: 8 }} />);
-    expect(screen.getByText("Lexical (BM25) retrieval · 2 of up to 8 passages used")).toBeInTheDocument();
+    expect(screen.getByText("Lexical (BM25) retrieval · 2 passages used")).toBeInTheDocument();
   });
 
   it("expands the full passage on demand", async () => {

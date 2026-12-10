@@ -6,6 +6,7 @@ on first use and can be replaced for tests via :func:`build_services`.
 
 from __future__ import annotations
 
+import logging
 import threading
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -15,6 +16,7 @@ from sqlalchemy import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from groundedai.core.config import Settings
+from groundedai.core.errors import GroundedAIError
 from groundedai.generation.providers import GenerationProvider, build_generation_provider
 from groundedai.ingestion.chunking import ChunkingConfig
 from groundedai.ingestion.ocr import ocr_options
@@ -37,6 +39,8 @@ from groundedai.services.ingestion_service import IngestionLimits, IngestionServ
 from groundedai.services.qa_service import QAService
 from groundedai.services.reindex_service import ReindexService
 from groundedai.services.status_service import StatusService
+
+logger = logging.getLogger("groundedai")
 
 
 class Lazy[T]:
@@ -79,6 +83,21 @@ class Services:
     qa: QAService
     evaluation: EvaluationService
     status: StatusService
+
+    def load_models(self) -> None:
+        """Load the local models now, so that the first question does not wait for them.
+
+        Runs in a thread of its own at start-up. A model that cannot be loaded is reported by
+        the system status and by the first request that needs it, as without this."""
+        try:
+            if self.settings.embedding_provider == "onnx":
+                self.embedding.get().embeddings.embed_query("ready")
+            if self.settings.reranker == "cross-encoder" and self.settings.model_runtime == "onnx":
+                reranker = self.reranker.get()
+                if reranker is not None:
+                    reranker.score("ready", ["ready"])
+        except GroundedAIError as exc:
+            logger.warning("models_not_loaded", extra={"reason": exc.message})
 
     def close(self) -> None:
         self.qa.close()

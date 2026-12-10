@@ -6,6 +6,7 @@ Run with ``uvicorn groundedai.main:create_app --factory`` (see README).
 from __future__ import annotations
 
 import logging
+import threading
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -67,6 +68,7 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
                 "recovered_documents": recovered,
             },
         )
+        threading.Thread(target=active.load_models, name="load-models", daemon=True).start()
         try:
             yield
         finally:

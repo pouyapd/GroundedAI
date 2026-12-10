@@ -29,6 +29,11 @@ word ("library" is in every library's rules). On 242 questions asked across five
 NIST publications, v1 and v2 reported 18 and 23 disagreements, all false; v2's reading of
 other pairs was therefore not taken over.
 
+Revised 2026-12-10, after questions asked of a whole workspace of guidance documents: "Article
+120(3c)" against "Rule 22" and "45 days" to pay an invoice against "28 days" of leave were
+reported as different values. Numbers that only say where a text is are no longer values, and
+both statements of a pair must contain the same asked words (``same_subject``).
+
 :func:`edition_wording` adds, once the answer is known, the differences that are neither a value
 nor a requirement word: "supported by clinical evidence" in one edition and "supported by an
 appropriate level of clinical evidence" in the next. It looks only at the sentences the answer
@@ -69,6 +74,7 @@ from groundedai.generation.disagreement import (
     Statement,
     _different_context,
     asked_kinds,
+    stated_values,
 )
 from groundedai.generation.equivalents import rewrite_phrases
 from groundedai.generation.relevance import words_match
@@ -182,7 +188,7 @@ def _statements(question: str, asked: set[str], sources: Sequence[SourceBlock]) 
                 continue
             found = [
                 q
-                for q in read_quantities(sentence).quantities
+                for q in stated_values(sentence, read_quantities(sentence).quantities)
                 if not is_section_number(sentence, q)
             ]
             values = tuple(
@@ -471,7 +477,7 @@ def find_disagreements_v3(
         )
     named = _named_sources(sources, question)
     found = _edition_pairs(question, named, known)
-    for disagreement in find_disagreements(question, named, "disagreement-v1"):
+    for disagreement in find_disagreements(question, named, "disagreement-v1", same_subject=True):
         pair = tuple(sorted((disagreement.first.document_id, disagreement.second.document_id)))
         if same_family(known[pair[0]], known[pair[1]]):
             continue  # edition pairs are judged above

@@ -129,3 +129,17 @@ def test_a_numbered_heading_is_split_from_the_text_around_it() -> None:
         "d) Communication Systems",
         "The healthcare sector uses communication systems.",
     ]
+
+
+def test_a_reference_at_the_end_of_a_line_keeps_its_number() -> None:
+    text = "As set out in Article\n7 of MDR, claims are supported by clinical evidence."
+    assert split_sentences(text) == [
+        "As set out in Article 7 of MDR, claims are supported by clinical evidence."
+    ]
+    text = "Devices are classified under Annex\nVIII of the Regulation."
+    assert split_sentences(text) == ["Devices are classified under Annex VIII of the Regulation."]
+    # A heading that happens to end in such a word is still a heading.
+    assert split_sentences("Scope of the Regulation\nManufacturers keep records.") == [
+        "Scope of the Regulation",
+        "Manufacturers keep records.",
+    ]

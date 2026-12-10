@@ -163,7 +163,7 @@ export function AnswerView({
       <div className="meta-row" style={{ marginTop: 12 }}>
         {askedWith ? (
           <span>
-            {MODE_NAMES[askedWith.mode]} retrieval · {response.sources.length} of up to {askedWith.topK} passages used
+            {MODE_NAMES[askedWith.mode]} retrieval · {response.sources.length} {response.sources.length === 1 ? "passage" : "passages"} used
           </span>
         ) : null}
         {response.provider.is_llm ? (
