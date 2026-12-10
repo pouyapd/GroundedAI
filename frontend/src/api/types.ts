@@ -23,8 +23,12 @@ export interface DocumentOut {
   source_stored?: boolean | null;
   /** For a ready document: recorded index settings that differ from the current ones (added 2026-11-15). */
   index_differences?: IndexDifference[] | null;
-  /** PDF pages without extractable text, which are not searched: OCR is not supported (added 2026-12-07). */
+  /** PDF pages with no text after extraction and OCR; they are not searched (added 2026-12-07). */
   pages_without_text?: number[] | null;
+  /** Why those pages were not read by OCR, when known (added 2026-12-08). */
+  unsearched_reason?: string | null;
+  /** PDF pages whose text was read by OCR, not extracted from a text layer (added 2026-12-08). */
+  ocr_pages?: number[] | null;
 }
 
 /** GET /whoami: whose documents this key sees, and whether it is the operator key (added 2026-12-07). */
@@ -120,6 +124,8 @@ export interface SourceOut {
   cited: boolean;
   truncated: boolean;
   injection_flags: string[];
+  /** The passage comes from a page read by OCR (absent before 2026-12-08). */
+  ocr?: boolean;
   scores: ChunkScores;
   /** Indices into `claims` of the claims this passage is evidence for (absent before 2026-10-14). */
   supports_claims?: number[];

@@ -27,7 +27,7 @@ limit if the hardware allows.
 
 **A document is `failed`.**
 The table shows the error. `document_parse_failed`: damaged or encrypted PDF.
-`empty_document`: no text layer (scanned PDFs need OCR, which is not supported).
+`empty_document`: no text layer and no page OCR could read; the message says why (OCR off, the `ocr` extra or its model not installed, or confidence too low). Install OCR with `pip install -e 'backend[ocr]'` and `groundedai models download ocr-latin`, then re-ingest.
 `interrupted`: the server stopped during processing. Fix the cause and use **Re-ingest**.
 
 **Answers ignore some documents after changing the embedding model.**

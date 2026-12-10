@@ -53,8 +53,11 @@ class DocumentRow(Base):
     error_message: Mapped[str | None] = mapped_column(String(500), default=None)
     page_count: Mapped[int | None] = mapped_column(Integer, default=None)
     # PDF pages without extractable text (scans, images, blank pages): never searched.
-    # None for text files and for documents indexed before migration 0004.
+    # None for text files and for documents indexed before migration 0004 (OCR: 0005).
     pages_without_text: Mapped[list[int] | None] = mapped_column(JSON, default=None)
+    # PDF pages whose text was read by OCR, and why pages_without_text were not read.
+    ocr_pages: Mapped[list[int] | None] = mapped_column(JSON, default=None)
+    unsearched_reason: Mapped[str | None] = mapped_column(String(500), default=None)
     char_count: Mapped[int | None] = mapped_column(Integer, default=None)
     chunk_count: Mapped[int] = mapped_column(Integer, default=0)
     embedding_model: Mapped[str | None] = mapped_column(String(200), default=None)

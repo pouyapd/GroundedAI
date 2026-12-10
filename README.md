@@ -201,7 +201,7 @@ opinion, and it is still a model's judgement.
 | **False refusals.** Early runs refused answerable questions. | Diagnose before tuning: in 27 of 29 wrong refusals the evidence had been retrieved. Prompt drafts were tested only on a separate development set, under an acceptance rule fixed in advance. The next step was a larger local model, not more prompt tuning. | 56-question set: 42 of 43 answerable questions answered, 8 of 10 should-refuse questions refused. |
 | **An evaluation that could grade its own work.** One author writes the checks, data and labels. | Separate development and test splits; the test split stays out of the repository, pinned by hashes and scored once per check version. Reports record commit, settings and hardware, and recorded outputs are replayed only if the rebuild reproduces them. | `claims-v2` stays opt-in. On the test split, its 2026-10-18 version caught 69% of off-target answers (`claims-v1`: none), but accepted fewer correct paraphrases (0.63 → 0.51). |
 | **Changing the text pipeline without breaking the index.** Text clean-up v2 became the default, but documents indexed before kept v1 text, and re-ingesting could delete a stored file. | Record how each document was indexed and compare it with the current settings; rebuild outdated documents one at a time, swap chunks in one transaction under a row lock, keep the old index on any failure. | Tests for equality with a fresh ingestion, failures at every step, concurrent changes, a stopped job and a restart, on SQLite and PostgreSQL. |
-| **Local-only inference, and broken PDFs.** | Three generators behind one interface. A missing model returns `503 model_unavailable`, never a silent fallback. Scanned PDFs get an explicit no-OCR message. | The 24-check browser journey passes with the default generator and with qwen2.5:1.5b; the default test suite needs no model or network. |
+| **Local-only inference, and broken PDFs.** | Three generators behind one interface. A missing model returns `503 model_unavailable`, never a silent fallback. Scanned pages are read by OCR when the `ocr` extra and its model are installed; otherwise, and for pages OCR cannot read reliably, the document and every refusal say which pages were not searched and why. | The 24-check browser journey passes with the default generator and with qwen2.5:1.5b; the default test suite needs no model or network. |
 
 Each challenge in more detail: [docs/EVALUATION.md](docs/EVALUATION.md#engineering-challenges-in-detail).
 
@@ -399,8 +399,10 @@ Full write-up, the hypotheses and every figure:
   the format and refused reliably but answered fewer real-document questions correctly (one
   run, one seed, 40 answerable test questions). The meaning check's browser numbers come from
   one laptop.
-- **No OCR, tables or images;** pages without a text layer are not searched, and refusals
-  name them. Text processing is English-focused. A quote's page is the page on which it starts.
+- **OCR is optional and checked, not perfect.** Scanned pages are read by OCR (RapidOCR,
+  PP-OCRv5 models, Latin alphabet) only with the `ocr` extra and a downloaded model; OCR text
+  is marked in documents and answers, and pages below the confidence threshold are listed as
+  not searched. Tables and images are not understood. Text processing is English-focused. A quote's page is the page on which it starts.
 - **Tenants, not users.** API keys separate tenants' documents; there are no user accounts,
   per-document permissions or read audit log, and nothing is encrypted at rest by the
   application.

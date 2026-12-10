@@ -272,12 +272,7 @@ def cmd_eval_generation(args: argparse.Namespace) -> int:
         corpus = build_index(
             dataset,
             embedding,
-            ChunkingConfig(
-                settings.chunk_size,
-                settings.chunk_overlap,
-                settings.text_cleanup,
-                settings.pdf_engine,
-            ),
+            ChunkingConfig.from_settings(settings),
             Path(tmp),
             "generation",
             progress=lambda message: print(message, flush=True),
@@ -327,6 +322,7 @@ SETTINGS_BEFORE_THEY_EXISTED: dict[str, Any] = {
     "extractive_matching": "exact",
     "extractive_relevance": "v1",
     "pdf_engine": "pypdf",
+    "chunk_boundaries": "line",
     "model_runtime": "sentence-transformers",
     "answer_scorer_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
     "answer_min_score": 0.5,

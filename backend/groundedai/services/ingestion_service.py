@@ -24,7 +24,7 @@ from __future__ import annotations
 import json
 import logging
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import PurePosixPath
 from time import perf_counter
 from typing import Any, Literal
@@ -41,13 +41,13 @@ from groundedai.core.errors import (
     NotFound,
 )
 from groundedai.ingestion.chunking import ChunkingConfig, ChunkSpec, chunk_id_for, chunk_pages
-from groundedai.ingestion.parsers import ParsedDocument, parse_document
+from groundedai.ingestion.parsers import OcrOptions, ParsedDocument, PdfEngine, parse_document
 from groundedai.ingestion.validation import MEDIA_TYPES, document_id_for, validate_upload
 from groundedai.observability.metrics import MetricsRegistry
 from groundedai.persistence.db import session_scope
 from groundedai.persistence.models import ChunkRow, DocumentRow, DocumentStatus, utcnow
 from groundedai.persistence.repositories import ChunkRepository, DocumentRepository
-from groundedai.persistence.storage import FileStore
+from groundedai.persistence.storage import OCR_TEXT_EXTENSION, FileStore
 from groundedai.retrieval.embeddings import EmbeddingProvider
 from groundedai.security.keys import DEFAULT_TENANT
 
@@ -83,8 +83,13 @@ _SETTING_NAMES = {
     "version": "chunker version",
     "text_cleanup_revision": "text clean-up revision",
     "pdf_engine": "PDF text engine",
+    "boundaries": "chunk boundaries",
 }
-_RECORD_DEFAULTS: dict[str, object] = {"text_cleanup": "v1", "pdf_engine": "pypdf"}
+_RECORD_DEFAULTS: dict[str, object] = {
+    "text_cleanup": "v1",
+    "pdf_engine": "pypdf",
+    "boundaries": "line",
+}
 
 
 @dataclass(frozen=True, slots=True)
@@ -158,6 +163,11 @@ def _chunk_rows(document_id: str, specs: Sequence[ChunkSpec], vectors: Any) -> l
     ]
 
 
+def _ocr_key(options: OcrOptions) -> str:
+    """Which OCR read the stored pages; text from another model or resolution is read again."""
+    return f"{options.engine.name if options.engine else 'none'}@{options.dpi}"
+
+
 class IngestionService:
     def __init__(
         self,
@@ -168,8 +178,11 @@ class IngestionService:
         limits: IngestionLimits,
         metrics: MetricsRegistry | None = None,
         expected_embedding_model: str | None = None,
+        ocr: Callable[[], OcrOptions] | None = None,
     ):
         self.session_factory = session_factory
+        # How scanned PDF pages are read (None: OCR off, as in tests and tools).
+        self._ocr = ocr
         self.file_store = file_store
         self._embedding_provider = embedding_provider
         self.chunking = chunking
@@ -277,6 +290,7 @@ class IngestionService:
             message = exc.message
             if _unreadable(exc) and not indexed_before:
                 self.file_store.delete(document_id, extension)
+                self.file_store.delete(document_id, OCR_TEXT_EXTENSION)
                 message = f"{message} {FILE_DISCARDED_NOTE}"
             self._mark_failed(document_id, exc.code, message)
         except FileNotFoundError:
@@ -326,13 +340,45 @@ class IngestionService:
             cleanup=self.chunking.text_cleanup,
             max_seconds=self.limits.max_parse_seconds,
             engine=self.chunking.pdf_engine,
+            ocr=self._ocr_options(document_id, extension),
         )
+        self._store_ocr_text(document_id, parsed)
         specs = chunk_pages(parsed.pages, self.chunking)
         if not specs:
             raise EmptyDocument()
         provider = self._embedding_provider()
         vectors = provider.embed_documents([spec.text for spec in specs])
         return _Built(parsed, specs, vectors, provider.model_id)
+
+    def _ocr_options(self, document_id: str, extension: str) -> OcrOptions:
+        """OCR as configured, with the pages read before for this file (same model and
+        resolution) so they are not read again."""
+        options = self._ocr() if self._ocr else OcrOptions(engine=None)
+        if extension != ".pdf" or not self.file_store.exists(document_id, OCR_TEXT_EXTENSION):
+            return options
+        try:
+            stored = json.loads(self.file_store.load(document_id, OCR_TEXT_EXTENSION))
+            pages = {int(number): str(text) for number, text in stored["pages"].items()}
+        except (ValueError, KeyError, TypeError, AttributeError):
+            logger.warning("ocr_text_unreadable", extra={"document_id": document_id})
+            return options
+        if options.engine is not None and stored.get("key") != _ocr_key(options):
+            return options
+        return replace(options, known=pages)
+
+    def _store_ocr_text(self, document_id: str, parsed: ParsedDocument) -> None:
+        if not parsed.ocr_pages:
+            self.file_store.delete(document_id, OCR_TEXT_EXTENSION)
+            return
+        options = self._ocr() if self._ocr else OcrOptions(engine=None)
+        by_number = {page.number: page.text for page in parsed.pages}
+        record = {
+            "key": _ocr_key(options),
+            "pages": {str(number): by_number[number] for number in parsed.ocr_pages},
+        }
+        self.file_store.save(
+            document_id, OCR_TEXT_EXTENSION, json.dumps(record, ensure_ascii=False).encode()
+        )
 
     def _record_index(
         self, row: DocumentRow, built: _Built, preferred_title: str, original_stem: str
@@ -343,6 +389,9 @@ class IngestionService:
         row.pages_without_text = (
             list(built.parsed.pages_without_text) if built.parsed.page_count is not None else None
         )
+        pdf = built.parsed.page_count is not None
+        row.ocr_pages = list(built.parsed.ocr_pages) if pdf else None
+        row.unsearched_reason = (built.parsed.ocr_note or None) if row.pages_without_text else None
         row.char_count = built.parsed.char_count
         row.chunk_count = len(built.specs)
         row.embedding_model = built.model_id
@@ -508,10 +557,11 @@ class IngestionService:
             return row
 
     def document_pages(
-        self, document_id: str, tenant: str = DEFAULT_TENANT
+        self, document_id: str, tenant: str = DEFAULT_TENANT, engine: PdfEngine | None = None
     ) -> tuple[DocumentRow, list[tuple[int | None, str]]]:
         """A ready document of ``tenant`` and the text of each page, read again from its stored
-        file with the current limits and text clean-up (the index keeps passages, not pages)."""
+        file with the current limits and text clean-up (the index keeps passages, not pages).
+        ``engine`` overrides the PDF engine (comparison reads footnote markers with PDFium)."""
         row = self.get(document_id, tenant)
         if row.status != DocumentStatus.READY:
             raise Conflict(
@@ -528,7 +578,8 @@ class IngestionService:
             max_chars=self.limits.max_document_chars,
             cleanup=self.chunking.text_cleanup,
             max_seconds=self.limits.max_parse_seconds,
-            engine=self.chunking.pdf_engine,
+            engine=engine or self.chunking.pdf_engine,
+            ocr=self._ocr_options(row.id, extension),
         )
         return row, [(page.number, page.text) for page in parsed.pages]
 
@@ -574,6 +625,7 @@ class IngestionService:
             extension = _EXTENSION_BY_MEDIA_TYPE[row.media_type]
             repository.delete(row)
         self.file_store.delete(document_id, extension)
+        self.file_store.delete(document_id, OCR_TEXT_EXTENSION)
         self.metrics.inc("documents_deleted")
         logger.info("document_deleted", extra={"document_id": document_id})
 

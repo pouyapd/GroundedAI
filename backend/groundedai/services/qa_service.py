@@ -526,12 +526,15 @@ class QAService:
     def unsearched_pages_note(
         self, tenant: str | None, document_ids: Sequence[str] | None
     ) -> str | None:
-        """A warning naming the pages of the documents in scope that have no extractable text.
+        """A warning naming the pages of the documents in scope that have no text (no text
+        layer, and OCR off, unavailable or unable to read them reliably), with the reason.
 
-        Without OCR those pages are never searched, so a refusal does not mean the documents
-        lack the answer. None when every page in scope has text (or nothing was recorded).
+        Those pages are never searched, so a refusal does not mean the documents lack the
+        answer. None when every page in scope has text (or nothing was recorded).
         """
-        query = select(DocumentRow.title, DocumentRow.pages_without_text).where(
+        query = select(
+            DocumentRow.title, DocumentRow.pages_without_text, DocumentRow.unsearched_reason
+        ).where(
             DocumentRow.status == DocumentStatus.READY,
             DocumentRow.pages_without_text.is_not(None),
         )
@@ -540,9 +543,15 @@ class QAService:
         if document_ids:
             query = query.where(DocumentRow.id.in_(list(document_ids)))
         with session_scope(self.session_factory) as session:
-            rows = [(str(title), list(pages)) for title, pages in session.execute(query) if pages]
-        if not rows:
+            found = [
+                (str(title), list(pages), reason)
+                for title, pages, reason in session.execute(query)
+                if pages
+            ]
+        if not found:
             return None
+        rows = [(title, pages) for title, pages, _ in found]
+        reasons = sorted({reason for _, _, reason in found if reason})
         total = sum(len(pages) for _, pages in rows)
         shown = "; ".join(
             f'"{title}" ({_page_list(pages)})' for title, pages in sorted(rows)[:MAX_NOTE_DOCUMENTS]
@@ -550,10 +559,11 @@ class QAService:
         more = (
             f"; and {len(rows) - MAX_NOTE_DOCUMENTS} more" if len(rows) > MAX_NOTE_DOCUMENTS else ""
         )
+        why = f" {' '.join(reasons)}" if reasons else ""
         return (
-            f"{total} page(s) in the documents searched have no extractable text (scanned "
-            f"images, figures or blank pages) and could not be searched, because OCR is not "
-            f"supported: {shown}{more}. The answer may be on those pages."
+            f"{total} page(s) in the documents searched have no text (scanned images that OCR "
+            f"did not read, figures or blank pages) and could not be searched: {shown}{more}. "
+            f"The answer may be on those pages.{why}"
         )
 
     # --------------------------------------------------------------- retrieval
@@ -1002,10 +1012,15 @@ class QAService:
             for sentence in parsed.sentences:
                 for label in sentence.labels:
                     cited_by.setdefault(label, []).append(sentence.text)
+        ocr_pages = self._ocr_pages({block.chunk.document_id for block in context.sources})
         sources = []
         for block in context.sources:
             reference = " ".join(cited_by.get(block.label, [])) or question
             chunk = block.chunk
+            read_by_ocr = chunk.page_start is not None and any(
+                page in ocr_pages.get(chunk.document_id, ())
+                for page in range(chunk.page_start, (chunk.page_end or chunk.page_start) + 1)
+            )
             sources.append(
                 SourceOut(
                     label=block.label,
@@ -1021,9 +1036,24 @@ class QAService:
                     injection_flags=injection_flags.get(block.label, []),
                     scores=scores_out(chunk),
                     supports_claims=supports.get(block.label, []),
+                    ocr=read_by_ocr,
                 )
             )
         return sources
+
+    def _ocr_pages(self, document_ids: set[str]) -> dict[str, set[int]]:
+        """Pages read by OCR, by document (only documents that have some)."""
+        if not document_ids:
+            return {}
+        query = select(DocumentRow.id, DocumentRow.ocr_pages).where(
+            DocumentRow.id.in_(sorted(document_ids)), DocumentRow.ocr_pages.is_not(None)
+        )
+        with session_scope(self.session_factory) as session:
+            return {
+                str(document_id): set(pages)
+                for document_id, pages in session.execute(query)
+                if pages
+            }
 
     def _abstention(
         self,

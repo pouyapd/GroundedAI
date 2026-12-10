@@ -104,6 +104,11 @@ class SourceOut(BaseModel):
         default_factory=list,
         description="Indices into `claims` of the claims this passage is evidence for",
     )
+    ocr: bool = Field(
+        default=False,
+        description="The passage comes from a page read by OCR (recognised from the image, "
+        "not extracted from a text layer): check the quote against the page.",
+    )
 
 
 class SentenceOut(BaseModel):

@@ -34,9 +34,18 @@ class DocumentOut(BaseModel):
     page_count: int | None = None
     pages_without_text: list[int] | None = Field(
         default=None,
-        description="PDF pages with no extractable text (scanned images, figures or blank "
-        "pages). They are not searched: OCR is not supported. Null for text files and for "
-        "documents indexed before this was recorded.",
+        description="PDF pages with no text after extraction and OCR (scanned pages OCR could "
+        "not read reliably, figures, blank pages, or OCR off). They are not searched. Null for "
+        "text files and for documents indexed before this was recorded.",
+    )
+    unsearched_reason: str | None = Field(
+        default=None,
+        description="Why the pages in pages_without_text were not read by OCR, when known.",
+    )
+    ocr_pages: list[int] | None = Field(
+        default=None,
+        description="PDF pages whose text was read by OCR (recognised from the page image, "
+        "not extracted from a text layer; check quotes from them against the page).",
     )
     char_count: int | None = None
     chunk_count: int

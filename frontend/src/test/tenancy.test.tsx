@@ -68,7 +68,20 @@ describe("tenants and roles", () => {
     render(<App api={fakeApi({ listDocuments: vi.fn().mockResolvedValue(documentPage([scanned])) })} />);
     await openTab("Documents");
     expect(await screen.findByText(/Not searched: pages 2–3 have no/)).toBeInTheDocument();
-    expect(screen.getByText(/OCR is not supported/)).toBeInTheDocument();
+    expect(screen.getByText(/scanned image that OCR did not read/)).toBeInTheDocument();
+  });
+
+  it("says why pages were not searched and which pages were read by OCR", async () => {
+    const scanned = {
+      ...readyDocument("doc_cccccccccccccccccccc", "Sterilisation Records", "records.pdf"),
+      pages_without_text: [5],
+      unsearched_reason: "OCR could not read 1 page(s) reliably (confidence below 0.80 or no text found).",
+      ocr_pages: [2, 3, 4],
+    };
+    render(<App api={fakeApi({ listDocuments: vi.fn().mockResolvedValue(documentPage([scanned])) })} />);
+    await openTab("Documents");
+    expect(await screen.findByText(/OCR could not read 1 page\(s\) reliably/)).toBeInTheDocument();
+    expect(screen.getByText(/Read by OCR: pages 2–4/)).toBeInTheDocument();
   });
 });
 

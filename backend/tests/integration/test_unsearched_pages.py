@@ -33,24 +33,29 @@ def test_unsearched_pages_are_recorded_and_named_when_no_answer_is_found(
         "/api/v1/query", json={"question": "What is the sterilisation temperature for implants?"}
     ).json()
     assert refused["status"] == "insufficient_evidence"
-    note = [warning for warning in refused["warnings"] if "no extractable text" in warning]
+    note = [warning for warning in refused["warnings"] if "could not be searched" in warning]
     assert note == [
-        "2 page(s) in the documents searched have no extractable text (scanned images, figures "
-        "or blank pages) and could not be searched, because OCR is not supported: "
-        '"Classification Guide" (pages 2-3). The answer may be on those pages.'
+        "2 page(s) in the documents searched have no text (scanned images that OCR did not "
+        "read, figures or blank pages) and could not be searched: "
+        '"Classification Guide" (pages 2-3). The answer may be on those pages. '
+        "OCR is off (GROUNDEDAI_OCR=off), so scanned pages are not read."
     ]
+    assert document["unsearched_reason"] == (
+        "OCR is off (GROUNDEDAI_OCR=off), so scanned pages are not read."
+    )
+    assert document["ocr_pages"] == []
 
     answered = client.post(
         "/api/v1/query", json={"question": "Which rule covers software for diagnosis decisions?"}
     ).json()
     assert answered["status"] == "answered"
-    assert not [warning for warning in answered["warnings"] if "no extractable text" in warning]
+    assert not [warning for warning in answered["warnings"] if "could not be searched" in warning]
 
 
 def test_text_documents_and_fully_searchable_pdfs_add_no_note(client: TestClient) -> None:
     upload(client, "notes.txt", b"Notes\n\nThe audit is in May.")
     refused = client.post("/api/v1/query", json={"question": "Who signs the release form?"})
-    assert not [w for w in refused.json()["warnings"] if "no extractable text" in w]
+    assert not [w for w in refused.json()["warnings"] if "could not be searched" in w]
 
 
 def test_page_lists_collapse_runs() -> None:

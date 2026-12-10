@@ -25,10 +25,21 @@ const ICONS: Record<Tone, ReactNode> = {
 };
 
 /** A status colour never appears alone: every badge carries an icon and a text label. */
-export function Badge({ tone, children, icon }: { tone: Tone; children: ReactNode; icon?: ReactNode }) {
+export function Badge({
+  tone,
+  children,
+  icon,
+  title,
+}: {
+  tone: Tone;
+  children: ReactNode;
+  icon?: ReactNode;
+  /** A longer explanation, shown on hover and read by screen readers. */
+  title?: string;
+}) {
   const className = tone === "neutral" ? "badge" : `badge badge-${tone}`;
   return (
-    <span className={className}>
+    <span className={className} title={title}>
       {icon ?? ICONS[tone]}
       {children}
     </span>

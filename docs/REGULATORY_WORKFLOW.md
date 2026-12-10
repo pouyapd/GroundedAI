@@ -40,9 +40,10 @@ Public regulatory documents can go anywhere, but long ones need room:
 ## 3. Upload and check the document
 
 On **Documents**, upload the PDF and wait for *Ready*. Check that the page count is right and
-that no pages are listed as *Not searched*. Pages without a text layer (scans, figures) are not
-searched, because there is no OCR. The official PDFs of the MDR, IVDR and MDCG guidance have a
-text layer.
+that no pages are listed as *Not searched*. Scanned pages are read by OCR when it is installed
+and listed as *Read by OCR*; quotes from them are marked in answers and should be checked
+against the page. Pages OCR could not read reliably, and figures, are listed as *Not searched*
+with the reason. The official PDFs of the MDR, IVDR and MDCG guidance have a text layer.
 
 ## 4. Ask
 

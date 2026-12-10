@@ -68,6 +68,9 @@ def make_settings(tmp_path: Path) -> SettingsFactory:
             "rate_limit_enabled": False,
             "evaluation_dir": REPO_ROOT / "evaluation",
             "trusted_hosts": ["testserver"],  # the Host of Starlette's TestClient
+            # Deterministic: whether the OCR extra and its model are installed varies by
+            # machine; OCR tests opt in with a fake engine.
+            "ocr": "off",
         }
         values.update(overrides)
         return Settings(_env_file=None, **values)

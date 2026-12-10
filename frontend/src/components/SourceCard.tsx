@@ -36,6 +36,14 @@ export function SourceCard({ source, highlighted }: { source: SourceOut; highlig
           <Badge tone="warning">Contains instruction-like text</Badge>
         ) : null}
         {source.truncated ? <Badge tone="neutral">Shortened</Badge> : null}
+        {source.ocr ? (
+          <Badge
+            tone="warning"
+            title="Text recognised from a scanned page image, not extracted from a text layer. Check the quote against the page."
+          >
+            Read by OCR
+          </Badge>
+        ) : null}
       </div>
       <blockquote className="excerpt">{source.excerpt}</blockquote>
       {source.injection_flags.length > 0 ? (

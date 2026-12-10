@@ -109,6 +109,49 @@ class Settings(BaseSettings):
         ),
     )
 
+    chunk_boundaries: Literal["line", "sentence"] = Field(
+        default="line",
+        description=(
+            "Where a chunk may end inside a paragraph: line (default; at any line break, as "
+            "before 2026-12) or sentence (at the end of a sentence first, then of a line). PDF "
+            "text breaks lines in mid-sentence, so with 'line' a chunk often ends inside a "
+            "sentence and an extractive answer can quote only part of it. Documents keep the "
+            "boundaries they were indexed with."
+        ),
+    )
+
+    ocr: Literal["auto", "off"] = Field(
+        default="auto",
+        description=(
+            "OCR for PDF pages without a text layer (scanned pages): auto (default; read them "
+            "with OCR when the 'ocr' extra is installed and the OCR model downloaded) or off. "
+            "OCR text is marked as such in documents and answers; pages it cannot read "
+            "reliably are listed as not searched."
+        ),
+    )
+    ocr_model: Literal["ocr-latin", "ocr-en"] = Field(
+        default="ocr-latin",
+        description=(
+            "OCR recognition model: ocr-latin (English and other languages written in the "
+            "Latin alphabet) or ocr-en (English only)."
+        ),
+    )
+    ocr_dpi: int = Field(default=200, ge=72, le=400, description="Resolution pages are read at.")
+    ocr_max_pages: int = Field(
+        default=50,
+        ge=0,
+        description="Scanned pages read by OCR per document; further pages are not searched.",
+    )
+    ocr_min_confidence: float = Field(
+        default=0.8,
+        ge=0.0,
+        le=1.0,
+        description=(
+            "Mean recognition confidence a page read by OCR must reach; below it the page is "
+            "listed as not searched instead of contributing doubtful text."
+        ),
+    )
+
     # --- retrieval -------------------------------------------------------
     retrieval_mode: RetrievalMode = "hybrid"
     fusion: FusionMethod = "rrf"

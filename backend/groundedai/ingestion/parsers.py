@@ -8,9 +8,12 @@ Two PDF engines are available (``PdfEngine``): PDFium (default; faster, fewer sp
 inside words, footnote markers kept apart from numbers, see ``pdfium_text``) and the pure-Python
 pypdf (used where PDFium cannot run, such as the in-browser demo).
 
-Pages without a text layer (scanned images, figures) are listed in
-``ParsedDocument.pages_without_text`` so the application can say which pages were not searched
-instead of implying the whole file was.
+Pages without a text layer (scanned images, figures) are read with OCR when it is enabled and
+available (``OcrOptions``, see ``ocr``). OCR text is checked page by page and recorded in
+``ParsedDocument.ocr_pages``, so it is never presented as extracted text. Pages that still have
+no text are listed in ``ParsedDocument.pages_without_text``, with the reason in
+``ParsedDocument.ocr_note``, so the application can say which pages were not searched instead
+of implying the whole file was.
 """
 
 from __future__ import annotations
@@ -22,11 +25,14 @@ import threading
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from time import monotonic
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
 from groundedai.core.errors import DocumentParseError, EmptyDocument, GroundedAIError
 from groundedai.core.text import clean_extracted_text
 from groundedai.ingestion.pdf_cleanup import TextCleanup, clean_pdf_pages
+
+if TYPE_CHECKING:
+    from groundedai.ingestion.ocr import OcrEngine
 
 logger = logging.getLogger(__name__)
 
@@ -37,6 +43,21 @@ MIN_PAGE_TEXT_CHARS = 1
 PdfEngine = Literal["pdfium", "pypdf"]
 # PDFium is not thread-safe; documents are parsed in worker threads.
 _PDFIUM_LOCK = threading.Lock()
+
+
+@dataclass(frozen=True, slots=True)
+class OcrOptions:
+    """How pages without a text layer are read. ``engine`` is None when OCR is off."""
+
+    engine: OcrEngine | None
+    min_confidence: float = 0.8
+    dpi: int = 200
+    max_pages: int = 50
+    # Why OCR is not available (shown with the pages that were not searched).
+    unavailable_reason: str | None = None
+    # Pages read by OCR before (page number -> text), used as they are instead of reading the
+    # page again (comparing editions and re-indexing re-read the stored file).
+    known: dict[int, str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True, slots=True)
@@ -55,6 +76,10 @@ class ParsedDocument:
     pages_without_text: list[int] = field(default_factory=list)
     # Footnote reference digits written as superscripts (PDFium engine only).
     footnote_markers: int = 0
+    # PDF pages (1-based) whose text was read by OCR, and why pages in ``pages_without_text``
+    # were not read (OCR off, not installed, low confidence, page limit).
+    ocr_pages: list[int] = field(default_factory=list)
+    ocr_note: str | None = None
 
     @property
     def char_count(self) -> int:
@@ -70,6 +95,7 @@ def parse_document(
     cleanup: TextCleanup = "v1",
     max_seconds: float | None = None,
     engine: PdfEngine = "pypdf",
+    ocr: OcrOptions | None = None,
 ) -> ParsedDocument:
     if extension == ".pdf":
         return parse_pdf(
@@ -79,6 +105,7 @@ def parse_document(
             cleanup=cleanup,
             max_seconds=max_seconds,
             engine=engine,
+            ocr=ocr,
         )
     if extension in {".txt", ".md"}:
         return parse_text(data, markdown=extension == ".md", max_chars=max_chars)
@@ -122,12 +149,14 @@ def parse_pdf(
     max_seconds: float | None = None,
     clock: Callable[[], float] = monotonic,
     engine: PdfEngine = "pypdf",
+    ocr: OcrOptions | None = None,
 ) -> ParsedDocument:
     """Text of every page; ``cleanup="v2"`` also removes layout text (see ``pdf_cleanup``).
 
     ``max_seconds`` bounds the time spent extracting text; it is checked after every page, so
     one pathological page can still take longer, but a file cannot hold a worker page after
-    page.
+    page. OCR (``ocr``) reads the pages without a text layer; it has its own page limit and is
+    not counted against ``max_seconds``.
     """
     if engine == "pdfium":
         with _PDFIUM_LOCK:
@@ -140,20 +169,101 @@ def parse_pdf(
     if cleanup == "v2":
         cleaned = clean_pdf_pages([page.text for page in pages])
         pages = [PageText(page.number, text) for page, text in zip(pages, cleaned, strict=True)]
-    if not any(page.text for page in pages):
-        raise EmptyDocument(
-            "No extractable text was found. Scanned PDFs need OCR, which is not supported."
-        )
     without_text = [
         page.number for page in pages if page.number is not None and not _has_text(page.text)
     ]
+    ocr_pages: list[int] = []
+    note: str | None = None
+    if without_text:
+        read, note = _ocr_pages(data, without_text, ocr or OcrOptions(engine=None))
+        if read:
+            pages = [
+                PageText(page.number, read[page.number]) if page.number in read else page
+                for page in pages
+            ]
+            ocr_pages = sorted(read)
+            without_text = [number for number in without_text if number not in read]
+            total = sum(len(page.text) for page in pages)
+            if total > max_chars:
+                raise DocumentParseError(
+                    f"The document has more than {max_chars} characters of text.",
+                    details={"max_chars": max_chars},
+                )
+    if not any(page.text for page in pages):
+        raise EmptyDocument(f"No extractable text was found. {note}" if note else None)
     return ParsedDocument(
         pages=pages,
         title=title,
         page_count=page_count,
         pages_without_text=without_text,
         footnote_markers=markers,
+        ocr_pages=ocr_pages,
+        ocr_note=note if without_text else None,
     )
+
+
+def _ocr_pages(
+    data: bytes, numbers: list[int], options: OcrOptions
+) -> tuple[dict[int, str], str | None]:
+    """Text read by OCR for the given pages that pass the quality check, and a note on the
+    pages that were not read (None when every page was)."""
+    if options.engine is None:
+        known = {number: options.known[number] for number in numbers if number in options.known}
+        if len(known) == len(numbers):
+            return known, None
+        return known, options.unavailable_reason or (
+            "OCR is off in this installation, so scanned pages are not read."
+        )
+    from groundedai.core.errors import ProviderUnavailable
+    from groundedai.ingestion.ocr import acceptable
+
+    read = {number: options.known[number] for number in numbers if number in options.known}
+    low: list[int] = []
+    attempted = [number for number in numbers if number not in read][: options.max_pages]
+    for number in attempted:
+        image = _render_page(data, number, options.dpi)
+        try:
+            result = options.engine.read(image)
+        except ProviderUnavailable as exc:
+            return read, f"OCR is not available: {exc}"
+        if acceptable(result, options.min_confidence):
+            read[number] = clean_extracted_text(result.text)
+        else:
+            low.append(number)
+            logger.info(
+                "ocr_page_rejected",
+                extra={"page": number, "confidence": round(result.confidence, 3)},
+            )
+    notes = []
+    if low:
+        notes.append(
+            f"OCR could not read {len(low)} page(s) reliably (confidence below "
+            f"{options.min_confidence:.2f} or no text found)"
+        )
+    skipped = len(numbers) - len(read) - len(low)
+    if skipped > 0:
+        notes.append(
+            f"OCR is limited to {options.max_pages} pages per document; "
+            f"{skipped} scanned page(s) were not read"
+        )
+    return read, ("; ".join(notes) + ".") if notes else None
+
+
+def _render_page(data: bytes, number: int, dpi: int) -> Any:
+    """The page as an RGB image array (PDFium renders; OCR runs outside the lock)."""
+    import pypdfium2 as pdfium
+
+    with _PDFIUM_LOCK:
+        document = pdfium.PdfDocument(data)
+        try:
+            page = document[number - 1]
+            try:
+                bitmap = page.render(scale=dpi / 72)
+                return bitmap.to_numpy().copy()
+            finally:
+                page.close()
+        finally:
+            document.close()
 
 
 def _check_page(

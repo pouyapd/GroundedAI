@@ -318,7 +318,14 @@ function DocumentRow({
           {doc.status === "ready" && doc.pages_without_text && doc.pages_without_text.length > 0 ? (
             <div className="small" style={{ color: "var(--warning-ink)" }}>
               Not searched: {pageList(doc.pages_without_text)} {doc.pages_without_text.length === 1 ? "has" : "have"} no
-              text layer (scanned image, figure or blank page); OCR is not supported.
+              text (scanned image that OCR did not read, figure or blank page).
+              {doc.unsearched_reason ? ` ${doc.unsearched_reason}` : ""}
+            </div>
+          ) : null}
+          {doc.status === "ready" && doc.ocr_pages && doc.ocr_pages.length > 0 ? (
+            <div className="small muted">
+              Read by OCR: {pageList(doc.ocr_pages)}. Quotes from {doc.ocr_pages.length === 1 ? "this page" : "these pages"} are
+              marked in answers; check them against the page.
             </div>
           ) : null}
           {doc.status === "failed" && doc.error_message ? (

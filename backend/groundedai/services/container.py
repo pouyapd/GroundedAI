@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from groundedai.core.config import Settings
 from groundedai.generation.providers import GenerationProvider, build_generation_provider
 from groundedai.ingestion.chunking import ChunkingConfig
+from groundedai.ingestion.ocr import ocr_options
 from groundedai.observability.metrics import MetricsRegistry
 from groundedai.persistence.db import create_db_engine, create_session_factory
 from groundedai.persistence.migrate import upgrade_database
@@ -127,9 +128,7 @@ def build_services(
         session_factory=session_factory,
         file_store=file_store,
         embedding_provider=embedding.get,
-        chunking=ChunkingConfig(
-            settings.chunk_size, settings.chunk_overlap, settings.text_cleanup, settings.pdf_engine
-        ),
+        chunking=ChunkingConfig.from_settings(settings),
         limits=IngestionLimits(
             max_upload_bytes=settings.max_upload_bytes,
             max_pdf_pages=settings.max_pdf_pages,
@@ -140,6 +139,7 @@ def build_services(
         expected_embedding_model=(
             embedding_provider.model_id if embedding_provider else embedding_model_id(settings)
         ),
+        ocr=lambda: ocr_options(settings),
     )
     qa = QAService(settings, session_factory, retrieval, generation.get, metrics)
     evaluation = EvaluationService(settings, session_factory, embedding.get, reranker_lazy.get)

@@ -52,8 +52,16 @@ guidance document) the evidence was in the top 5 passages for 68% of questions.
 
 ## Documents
 
-* **No OCR.** Pages without a text layer (scans, figures) are not searched. Since 2026-12 each
-  document lists those pages, and every "not enough evidence" answer names them.
+* **OCR needs the `ocr` extra and a model download.** Scanned pages are read by OCR (RapidOCR
+  with PaddleOCR PP-OCRv5 mobile models on ONNX Runtime) when `pip install -e 'backend[ocr]'` and
+  `groundedai models download ocr-latin` have been run and `GROUNDEDAI_OCR` is `auto` (default).
+  Each page read by OCR must reach a mean recognition confidence of 0.8
+  (`GROUNDEDAI_OCR_MIN_CONFIDENCE`); pages below it, pages beyond `GROUNDEDAI_OCR_MAX_PAGES` (50)
+  and all scanned pages when OCR is off or not installed are not searched. Each document lists
+  them with the reason, and every "not enough evidence" answer names them. Passages from OCR
+  pages are marked "Read by OCR": recognition errors are possible (1.0 to 1.6 % of characters on
+  rendered MDCG pages), so check quotes from them against the page. OCR takes several seconds
+  per page on a laptop CPU. Handwriting, rotated pages and non-Latin scripts are not supported.
 * **No table or image understanding.** Table cells are extracted as running text in pypdf's order.
 * **English-focused.** Text clean-up, word-form matching, the relevance gate's word lists and the
   claim check are written for English. Other languages can be uploaded and searched by words but

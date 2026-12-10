@@ -29,7 +29,7 @@ def test_upgrade_creates_schema_and_matches_models(tmp_path: Path) -> None:
     upgrade_database(url, 384)
     engine = create_db_engine(url)
     try:
-        assert current_revision(engine) == head_revision() == "0004"
+        assert current_revision(engine) == head_revision() == "0005"
         tables = set(inspect(engine).get_table_names())
         assert {"documents", "chunks", "chunks_fts", "query_events", "evaluation_runs"} <= tables
         with engine.connect() as connection:
@@ -63,7 +63,7 @@ def test_upgrade_is_idempotent(tmp_path: Path) -> None:
     upgrade_database(url, 384)
     engine = create_db_engine(url)
     try:
-        assert current_revision(engine) == "0004"
+        assert current_revision(engine) == "0005"
     finally:
         engine.dispose()
 

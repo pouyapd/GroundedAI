@@ -11,6 +11,9 @@ from pathlib import Path
 
 DOCUMENT_ID_RE = re.compile(r"^doc_[0-9a-f]{20}$")
 ALLOWED_EXTENSIONS = frozenset({".pdf", ".txt", ".md"})
+# Text read by OCR from a stored PDF, kept next to it (written by the server, never uploaded).
+OCR_TEXT_EXTENSION = ".ocr.json"
+_STORED_EXTENSIONS = ALLOWED_EXTENSIONS | {OCR_TEXT_EXTENSION}
 
 
 class FileStore:
@@ -20,7 +23,7 @@ class FileStore:
     def _path(self, document_id: str, extension: str) -> Path:
         if not DOCUMENT_ID_RE.fullmatch(document_id):
             raise ValueError("invalid document id")
-        if extension not in ALLOWED_EXTENSIONS:
+        if extension not in _STORED_EXTENSIONS:
             raise ValueError("invalid extension")
         path = (self.root / f"{document_id}{extension}").resolve()
         if path.parent != self.root:  # defence in depth; cannot happen with the checks above
