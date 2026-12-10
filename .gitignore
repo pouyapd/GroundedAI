@@ -75,6 +75,7 @@ evaluation/datasets/groundedai-nist-val-relevance-v1/corpus/
 evaluation/datasets/groundedai-mdr-dev-v1/corpus/
 evaluation/datasets/groundedai-mdr-test-v1/corpus/
 evaluation/datasets/groundedai-regdocs-dev-v2/corpus/
+evaluation/datasets/groundedai-regdocs-dev-v3/corpus/
 evaluation/datasets/groundedai-regdocs-test-v2/corpus/
 experiments/finetune/corpus/
 experiments/finetune/data/

@@ -5,9 +5,10 @@
 
 Each quote is looked up in the text GroundedAI extracts from the document, with both text
 clean-up versions (v1 and v2) and both PDF engines (pdfium and pypdf), using the same matching
-as the evaluation (case, whitespace and bullets ignored). A quote that is missing under any combination, or that starts on another page than
-``evidence_pages`` says, is reported and the exit status is 1. Run it after writing or editing
-questions and before any evaluation run, so a label error is not mistaken for a model error.
+as the evaluation (case, whitespace and bullets ignored). A quote that is missing under any
+combination, or that starts on another page than ``evidence_pages`` says, is reported and the
+exit status is 1. Run it after writing or editing questions and before any evaluation run, so a
+label error is not mistaken for a model error.
 """
 
 from __future__ import annotations
@@ -109,7 +110,8 @@ def main() -> int:
                 print(f"  {problem}")
         else:
             print(
-                f"{root}: ok ({count} questions, every quote found on its page, both clean-ups, both PDF engines)"
+                f"{root}: ok ({count} questions, every quote found on its page, "
+                "both clean-ups, both PDF engines)"
             )
     return 1 if failed else 0
 
