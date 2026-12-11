@@ -72,7 +72,7 @@ def ask(pdfs: dict[str, bytes], questions: list[Any], models: Path) -> dict[str,
         rate_limit_enabled=False,
     )
     rows, documents = [], {}
-    with TestClient(create_app(settings)) as client:
+    with TestClient(create_app(settings), base_url="http://127.0.0.1") as client:
         for key, data in pdfs.items():
             sent = client.post(
                 "/api/v1/documents", files={"file": (f"{key}.pdf", data, "application/pdf")}
