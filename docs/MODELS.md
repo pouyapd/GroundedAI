@@ -1,8 +1,49 @@
 # Models
 
-GroundedAI works without any model (hashing embedder + extractive demo generator). The models
-below are optional. None is downloaded automatically: use `scripts/download_models.py`
-(Hugging Face models) or `ollama pull` (Ollama models). Licences were taken from the model cards.
+GroundedAI runs in one of two qualities (`GROUNDEDAI_QUALITY`, default `auto`):
+
+* **light**: no model. Words are matched (BM25 and a hashing embedder) and the extractive
+  generator picks sentences. Little memory; this is what the free cloud instance runs.
+* **full**: three small local models run in the server process with ONNX Runtime, on the CPU.
+  `auto` switches to full as soon as they are in `GROUNDEDAI_MODELS_DIR` (default
+  `<data_dir>/models`).
+
+## Full quality: the local models
+
+| Name in settings | Role | Download | Licence |
+|---|---|---|---|
+| `BAAI/bge-small-en-v1.5` | search by meaning (384-dimensional vectors) | 133 MB + tokenizer | MIT |
+| `cross-encoder/ms-marco-MiniLM-L-6-v2` | reranking passages, and scoring which sentence answers the question | 91 MB + tokenizer | Apache-2.0 (trained on MS MARCO; check its data terms before commercial use) |
+| `ocr-latin` | OCR of scanned pages (RapidOCR, PP-OCRv5 mobile detection and Latin recognition) | 13 MB | Apache-2.0 |
+| `ocr-en` | OCR, English-only recognition (optional, `GROUNDEDAI_OCR_MODEL=ocr-en`) | 8 MB | Apache-2.0 |
+
+```bash
+pip install --no-deps -r backend/requirements/prod.txt   # includes ONNX Runtime and RapidOCR
+groundedai models download        # all of the above, about 250 MB, once
+groundedai models status          # what is there, and which quality is in use
+groundedai reindex                # documents indexed before need vectors of the new model
+```
+
+Docker Compose: `docker compose exec api groundedai models download`, then
+`docker compose restart api` (the models are kept in the `appdata` volume).
+
+Every file is pinned to a repository revision and a SHA-256 hash
+(`backend/groundedai/models/registry.py`); a changed file is refused, not loaded. Files come from
+Hugging Face, the OCR models from ModelScope. After the download nothing is fetched again and no
+document text leaves the machine; ONNX Runtime's usage reporting is switched off
+([PRIVACY.md](PRIVACY.md)).
+
+Measured on the development laptop (i7-1255U, no GPU, mains power, 2026-12-10): about 0.7 GB
+of process memory with three regulatory PDFs indexed; a question takes 2.6 s (median, 28
+questions, p90 4.7 s). The models are loaded when the server starts, so the first question is
+not slower. OCR takes several seconds per page. Answer quality of both modes:
+[EVIDENCE_QUALITY_2026-12.md](EVIDENCE_QUALITY_2026-12.md).
+
+## Optional: other embedding models and language models
+
+These need the `ml` extra (PyTorch, about 1 GB) or Ollama. None is downloaded automatically: use
+`scripts/download_models.py` (Hugging Face models) or `ollama pull` (Ollama models). Licences were
+taken from the model cards.
 
 | Model | Role | Size on disk | Licence | Notes |
 |---|---|---|---|---|

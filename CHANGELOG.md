@@ -2,6 +2,41 @@
 
 ## Unreleased
 
+### Evidence quality and product round (2026-12-08 to 2026-12-11)
+
+Branch `upgrade/evidence-quality-2026-12`; report: `docs/EVIDENCE_QUALITY_2026-12.md`.
+
+- **Full quality:** with three small local models (`groundedai models download`, about 250 MB,
+  pinned by SHA-256) the server searches by meaning (bge-small, ONNX Runtime), reranks and scores
+  answer sentences with a cross-encoder, searches each part of a multi-part question, keeps copies
+  of one passage in two editions from crowding out other passages, and completes lists cut by a
+  chunk boundary. `GROUNDEDAI_QUALITY=auto` uses it when the models are there; the light mode is
+  unchanged. regdocs-dev-v2: 0.33 to 0.79 of answerable questions correct, false refusals 0.51
+  to 0.02, recall@5 0.65 to 0.90; every quote still verbatim and on the right page.
+- **Documents:** PDFium text engine; OCR of scanned pages (RapidOCR, PP-OCRv5) marked as OCR
+  in documents and answers; sentence chunk boundaries; numbered lines and sentences that cross a
+  page kept; footnote markers told from figures by type size.
+- **Edition comparison:** a Compare page and `POST /api/v1/documents/compare` list the changed,
+  added and removed sentences of two editions with the page in each, point out changed figures,
+  units, signs, limits, conditions, obligation words, classes and references, count moved text,
+  and separate running headers, page numbers, cover labels, footnote numbers and abbreviations.
+  Export as CSV or Markdown. Dev pair: 35 of 35 changes the revision lists itself found on the
+  right page.
+- **Answers:** questions to a whole workspace; quoted answers shown as quotes, list items with
+  their heading; article, rule and footnote numbers no longer reported as disagreeing values;
+  refusals say why; answer list kept in the browser tab (optionally on the device); evidence
+  record export (Markdown, JSON).
+- **Security and reliability:** cross-site writes and DNS-rebinding hosts refused; URL
+  credentials hidden; two uploads of one file at the same moment no longer fail with a server
+  error; `scripts/attack_check.py` runs 32 attacks against a live server (all stopped); ONNX
+  Runtime's usage reporting to Microsoft switched off.
+- **Dependencies:** the locks now include ONNX Runtime, tokenizers, pypdfium2 and the OCR
+  packages (the production image could not start full quality before), with the headless OpenCV
+  build; installed with `--no-deps`.
+- **Evaluation:** development sets regdocs-dev-v3 and -v4 (reworded, multi-part, workspace-wide
+  and unanswerable questions), `scripts/eval_editions.py`, `scripts/eval_scanned.py`, and a
+  regression gate for the full pipeline (`evaluation/gates/full-development.json`).
+
 ### Hardening round (2026-12-07)
 
 Branch `upgrade/hardening-2026-12`; report: `docs/HARDENING_REPORT_2026-12.md`.

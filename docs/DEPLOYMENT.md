@@ -50,6 +50,22 @@ docker compose logs -f api
   `--build-arg INSTALL_ML=true`) adds sentence-transformers with CPU-only PyTorch (about
   1 GB more).
 
+**Full quality in Compose** (search by meaning, answer scoring, OCR). The image contains ONNX
+Runtime and RapidOCR but no model files. Download them once into the `appdata` volume and
+restart:
+
+```bash
+docker compose exec api groundedai models download     # about 250 MB, from Hugging Face and ModelScope
+docker compose restart api
+curl -s http://127.0.0.1:8000/api/v1/system/status     # "quality":"full"
+```
+
+Then re-index documents uploaded before (Documents page, or
+`docker compose exec api groundedai reindex`). Checked on 2026-12-10 with an image built from
+this branch: PostgreSQL 16 with pgvector 0.8.7, the download (18 s), the restart, two MDCG PDFs
+and a scanned copy of three pages read by OCR, questions with quoted pages, an edition
+comparison, and the same answers after another restart. The API container used 0.56 GB.
+
 Optional local LLM with Ollama in Compose:
 
 ```bash
