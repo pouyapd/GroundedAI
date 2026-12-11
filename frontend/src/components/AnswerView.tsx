@@ -164,6 +164,9 @@ export function AnswerView({
         {askedWith ? (
           <span>
             {MODE_NAMES[askedWith.mode]} retrieval · {response.sources.length} {response.sources.length === 1 ? "passage" : "passages"} used
+            {response.sources.length > askedWith.topK
+              ? ` (${response.sources.length - askedWith.topK} of them the same text in another edition, listed in addition)`
+              : ""}
           </span>
         ) : null}
         {response.provider.is_llm ? (

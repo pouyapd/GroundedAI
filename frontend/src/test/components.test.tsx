@@ -109,6 +109,13 @@ describe("AnswerView", () => {
     expect(screen.getByText("Lexical (BM25) retrieval · 2 passages used")).toBeInTheDocument();
   });
 
+  it("says when passages beyond the setting are copies from another edition", () => {
+    render(<AnswerView response={ANSWER} askedWith={{ mode: "hybrid", topK: 1 }} />);
+    expect(
+      screen.getByText(/2 passages used \(1 of them the same text in another edition, listed in addition\)/),
+    ).toBeInTheDocument();
+  });
+
   it("expands the full passage on demand", async () => {
     render(<AnswerView response={ANSWER} />);
     await userEvent.click(screen.getAllByRole("button", { name: "Show full passage" })[0]!);
