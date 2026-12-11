@@ -1,0 +1,517 @@
+{
+  "description": "Regression gate for the full-quality pipeline (the local models of `groundedai models download`) on the development and validation sets. Needs the models; pass their folder with GROUNDEDAI_MODELS_DIR. The light pipeline has its own gate, regression.json. Limits: rule in scripts/eval_gate.py (derive_limits). Held-out test sets are never in this file.",
+  "settings": {
+    "generator": "extractive",
+    "set": {
+      "quality": "full"
+    }
+  },
+  "sets": {
+    "regdocs-dev-v4": {
+      "dataset": "evaluation/datasets/groundedai-regdocs-dev-v4",
+      "offline": false,
+      "limits": [
+        {
+          "metric": "abstention.recall",
+          "min": 0.8333,
+          "measured": 0.8333
+        },
+        {
+          "metric": "quotes.verbatim_share",
+          "min": 1.0,
+          "measured": 1.0
+        },
+        {
+          "metric": "quotes.page_correct_share",
+          "min": 1.0,
+          "measured": 1.0
+        },
+        {
+          "metric": "citations.answers_with_invalid_labels",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "false_conflict_reports",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "answers.errors",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "answers.invalid_output",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "answers.correct.mean",
+          "min": 0.7272,
+          "measured": 0.7727
+        },
+        {
+          "metric": "answers.false_refusals",
+          "max": 3.0,
+          "measured": 2.0
+        },
+        {
+          "metric": "retrieval.recall@5.mean",
+          "min": 0.8409,
+          "measured": 0.8864
+        }
+      ],
+      "fetch": "python scripts/fetch_regulatory_corpus.py",
+      "measured": {
+        "commit": "2f2263e02fb7",
+        "uncommitted_changes": true,
+        "date": "2026-12-11",
+        "reason": "First limits of the full-quality pipeline"
+      }
+    },
+    "regdocs-dev-v2": {
+      "dataset": "evaluation/datasets/groundedai-regdocs-dev-v2",
+      "offline": false,
+      "limits": [
+        {
+          "metric": "abstention.recall",
+          "min": 1.0,
+          "measured": 1.0
+        },
+        {
+          "metric": "quotes.verbatim_share",
+          "min": 1.0,
+          "measured": 1.0
+        },
+        {
+          "metric": "quotes.page_correct_share",
+          "min": 1.0,
+          "measured": 1.0
+        },
+        {
+          "metric": "citations.answers_with_invalid_labels",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "false_conflict_reports",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "answers.errors",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "answers.invalid_output",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "answers.correct.mean",
+          "min": 0.7674,
+          "measured": 0.7907
+        },
+        {
+          "metric": "answers.false_refusals",
+          "max": 2.0,
+          "measured": 1.0
+        },
+        {
+          "metric": "retrieval.recall@5.mean",
+          "min": 0.8833,
+          "measured": 0.9033
+        }
+      ],
+      "fetch": "python scripts/fetch_regulatory_corpus.py",
+      "measured": {
+        "commit": "8fca4e6bf566",
+        "uncommitted_changes": true,
+        "date": "2026-12-11",
+        "reason": "First limits of the full-quality pipeline"
+      }
+    },
+    "regdocs-dev-v3": {
+      "dataset": "evaluation/datasets/groundedai-regdocs-dev-v3",
+      "offline": false,
+      "limits": [
+        {
+          "metric": "abstention.recall",
+          "min": 0.75,
+          "measured": 0.75
+        },
+        {
+          "metric": "quotes.verbatim_share",
+          "min": 1.0,
+          "measured": 1.0
+        },
+        {
+          "metric": "quotes.page_correct_share",
+          "min": 1.0,
+          "measured": 1.0
+        },
+        {
+          "metric": "citations.answers_with_invalid_labels",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "false_conflict_reports",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "answers.errors",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "answers.invalid_output",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "answers.correct.mean",
+          "min": 0.7692,
+          "measured": 0.8077
+        },
+        {
+          "metric": "answers.false_refusals",
+          "max": 2.0,
+          "measured": 1.0
+        },
+        {
+          "metric": "retrieval.recall@5.mean",
+          "min": 0.9423,
+          "measured": 0.9808
+        }
+      ],
+      "fetch": "python scripts/fetch_regulatory_corpus.py",
+      "measured": {
+        "commit": "8fca4e6bf566",
+        "uncommitted_changes": true,
+        "date": "2026-12-11",
+        "reason": "First limits of the full-quality pipeline"
+      }
+    },
+    "mdr-dev-v1": {
+      "dataset": "evaluation/datasets/groundedai-mdr-dev-v1",
+      "offline": false,
+      "limits": [
+        {
+          "metric": "abstention.recall",
+          "min": 1.0,
+          "measured": 1.0
+        },
+        {
+          "metric": "quotes.verbatim_share",
+          "min": 1.0,
+          "measured": 1.0
+        },
+        {
+          "metric": "quotes.page_correct_share",
+          "min": 1.0,
+          "measured": 1.0
+        },
+        {
+          "metric": "citations.answers_with_invalid_labels",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "false_conflict_reports",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "answers.errors",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "answers.invalid_output",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "answers.correct.mean",
+          "min": 0.75,
+          "measured": 0.8
+        },
+        {
+          "metric": "answers.false_refusals",
+          "max": 1.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "retrieval.recall@5.mean",
+          "min": 0.85,
+          "measured": 0.9
+        }
+      ],
+      "fetch": "python scripts/fetch_regulatory_corpus.py",
+      "measured": {
+        "commit": "8fca4e6bf566",
+        "uncommitted_changes": true,
+        "date": "2026-12-11",
+        "reason": "First limits of the full-quality pipeline"
+      }
+    },
+    "nist-val-v1": {
+      "dataset": "evaluation/datasets/groundedai-nist-val-v1",
+      "offline": false,
+      "limits": [
+        {
+          "metric": "abstention.recall",
+          "min": 0.6667,
+          "measured": 0.6667
+        },
+        {
+          "metric": "quotes.verbatim_share",
+          "min": 1.0,
+          "measured": 1.0
+        },
+        {
+          "metric": "quotes.page_correct_share",
+          "min": 1.0,
+          "measured": 1.0
+        },
+        {
+          "metric": "citations.answers_with_invalid_labels",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "false_conflict_reports",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "answers.errors",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "answers.invalid_output",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "answers.correct.mean",
+          "min": 0.6666,
+          "measured": 0.7333
+        },
+        {
+          "metric": "answers.false_refusals",
+          "max": 1.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "retrieval.recall@5.mean",
+          "min": 0.8666,
+          "measured": 0.9333
+        }
+      ],
+      "fetch": "python scripts/fetch_nist_corpus.py",
+      "measured": {
+        "commit": "8fca4e6bf566",
+        "uncommitted_changes": true,
+        "date": "2026-12-11",
+        "reason": "First limits of the full-quality pipeline"
+      }
+    },
+    "dev-v1": {
+      "dataset": "evaluation/datasets/groundedai-dev-v1",
+      "offline": true,
+      "limits": [
+        {
+          "metric": "abstention.recall",
+          "min": 1.0,
+          "measured": 1.0
+        },
+        {
+          "metric": "quotes.verbatim_share",
+          "min": 1.0,
+          "measured": 1.0
+        },
+        {
+          "metric": "citations.answers_with_invalid_labels",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "false_conflict_reports",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "answers.errors",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "answers.invalid_output",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "answers.correct.mean",
+          "min": 0.8235,
+          "measured": 0.8824
+        },
+        {
+          "metric": "answers.false_refusals",
+          "max": 2.0,
+          "measured": 1.0
+        },
+        {
+          "metric": "retrieval.recall@5.mean",
+          "min": 0.9473,
+          "measured": 1.0
+        },
+        {
+          "metric": "conflicts.reported_by_application",
+          "min": 0.0,
+          "measured": 1.0
+        }
+      ],
+      "measured": {
+        "commit": "8fca4e6bf566",
+        "uncommitted_changes": true,
+        "date": "2026-12-11",
+        "reason": "First limits of the full-quality pipeline"
+      }
+    },
+    "synthetic-v1": {
+      "dataset": "evaluation/datasets/groundedai-synthetic-v1",
+      "offline": true,
+      "limits": [
+        {
+          "metric": "abstention.recall",
+          "min": 0.9,
+          "measured": 0.9
+        },
+        {
+          "metric": "quotes.verbatim_share",
+          "min": 1.0,
+          "measured": 1.0
+        },
+        {
+          "metric": "quotes.page_correct_share",
+          "min": 1.0,
+          "measured": 1.0
+        },
+        {
+          "metric": "citations.answers_with_invalid_labels",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "false_conflict_reports",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "answers.errors",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "answers.invalid_output",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "answers.correct.mean",
+          "min": 0.8536,
+          "measured": 0.878
+        },
+        {
+          "metric": "answers.false_refusals",
+          "max": 3.0,
+          "measured": 2.0
+        },
+        {
+          "metric": "retrieval.recall@5.mean",
+          "min": 0.9767,
+          "measured": 1.0
+        }
+      ],
+      "measured": {
+        "commit": "8fca4e6bf566",
+        "uncommitted_changes": true,
+        "date": "2026-12-11",
+        "reason": "First limits of the full-quality pipeline"
+      }
+    },
+    "versions-v1": {
+      "dataset": "evaluation/datasets/groundedai-versions-v1",
+      "offline": true,
+      "limits": [
+        {
+          "metric": "abstention.recall",
+          "min": 1.0,
+          "measured": 1.0
+        },
+        {
+          "metric": "quotes.verbatim_share",
+          "min": 1.0,
+          "measured": 1.0
+        },
+        {
+          "metric": "quotes.page_correct_share",
+          "min": 1.0,
+          "measured": 1.0
+        },
+        {
+          "metric": "citations.answers_with_invalid_labels",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "false_conflict_reports",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "answers.errors",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "answers.invalid_output",
+          "max": 0.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "answers.correct.mean",
+          "min": 0.9583,
+          "measured": 1.0
+        },
+        {
+          "metric": "answers.false_refusals",
+          "max": 1.0,
+          "measured": 0.0
+        },
+        {
+          "metric": "retrieval.recall@5.mean",
+          "min": 0.9761,
+          "measured": 1.0
+        },
+        {
+          "metric": "conflicts.reported_by_application",
+          "min": 15.0,
+          "measured": 16.0
+        }
+      ],
+      "measured": {
+        "commit": "8fca4e6bf566",
+        "uncommitted_changes": true,
+        "date": "2026-12-11",
+        "reason": "First limits of the full-quality pipeline"
+      }
+    }
+  }
+}
