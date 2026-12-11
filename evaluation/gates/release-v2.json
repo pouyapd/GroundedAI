@@ -1,9 +1,11 @@
 {
   "description": "Release gate for the regulatory-documents v2 evaluation, pre-registered on 2026-12-07 before the test questions existed (evaluation/PREREGISTRATION_V2.md). The limits are fixed. The settings are fixed in a separate commit before the single test run; until then 'frozen' is false and this gate must not be run on the test set. T10 and T11 (edition comparison) are checked from the edition-comparison report.",
-  "frozen": false,
+  "frozen": true,
   "settings": {
     "generator": "extractive",
-    "set": {}
+    "set": {
+      "quality": "full"
+    }
   },
   "sets": {
     "regdocs-test-v2": {
@@ -63,5 +65,6 @@
         }
       ]
     }
-  }
+  },
+  "frozen_note": "Frozen on 2026-12-11 before the single test run. Settings: the extractive generator and quality=full (the local models of `groundedai models download`; pass their folder with GROUNDEDAI_MODELS_DIR); every other setting at the application's default. These are the settings the development work chose. T10 and T11: python scripts/eval_editions.py evaluation/datasets/groundedai-regdocs-test-v2 at the same commit."
 }
