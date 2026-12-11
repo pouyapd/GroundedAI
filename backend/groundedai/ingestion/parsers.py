@@ -29,7 +29,7 @@ from typing import TYPE_CHECKING, Any, Literal
 
 from groundedai.core.errors import DocumentParseError, EmptyDocument, GroundedAIError
 from groundedai.core.text import clean_extracted_text
-from groundedai.ingestion.pdf_cleanup import TextCleanup, clean_pdf_pages
+from groundedai.ingestion.pdf_cleanup import TextCleanup, clean_ocr_pages, clean_pdf_pages
 
 if TYPE_CHECKING:
     from groundedai.ingestion.ocr import OcrEngine
@@ -166,8 +166,9 @@ def parse_pdf(
     else:
         pages, title, page_count = _pypdf_pages(data, max_pages, max_chars, max_seconds, clock)
         markers = 0
+    raw = [page.text for page in pages]
     if cleanup == "v2":
-        cleaned = clean_pdf_pages([page.text for page in pages])
+        cleaned = clean_pdf_pages(raw)
         pages = [PageText(page.number, text) for page, text in zip(pages, cleaned, strict=True)]
     without_text = [
         page.number for page in pages if page.number is not None and not _has_text(page.text)
@@ -177,6 +178,8 @@ def parse_pdf(
     if without_text:
         read, note = _ocr_pages(data, without_text, ocr or OcrOptions(engine=None))
         if read:
+            if cleanup == "v2":
+                read = clean_ocr_pages(raw, [page.number for page in pages], read)
             pages = [
                 PageText(page.number, read[page.number]) if page.number in read else page
                 for page in pages

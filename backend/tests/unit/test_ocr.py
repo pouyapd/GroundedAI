@@ -115,3 +115,52 @@ def test_acceptable_needs_confidence_and_some_letters() -> None:
     assert acceptable(OcrResult("Records are kept for ten years.", 0.9, 1), 0.8)
     assert not acceptable(OcrResult("Records are kept for ten years.", 0.7, 1), 0.8)
     assert not acceptable(OcrResult("— .. —", 0.99, 1), 0.8)
+
+
+BODIES = (
+    "Widgets placed on the market carry a label.",
+    "The manufacturer keeps records for ten years.",
+    "Serious incidents are reported within 15 days.",
+    "Software updates are validated before release.",
+    "Annex I lists the classification rules.",
+)
+
+
+class PagedOcr:
+    """A scanner's pages: the same running header, a body and the printed page number."""
+
+    name = "paged-ocr"
+
+    def __init__(self) -> None:
+        self.page = 0
+
+    def read(self, image: np.ndarray) -> OcrResult:
+        self.page += 1
+        text = f"MDCG 2099-1 rev.1\n{BODIES[self.page - 1]}\n{self.page}"
+        return OcrResult(text, 0.97, 3)
+
+
+def test_running_headers_and_page_numbers_of_scanned_pages_are_removed() -> None:
+    # Found with scripts/eval_scanned.py: the clean-up ran before OCR, so the running header
+    # of every scanned page was glued to the first sentence of the page and quoted in answers
+    # ("MDCG 2019-16 rev.1 be kept to a minimum ...").
+    scanned = make_pdf(["", "", "", "", ""])
+    parsed = parse_pdf(
+        scanned, max_pages=50, max_chars=100_000, cleanup="v2", ocr=OcrOptions(PagedOcr())
+    )
+    assert parsed.ocr_pages == [1, 2, 3, 4, 5]
+    for number, page in enumerate(parsed.pages, start=1):
+        assert page.text == BODIES[number - 1]
+
+
+def test_cleaning_scanned_pages_leaves_the_text_pages_as_they_were() -> None:
+    engine = FakeOcr("Validation\nEach load type is validated before use.")
+    with_ocr = parse_pdf(
+        PARTLY_SCANNED, max_pages=50, max_chars=100_000, cleanup="v2", ocr=OcrOptions(engine)
+    )
+    without = parse_pdf(
+        PARTLY_SCANNED, max_pages=50, max_chars=100_000, cleanup="v2", ocr=OcrOptions(None)
+    )
+    assert with_ocr.ocr_pages == [2, 3]
+    assert [with_ocr.pages[i].text for i in (0, 3)] == [without.pages[i].text for i in (0, 3)]
+    assert "Each load type is validated before use." in with_ocr.pages[1].text

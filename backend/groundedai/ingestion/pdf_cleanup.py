@@ -28,7 +28,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import Literal
 
 TextCleanup = Literal["v1", "v2"]
@@ -154,3 +154,24 @@ def clean_pdf_pages(pages: Sequence[str]) -> list[str]:
         join_hyphenated_lines(strip_edge_lines(page, repeated, position, offsets))
         for position, page in enumerate(expanded, start=1)
     ]
+
+
+def clean_ocr_pages(
+    raw_pages: Sequence[str], numbers: Sequence[int | None], read: Mapping[int, str]
+) -> dict[int, str]:
+    """The v2 clean-up of pages read by OCR, which have no text when ``clean_pdf_pages`` runs.
+
+    Running headers, footers and page numbers are found on all pages together: the extracted
+    text of the other pages and the OCR text of these. Only the OCR pages are changed, so the
+    text of the other pages is the same as without OCR."""
+    combined = [
+        expand_ligatures(read[number]) if number is not None and number in read else text
+        for number, text in zip(numbers, raw_pages, strict=True)
+    ]
+    repeated = repeated_edge_lines(combined)
+    offsets = page_number_offsets(combined)
+    return {
+        number: join_hyphenated_lines(strip_edge_lines(text, repeated, position, offsets))
+        for position, (number, text) in enumerate(zip(numbers, combined, strict=True), start=1)
+        if number is not None and number in read
+    }
