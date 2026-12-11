@@ -309,3 +309,23 @@ def test_a_term_written_as_its_abbreviation_is_listed_apart_unless_more_changed(
     assert sorted(change.kind for change in result.changes) == ["abbreviation", "modified"]
     changed = next(change for change in result.changes if change.kind == "modified")
     assert "figures: 12 -> 6" in changed.signals
+
+
+def test_a_cover_line_that_gains_the_document_number_is_an_edition_label() -> None:
+    # Found in the browser on MDCG 2019-11: the cover line "... IVDR October 2019" became
+    # "1 MDCG 2019-11 Rev.1 Guidance ... IVDR" and led the "Check first" list as "figures:
+    # 2019 -> 1". Its new words are all on the earlier edition's title page.
+    title = "Guidance on Qualification and Classification of Software"
+    old = [(1, f"MDCG 2019-11\n{title} October 2019"), (3, "Software is a device.")]
+    new = [(1, f"1 MDCG 2019-11 Rev.1 {title}"), (3, "Software is a device.")]
+    result = compare(old, new)
+    assert result.changes == ()
+    assert result.edition_labels >= 1
+
+
+def test_a_changed_title_on_the_cover_is_still_a_change() -> None:
+    old = [(1, "Guidance on widgets. March 2099."), (3, "Widgets are devices.")]
+    new = [(1, "Guidance on gadgets. June 2101 rev.1"), (3, "Widgets are devices.")]
+    changes = compare(old, new).changes
+    assert len(changes) == 1
+    assert "gadgets" in (changes[0].new_text or "")

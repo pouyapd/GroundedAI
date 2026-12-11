@@ -298,16 +298,31 @@ def _names_an_edition(words: Iterable[str]) -> bool:
     return any(word in LABEL_WORDS or _YEAR_RE.match(word) for word in words)
 
 
-def _label_only(old: Sentence, new: Sentence) -> bool:
+def _label_only(
+    old: Sentence,
+    new: Sentence,
+    old_cover: frozenset[str] = frozenset(),
+    new_cover: frozenset[str] = frozenset(),
+) -> bool:
     """The two wordings differ only in an edition label on the cover ("March 2019" -> "June
-    2020 rev.1"). A change of figures in the body ("15 days" -> "10 days") is never a label."""
+    2020 rev.1"). A change of figures in the body ("15 days" -> "10 days") is never a label.
+
+    A word that only one wording has may also be one the other edition prints on its title page
+    (the cover line "Guidance ... October 2019" becoming "MDCG 2019-11 Rev.1 Guidance ..."); a
+    word found on neither title page, such as a changed subject, is content."""
     if not (_on_cover(old) and _on_cover(new)):
         return False
     old_words, new_words = Counter(old.words), Counter(new.words)
-    differ = (old_words - new_words) + (new_words - old_words)
+    gone, came = old_words - new_words, new_words - old_words
+    differ = gone + came
+
+    def label(word: str, other_cover: frozenset[str]) -> bool:
+        return word.isdigit() or word in LABEL_WORDS or word in other_cover
+
     return (
         bool(differ)
-        and all(word.isdigit() or word in LABEL_WORDS for word in differ)
+        and all(label(word, new_cover) for word in gone)
+        and all(label(word, old_cover) for word in came)
         and _names_an_edition(differ)
     )
 
@@ -674,7 +689,7 @@ def compare(old_pages: Sequence[Page], new_pages: Sequence[Page]) -> Comparison:
         if still_there(a, old_text, new_text) and still_there(b, new_text, old_text):
             moved += 1  # the same words, cut into sentences differently
             continue
-        if _label_only(a, b):
+        if _label_only(a, b, old_cover, new_cover):
             labels += 1
             continue
         kind: ChangeKind = "modified"
