@@ -178,3 +178,40 @@ accounts or single sign-on, per-document permissions, key rotation without a res
 log of reads, encryption at rest, retention and deletion policies, and an external security
 review. None of these exist. The browser demo and a local installation on the user's own machine
 do not need them.
+
+## Evidence-quality round (2026-12-08 to 2026-12-12, branch `upgrade/evidence-quality-2026-12`)
+
+Each item was reproduced against a running server before it was fixed, and has a regression
+test.
+
+* **Cross-site writes and DNS rebinding.** Without an API key a local server accepted requests
+  from any web page the user opened (a form posting to `127.0.0.1`) and from host names that
+  resolve to it. Writes from another origin and requests with an unknown `Host` are now refused
+  (`GROUNDEDAI_TRUSTED_HOSTS` names extra host names). Database URLs in logs and the status show
+  no password.
+* **Two uploads of one file at the same moment** shared a temporary file name and failed with a
+  server error; one now gets 202, the others 409. Partial files left by a crash are removed at
+  start-up.
+* **Usage reporting of ONNX Runtime.** The official package reports usage events to Microsoft by
+  default; in the Docker image, loading a model opened a connection to a Microsoft address.
+  GroundedAI now switches this off before the runtime is loaded (and huggingface_hub and
+  LangSmith tracing with it); measured again in the image: no outside connection. Installations
+  that ran full quality before this change may have sent such events (not document text).
+* **Dependencies.** The production lock lacked ONNX Runtime, tokenizers and pypdfium2, so an
+  image built from it could not run full quality; the locks are complete now and installed with
+  `--no-deps`. orjson 3.13.0 (four advisories without a fixed release, PYSEC-2026-4403 to -4406)
+  is left out: only langsmith asks for it and falls back to the standard library. pip-audit on
+  the prod and dev locks: no known vulnerabilities (2026-12-12); `npm audit`: 0.
+* **Model files** are pinned to a revision and a SHA-256 hash; a changed file is refused.
+
+`python scripts/attack_check.py` starts two servers of its own (one without a key, one with two
+workspaces) and carries out 32 attacks over HTTP: reading, changing or learning about another
+workspace's documents through every route, operator functions with a member key, requests from
+another web site, DNS rebinding, hostile uploads (programs named .pdf, cut and random PDFs,
+deeply nested PDF objects, path names in file names, oversized and chunked bodies), SQL and
+search syntax in questions, key guessing, foreign scripts and framing, paths outside the
+served folders, a race on one file, and reading a deleted document. Result on 2026-12-10: 32
+of 32 stopped.
+
+Still open, as before: user accounts or single sign-on, per-document permissions, key rotation
+without a restart, an audit log of reads, encryption at rest, and an external review.
