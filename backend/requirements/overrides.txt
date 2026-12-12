@@ -1,3 +1,7 @@
 # rapidocr asks for opencv-python, which needs X11 libraries that a server image does not have.
 # The headless build has the same Python module.
 opencv-python; python_version < '0'
+# langsmith (through langchain-core) asks for orjson, which has unfixed advisories in 3.13.0
+# (PYSEC-2026-4403 to -4406, December 2026). langsmith uses the standard json module without it,
+# and GroundedAI does not import it. Remove this line when a fixed orjson is released.
+orjson; python_version < '0'

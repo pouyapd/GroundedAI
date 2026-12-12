@@ -142,8 +142,6 @@ opencv-python-headless==5.1.0.95
     #   rapidocr
 opentelemetry-api==1.45.2
     # via fastapi
-orjson==3.13.0 ; platform_python_implementation != 'PyPy'
-    # via langsmith
 packageurl-python==0.17.6
     # via cyclonedx-python-lib
 packaging==26.3
