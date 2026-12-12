@@ -446,6 +446,14 @@ cp .env.example .env               # optional: every setting has a safe default
 groundedai serve                   # API on http://127.0.0.1:8000, OpenAPI docs at /docs
 ```
 
+**Full quality** (search by meaning, answer scoring, OCR of scanned pages): download the three
+local models once, about 250 MB, then restart the server. Nothing is downloaded after that.
+
+```bash
+groundedai models download
+groundedai models status           # ends with "quality in use: full (GROUNDEDAI_QUALITY=auto)"
+```
+
 In a second terminal: `cd frontend && npm ci && npm run dev`, then open http://localhost:5173.
 The SQLite database in `./data` is created and migrated at startup.
 
@@ -469,7 +477,8 @@ If Ollama or the model is missing, questions return `503 model_unavailable` with
 Optional semantic embeddings: [docs/MODELS.md](docs/MODELS.md). Docker Compose (PostgreSQL +
 pgvector): [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Common problems:
 [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
-The Compose stack was last run end to end locally on 2026-10-13; CI builds and smoke-tests the
+The Compose stack (PostgreSQL + pgvector, full quality after `docker compose exec api groundedai
+models download`) was last run end to end locally on 2026-12-10; CI builds and smoke-tests the
 image and validates the Compose file on every pull request.
 
 ### Configuration
@@ -478,16 +487,18 @@ All settings use the `GROUNDEDAI_` prefix ([`.env.example`](.env.example) lists 
 
 | Setting | Default | Options |
 |---|---|---|
+| `QUALITY` | `auto` (full once the local models are downloaded) | `full`, `light` ([MODELS.md](docs/MODELS.md)) |
 | `GENERATION_PROVIDER` | `extractive-demo` | `ollama`, `huggingface-local` |
 | `EXTRACTIVE_MATCHING` | `prefix` (also other forms of a question word) | `exact` |
 | `OLLAMA_MODEL`, `OLLAMA_BASE_URL` | `qwen2.5:1.5b`, `http://localhost:11434` | any pulled model; a local or remote Ollama |
-| `EMBEDDING_PROVIDER` | `hashing` (word overlap, no model) | `sentence-transformers`, `ollama` |
+| `EMBEDDING_PROVIDER` | `hashing` (light), `onnx` (full) | `sentence-transformers`, `ollama` |
 | `TEXT_CLEANUP` | `v2` (ligatures, line-break hyphens, running headers and page numbers) | `v1`: text as extracted (re-ingest after changing it) |
-| `RETRIEVAL_MODE`, `TOP_K` | `hybrid`, `5` | `lexical`, `dense`; 1 to 50 |
+| `RETRIEVAL_MODE`, `TOP_K` | `hybrid`; `5` (light), `8` (full) | `lexical`, `dense`; 1 to 50 |
+| `OCR`, `OCR_MAX_PAGES` | `auto` (full quality only), `50` | `off`; any limit |
 | `CLAIM_CHECK` | `claims-v1` | `claims-v2` |
-| `CONFLICT_CHECK` | `disagreement-v1` | `disagreement-v2`, `figures-v1` |
+| `CONFLICT_CHECK` | `disagreement-v3` (also compares two editions of one document) | `disagreement-v1`, `disagreement-v2`, `figures-v1` |
 | `UNVERIFIED_ANSWERS` | `label` | `withhold`: return "not enough evidence" when no statement is found |
-| `EXTRACTIVE_RELEVANCE` | `v3` | `v2`, `v1` (earlier relevance gates) |
+| `EXTRACTIVE_RELEVANCE` | `v3` (light), `v5` (full) | `v4`, `v2`, `v1` (earlier relevance gates) |
 | `MAX_PDF_PAGES`, `MAX_UPLOAD_BYTES`, `MAX_PARSE_SECONDS` | `300`, 10 MB, `120` | any limit |
 | `DATABASE_URL` | SQLite in `./data` | a PostgreSQL URL (pgvector) |
 | `API_KEY`, `ENV` | none, `development` | required for `ENV=production`; the operator key |

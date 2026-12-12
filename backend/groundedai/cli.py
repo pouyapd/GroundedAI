@@ -405,6 +405,7 @@ def cmd_models(args: argparse.Namespace) -> int:
             state = "missing" if missing_files(directory, spec) else "ready"
             print(f"{spec.name:45} {spec.kind:14} {state}")
         print(f"models directory: {directory}")
+        print(f"quality in use: {settings.quality_in_use} (GROUNDEDAI_QUALITY={settings.quality})")
         return 0
     names = args.names or list(MODELS)
     unknown = [name for name in names if name not in MODELS]
