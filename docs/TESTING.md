@@ -56,6 +56,25 @@ On Windows, run `npx vitest run` from PowerShell or cmd. Under Git Bash, vitest 
 fails every file with "Vitest failed to find the current suite"; the same tests pass from
 PowerShell and on Linux.
 
+## Evidence-quality round (2026-12-14; branch `upgrade/evidence-quality-2026-12`; development laptop)
+
+Windows 11, Python 3.12.7, Node 24; on battery unless noted.
+
+| Check | Result |
+|---|---|
+| Backend `pytest` | 896 passed, 12 skipped (PostgreSQL tests; the Compose stack was run separately). One run of three had 1 failure that did not repeat in two reruns; most likely the 8-second limit of `test_a_large_comparison_stays_cheap` under load (2.3 s alone) |
+| `ruff format --check`, `ruff check` (backend, scripts) | clean |
+| `mypy` (Windows and `--platform linux`) | no issues in 109 files |
+| Front end: `tsc -b`, `eslint`, `vitest`, `npm run build` | clean; 142 tests passed |
+| `npm audit`; `pip-audit` on the prod and dev locks | 0; no known vulnerabilities |
+| `scripts/attack_check.py` | 32 of 32 attacks stopped |
+| `scripts/e2e_browser.py` (light mode) | 24 of 24 |
+| Browser walkthrough, full quality, by hand (2026-12-11) | upload, question across two editions, page opening, export, answer list after reload, Compare and its exports, 375 px width |
+| Docker Compose with PostgreSQL + pgvector (2026-12-10, mains) | light, `models download`, restart, full; upload, OCR, questions, comparison, restart |
+| `eval_gate.py` light (`regression.json`) | 61 of 61 limits |
+| `eval_gate.py` full (`full-development.json`) | 81 of 81 limits (at `ad1fae0`) |
+| Held-out release gate (`release-v2.json`), one run at `ad1fae0` | 9 of 10 limits; T6 precision not met; T11 not met ([report](EVIDENCE_QUALITY_2026-12.md)) |
+
 ## Hardening round (2026-12-07; branch `upgrade/hardening-2026-12`; development laptop)
 
 Windows 11, Python 3.12.7, Node 24. Not yet run in CI: the branch has not been pushed.
