@@ -1,4 +1,46 @@
-# Release readiness (2026-12-07)
+# Release readiness (2026-12-14)
+
+Assessment of the branch `upgrade/evidence-quality-2026-12`. The round's report is
+[EVIDENCE_QUALITY_2026-12.md](EVIDENCE_QUALITY_2026-12.md); this page keeps the verdict and the
+steps. The assessment of 2026-12-07 (hardening round) follows below it, unchanged.
+
+## Verdict
+
+**Not release-ready.** The release candidate failed two of the eleven thresholds it was
+pre-registered against (`evaluation/PREREGISTRATION_V2.md`), in its single held-out run:
+
+* T6 answer precision 0.60 (26 of 43 shown answers correct; threshold 0.75);
+* T11 edition changes that are not layout noise 0.73 (27 of 37; threshold 0.75).
+
+The other nine were met, among them correctness 0.60, false refusals 2 of 43, unanswerable
+questions refused 8 of 10, recall@5 0.82, every quote verbatim and on the right page, and every
+change the revised document lists found on the right page. It is not production-ready for
+confidential or regulated documents for the reasons below, which are unchanged.
+
+**Ready for:** technical evaluation on public documents, locally (`groundedai serve`) or with
+Docker Compose, in full quality; demonstrations with the browser demo and the cloud API, which
+still run `main` in light mode.
+
+## What would change the verdict
+
+1. Raise precision on development data only (no change may use regdocs-test-v2), keeping the
+   development gates (`evaluation/gates/full-development.json`, `regression.json`) green.
+2. Write a new held-out split as pre-registered in `evaluation/PREREGISTRATION_V3.md`, by
+   someone without access to GroundedAI, and run it once.
+3. For confidential documents in a shared deployment: user accounts or single sign-on,
+   per-document permissions, an audit log of reads, encryption at rest, and an external review.
+
+## Deploying this branch (owner decision)
+
+Nothing was pushed, merged or deployed. If the branch is merged, the free Render instance
+(512 MB) should stay in light mode: full quality needs about 0.7 GB and has not been tried there.
+Leave `GROUNDEDAI_QUALITY` unset or `light` there, and do not run `models download` on it.
+At start-up the container runs migration 0005 (pages read by OCR), and 0003 and 0004 of the
+hardening round, which `main` does not have yet; copy the Neon database first.
+
+---
+
+# Earlier assessment: release readiness (2026-12-07)
 
 Assessment of the branch `upgrade/hardening-2026-12` after the hardening round. The figures come
 from the reports and test runs named below; [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) has the

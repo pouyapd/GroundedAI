@@ -70,12 +70,12 @@ WebLLM, ONNX Runtime Web, pytest, Playwright, Docker, GitHub Actions.
 
 | | |
 |---|---|
-| **Implemented and tested** | upload checks and PDF extraction with pages; hybrid retrieval (BM25 + vectors, RRF); three generators; citation-label check; lexical claim check with exact quotes; optional added-detail flag (off by default); question-relevance check and refusal (extractive); disagreement check across documents and editions; safe bulk re-indexing; per-tenant API keys with document isolation and operator-only endpoints; pages without a text layer named in refusals; browser demo with an optional in-page language model, an optional NLI meaning check and optional storage of documents in the browser; an answer-quality regression gate in CI |
+| **Implemented and tested** | full quality with three local ONNX models (search by meaning, reranking, answer-sentence scoring, OCR of scanned pages); edition comparison of two documents with pages, changed figures and exports; questions to a whole workspace; upload checks and PDF extraction with pages; hybrid retrieval (BM25 + vectors, RRF); three generators; citation-label check; lexical claim check with exact quotes; optional added-detail flag (off by default); question-relevance check and refusal (extractive); disagreement check across documents and editions; safe bulk re-indexing; per-tenant API keys with document isolation and operator-only endpoints; pages without a text layer named in refusals; browser demo with an optional in-page language model, an optional NLI meaning check and optional storage of documents in the browser; an answer-quality regression gate in CI |
 | **Evaluated** | public EU medical-device documents (MDR and MDCG guidance: 24 development and 37 held-out test questions, [results](#eu-medical-device-documents-december-2026)); synthetic sets (development, 56-question evaluation, 30 held-out conflict cases); real NIST PDFs (53 test questions, 108 hand-written test claims, validation and fictional-edition sets), each change compared with the previous defaults ([round 3](docs/RELIABILITY_V3.md), [round 2](docs/RESEARCH_EVALUATION.md)); LoRA fine-tuning of Qwen2.5-1.5B-Instruct on a free Colab T4, base against adapter ([results](#lora-fine-tuning-of-the-answer-model-november-2026)): format and refusals improved, correctness on real PDFs fell, so the adapter is not used |
 | **Deployed** | the browser demo on GitHub Pages ([live](https://pouyapd.github.io/GroundedAI/)); the API on Render's free tier with a free Neon PostgreSQL + pgvector database ([cloud API](#cloud-api)), key-protected, checked end to end on the live URL |
 | **Incomplete** | the meaning check is not part of the server API |
-| **Known weaknesses** | the extractive relevance check refuses many answerable questions worded differently from the document (14 of 33 on the held-out MDR test, 10 of 40 on NIST); 14 of 33 held-out MDR questions answered correctly; real version changes between two NIST editions are still missed (0 of 4); keys per tenant, no user accounts; small, single-author datasets ([all limitations](docs/KNOWN_LIMITATIONS.md)) |
-| **Readiness** | not production-ready for confidential or regulated documents; suitable for demonstrations on public documents and local use ([release readiness](docs/RELEASE_READINESS.md)) |
+| **Known weaknesses** | in full quality, about 4 in 10 answers shown on the held-out regulatory test were wrong (precision 0.60, threshold 0.75): a related sentence or part of a list is quoted; scanned pages lose about a quarter of the correct answers; in light mode many answerable questions are refused; keys per tenant, no user accounts; small datasets ([all limitations](docs/KNOWN_LIMITATIONS.md)) |
+| **Readiness** | the December 2026 release candidate **failed its pre-registered held-out gate** (precision and edition-comparison noise); not production-ready for confidential or regulated documents; suitable for technical evaluation on public documents, locally or in Docker Compose ([report](docs/EVIDENCE_QUALITY_2026-12.md), [release readiness](docs/RELEASE_READINESS.md)) |
 
 ## Live demo
 
@@ -251,7 +251,30 @@ once, with the frozen prompt.
 Full tables and methodology: [docs/EVALUATION.md](docs/EVALUATION.md). Reproduce:
 [docs/EVALUATION.md#reproducing](docs/EVALUATION.md#reproducing).
 
-### EU medical-device documents (December 2026)
+### Full quality on regulatory guidance (December 2026, held-out test)
+
+With the three local models (`groundedai models download`), on public MDCG and MHRA guidance.
+Development: four MDCG documents, 43 answerable and 10 unanswerable questions. Held-out test,
+run once with settings frozen beforehand: MDCG 2019-9 in two editions and the MHRA stand-alone
+software guidance (UK), 60 questions written without access to GroundedAI.
+
+| | Development (regdocs-dev-v2) | Held-out test (regdocs-test-v2) | Threshold |
+|---|---|---|---|
+| Answerable questions answered correctly | 34 of 43 (0.79) | 26 of 43 (0.60) | ≥ 0.60 |
+| Shown answers that are correct | 0.81 | **0.60** | ≥ 0.75, **not met** |
+| Refused although answerable | 1 of 43 | 2 of 43 | ≤ 0.25 |
+| Unanswerable questions refused | 10 of 10 | 8 of 10 | ≥ 0.80 |
+| Evidence among the top 5 passages | 0.90 | 0.82 | ≥ 0.80 |
+| Quotes verbatim / on the page given | 100% / 100% | 100% / 100% | 1.0 / ≥ 0.98 |
+| Edition changes the revision lists, found on the right page | 35 of 35 | 4 of 4 | all |
+| Reported edition changes that are not layout noise | 106 of 107 | **27 of 37 (0.73)** | ≥ 0.75, **not met** |
+
+At the start of the round the light mode answered 0.33 of the development questions correctly
+and refused 0.51. Full quality answers almost everything, so its misses are wrong answers
+rather than refusals: read the quote and its page. Details, intervals and what was not done:
+[docs/EVIDENCE_QUALITY_2026-12.md](docs/EVIDENCE_QUALITY_2026-12.md).
+
+### EU medical-device documents, light mode (December 2026)
 
 Questions on public EU documents, written from the PDF text before any run: 24 for development
 (MDCG 2019-11 Rev.1, MDCG 2020-1) and 37 held out for one test run (Regulation (EU) 2017/745 as
@@ -380,13 +403,18 @@ Full write-up, the hypotheses and every figure:
 - **The disagreement check is pattern-based.** It misses conflicts that need world knowledge,
   can pair statements about different groups when a sentence doesn't name its group, and
   never decides which source is right.
-- **Version changes between real documents are still not detected** (0 of 4 test questions on
-  the 2017 and 2025 versions of one NIST publication), although the version-aware check finds
-  most changes between fictional editions. The causes (retrieval, changed terminology) are in
-  [docs/RELIABILITY_V3.md](docs/RELIABILITY_V3.md#a-version-aware-disagreement).
-- **The relevance check is lexical and strict.** It fixed refusals of unanswerable questions but
-  makes the extractive generator refuse answerable questions whose words the document does not
-  use: 10 of 40 on the NIST test (3 before the check), 14 of 33 on the held-out MDR test.
+- **Full quality answers almost everything, so its misses are wrong answers.** On the held-out
+  regulatory test 26 of 43 answerable questions were answered correctly and 17 of 43 shown
+  answers were wrong or answered an unanswerable question; a related sentence or part of a list
+  is quoted. Read the quote and its page.
+- **The edition comparison lists sentences, not meaning**, and reports some re-cut sentences as
+  added and removed (10 of 37 reported changes on the held-out pair). It found every change the
+  revisions list themselves (35 of 35, 4 of 4). Question-time conflict notes found 0 of 4 real
+  NIST edition changes in light mode
+  ([docs/RELIABILITY_V3.md](docs/RELIABILITY_V3.md#a-version-aware-disagreement)).
+- **In light mode the relevance check is lexical and strict.** It makes the extractive generator
+  refuse answerable questions whose words the document does not use: 10 of 40 on the NIST test,
+  14 of 33 on the held-out MDR test. Full quality replaces it with a scored check.
   Version v3 (December 2026) stopped refusals caused by words such as "whose" or "regarded" on
   the development sets and changed nothing on the NIST test.
 - **The evaluation data is small.** The synthetic sets are lexically easy; the real-PDF set has
@@ -399,10 +427,10 @@ Full write-up, the hypotheses and every figure:
   the format and refused reliably but answered fewer real-document questions correctly (one
   run, one seed, 40 answerable test questions). The meaning check's browser numbers come from
   one laptop.
-- **OCR is optional and checked, not perfect.** Scanned pages are read by OCR (RapidOCR,
-  PP-OCRv5 models, Latin alphabet) only with the `ocr` extra and a downloaded model; OCR text
-  is marked in documents and answers, and pages below the confidence threshold are listed as
-  not searched. Tables and images are not understood. Text processing is English-focused. A quote's page is the page on which it starts.
+- **OCR is checked, not perfect.** Scanned pages are read by OCR (RapidOCR, PP-OCRv5 models,
+  Latin alphabet) in full quality; OCR text is marked in documents and answers, and pages below
+  the confidence threshold are listed as not searched. On scanned copies of two guidance
+  documents 16 of 29 questions were answered correctly, against 22 of 29 on the originals. Tables and images are not understood. Text processing is English-focused. A quote's page is the page on which it starts.
 - **Tenants, not users.** API keys separate tenants' documents; there are no user accounts,
   per-document permissions or read audit log, and nothing is encrypted at rest by the
   application.
@@ -413,13 +441,12 @@ All limitations with their measurements: [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_
 
 Research directions, in order of expected value:
 
-1. **Follow terminology changes between editions.** The version-aware check still misses the
-   real SP 800-63B changes (0 of 4) because the editions use different terms and the right
-   passages are not always retrieved. Next: align statements with a semantic similarity model
-   or a terminology map, chosen on new validation editions so the 4 test questions stay a test.
-2. **A better relevance signal.** The lexical relevance gate helps refusals but costs answerable
-   questions; a question-answer relevance model, chosen on new validation questions, is the next
-   step.
+1. **Answer precision.** Refuse or ask back when the best sentence answers only part of the
+   question (lists, procedures), and require the answer sentence to be about the question's
+   subject; chosen on development data, then measured once on a new held-out split
+   ([PREREGISTRATION_V3.md](evaluation/PREREGISTRATION_V3.md)).
+2. **A new held-out test** with IVDR documents, conflicting sources and a second annotator,
+   written without access to GroundedAI.
 3. **The meaning check on the server.** The NLI check works in the browser; offering it through
    the API (and choosing when it may change an answer's status) needs its own evaluation.
 4. **A second LoRA run with different training data.** Use fewer refusal examples that are
