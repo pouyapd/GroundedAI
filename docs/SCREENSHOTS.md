@@ -1,5 +1,16 @@
 # Screenshots
 
+## Development branch preview (2026-12-14)
+
+Taken from the running application on the development laptop (branch
+`upgrade/evidence-quality-2026-12`, full quality with the three local ONNX models), with two
+public editions of MDCG 2019-11 from `evaluation/datasets/groundedai-regdocs-dev-v2`. These
+screens are **not in the live demo**, which runs `main`.
+
+| An answer across two editions: quotes, document, page and "Open this page" | The Compare page: summary and one listed change (two crops of one page) |
+|---|---|
+| ![Full-quality answer to a question about Rule 11 classes with two quoted sentences from page 14 of MDCG 2019-11 and a note to check a question word the passages do not use](images/dev-preview-answer.png) | ![Compare page for MDCG 2019-11 2019 and Rev.1: counts of changed, added, removed and unchanged sentences and a change of obligation wording from page 4 to page 5](images/dev-preview-compare.png) |
+
 ## Online demo (2026-10-19)
 
 Taken by `scripts/e2e_demo.py --screenshots docs/images` from the demo build running in Chrome

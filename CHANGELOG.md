@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Documentation (2026-12-14)
+
+- **README rewritten** for first-time readers: the problem, what differs from a PDF chatbot, the
+  workflow, architecture, verification pipeline, edition comparison, security, technology,
+  evaluation with the failed held-out thresholds, limitations and next priorities. Features of
+  this branch are labelled apart from the public version (`main`, live demo, deployed API).
+- **Development-preview screenshots** `docs/images/dev-preview-answer.png` and
+  `docs/images/dev-preview-compare.png`, taken from the running application.
+
 ### T6 and T11 follow-up (2026-12-14)
 
 - **Lists and procedures in answers:** numbered items keep their number and their list; a list is
