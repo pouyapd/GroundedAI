@@ -63,6 +63,7 @@ def build_generation_provider(settings: Settings) -> GenerationProvider:
                 if settings.extractive_relevance == "v5"
                 else None,
                 min_answer_score=settings.answer_min_score,
+                list_max_chars=settings.answer_list_max_chars,
             ),
         )
     if name == "ollama":

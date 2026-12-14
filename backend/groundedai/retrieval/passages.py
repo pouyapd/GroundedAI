@@ -22,6 +22,7 @@ from groundedai.retrieval.types import RetrievedChunk
 
 MAX_FORWARD_CHARS = 900
 MAX_BACKWARD_CHARS = 900
+STEP_SENTENCES = 2  # sentences of a numbered step after its first, before the next number
 LIST_ITEM_RE = re.compile(r"^[•▪◦·‣–\-*]\s|^\(?(?:[a-z]|[ivx]{1,4}|\d{1,2})\)\s")
 _SENTENCE_END = (".", "!", "?", '."', ".”", ".)")
 
@@ -69,34 +70,58 @@ def is_list_item(sentence: str) -> bool:
     return bool(LIST_ITEM_RE.match(sentence)) or sentence.rstrip().endswith((";", "; and", "; or"))
 
 
+def _is_item(sentence: str) -> bool:
+    return is_list_item(sentence) or item_number(sentence) is not None
+
+
 def _forward_length(text: str, rest: str) -> int:
-    """How many characters of ``rest``, the text that follows ``text``, finish what it starts."""
+    """How many characters of ``rest``, the text that follows ``text``, finish what it starts:
+    the rest of a cut sentence, or the further items of a list it ends in. The footnotes of a
+    page between two items, and the further sentences of a numbered step ("... If it is not,
+    proceed to step 3."), are taken only when the list goes on after them; a new paragraph
+    after the last item ends the list."""
     sentences = split_sentences(text)
     while len(sentences) > 1 and is_footnote(sentences[-1]):
         sentences.pop()  # the footnotes of a page stand between a list and its next items
     if not sentences:
         return 0
     last = sentences[-1].rstrip()
-    in_list = last.endswith((":", ";", ",", " and", " or")) or bool(LIST_ITEM_RE.match(last))
-    if not in_list and last.endswith(_SENTENCE_END):
+    numbered = next(
+        (s for s in reversed(sentences[-(STEP_SENTENCES + 1) :]) if item_number(s) is not None),
+        None,
+    )
+    in_list = last.endswith((":", ";", ",", " and", " or")) or _is_item(last)
+    if not in_list and numbered is None and last.endswith(_SENTENCE_END):
         return 0
-    length = 0
+    length = cursor = pending = 0
     previous = last
     for number, sentence in enumerate(split_sentences(rest)):
+        span = find_normalized_span(rest[cursor:], sentence)
+        if span is None or cursor + span[1] > MAX_FORWARD_CHARS:
+            break
+        cursor += span[1]
+        if numbered is not None and next_in_numbered_list(numbered, sentence):
+            length, previous, numbered, pending = cursor, sentence.rstrip(), sentence, 0
+            continue
+        if (in_list or numbered is not None) and is_footnote(sentence):
+            continue  # kept only if an item follows
         continues = previous.endswith((":", ";", ",", " and", " or")) or not previous.endswith(
             _SENTENCE_END
         )
-        if not (
+        new_paragraph = _is_item(previous) and sentence[:1].isupper() and not _is_item(sentence)
+        if not pending and (
             is_list_item(sentence)
             or next_in_numbered_list(previous, sentence)
-            or (continues and (number == 0 or in_list))
+            or (continues and (number == 0 or in_list) and not new_paragraph)
         ):
-            break
-        span = find_normalized_span(rest[length:], sentence)
-        if span is None or length + span[1] > MAX_FORWARD_CHARS:
-            break
-        length += span[1]
-        previous = sentence.rstrip()
+            length, previous, pending = cursor, sentence.rstrip(), 0
+            if item_number(sentence) is not None:
+                numbered = sentence
+            continue
+        if numbered is not None and pending < STEP_SENTENCES and not is_list_item(sentence):
+            pending += 1  # a further sentence of the step, kept if the next number follows
+            continue
+        break
     return length
 
 

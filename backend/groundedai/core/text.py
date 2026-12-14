@@ -25,6 +25,9 @@ _BULLET_RE = re.compile(r"\s*(?:[-*•]|\d{1,2}[.)])\s")
 # A numbered list item on its own line ("take into account:\n1. Security incidents ...\n2. ...")
 # starts a block like a bullet. Without this the number ended the line before ("take into
 # account: 1."), so the introduction lost its colon and each item its number.
+# A list number left alone by the sentence split ("3." before "Changes in ...") belongs to the
+# text after it.
+_LONE_ITEM_NUMBER_RE = re.compile(r"^\d{1,2}[.)]$")
 _NUMBERED_ITEM_RE = re.compile(r"\n(?=[ \t]*\d{1,2}[.)][ \t]+[\"'“(\[A-Za-z])")
 BULLET_ITEM_MAX_CHARS = 300
 _ITEM_END_RE = re.compile(r"(?<=[.!?;])\n(?=[A-Z])")
@@ -212,7 +215,9 @@ def split_sentences(text: str) -> list[str]:
         for piece in (normalize_whitespace(piece) for piece in pieces):
             if not piece:
                 continue
-            if merged and _ABBREVIATION_END_RE.search(merged[-1]):
+            if merged and (
+                _ABBREVIATION_END_RE.search(merged[-1]) or _LONE_ITEM_NUMBER_RE.match(merged[-1])
+            ):
                 merged[-1] = f"{merged[-1]} {piece}"
             else:
                 merged.append(piece)

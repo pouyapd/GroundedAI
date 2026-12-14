@@ -405,7 +405,7 @@ def one_sided_warnings(conflicts: Sequence[ConflictOut]) -> list[str]:
 def complete_passages(session: Session, chunks: Sequence[RetrievedChunk]) -> list[RetrievedChunk]:
     """The chunks, each extended where it cuts a list or a sentence (retrieval.passages)."""
     rows = ChunkRepository(session).neighbours(
-        [(chunk.document_id, chunk.chunk_index - back) for chunk in chunks for back in (0, 1)]
+        [(chunk.document_id, chunk.chunk_index + step) for chunk in chunks for step in (-1, 0, 1)]
     )
 
     def neighbour(chunk: RetrievedChunk, index: int) -> RetrievedChunk | None:
@@ -434,10 +434,15 @@ def complete_passages(session: Session, chunks: Sequence[RetrievedChunk]) -> lis
             return joined(earlier, previous) if earlier is not None else previous
         return previous
 
-    return [
-        complete_passage(chunk, before(chunk), neighbour(chunk, chunk.chunk_index + 1))
-        for chunk in chunks
-    ]
+    def after(chunk: RetrievedChunk) -> RetrievedChunk | None:
+        following = neighbour(chunk, chunk.chunk_index + 1)
+        if following is not None and only_footnotes(following.text):
+            # The footnotes of a page stand between a list and its items on the next page.
+            later = neighbour(chunk, chunk.chunk_index + 2)
+            return joined(following, later) if later is not None else following
+        return following
+
+    return [complete_passage(chunk, before(chunk), after(chunk)) for chunk in chunks]
 
 
 class QAService:

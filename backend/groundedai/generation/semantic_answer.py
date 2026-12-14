@@ -68,6 +68,7 @@ from groundedai.retrieval.parts import (
     same_statement,
 )
 from groundedai.retrieval.passages import (
+    STEP_SENTENCES,
     is_footnote,
     is_list_item,
     item_number,
@@ -94,11 +95,9 @@ _QUALIFIER_RE = re.compile(
 )
 _BULLET_START_RE = re.compile(r"^[•▪◦·\-*]\s|^\(?[a-z0-9]{1,3}\)\s")
 _TERMINAL = (".", "!", "?", ";", ":", ")", '"', "”", "'", "’")
-CARRY_CHARS = 500
 CARRY_ITEMS = 6
 QUALIFIER_MAX_CHARS = 400
 LIST_LOOKBACK = 12
-STEP_SENTENCES = 2  # sentences of a numbered step after its first, before the next number
 # A short line after a statement that introduces examples or parts of it ("This includes for
 # example:", "These are:", "For example:"): carried with its items.
 _REFERS_BACK_RE = re.compile(
@@ -108,7 +107,11 @@ _REFERS_BACK_RE = re.compile(
     re.IGNORECASE,
 )
 # A whole list is quoted up to this length (and at most this far around the chosen item).
-LIST_MAX_CHARS = 700
+# The longest list quoted with an answer (its introduction and items, or the carried items of
+# a list a sentence introduces). Default: chunk_size (800) + MAX_FORWARD_CHARS (900), the most a
+# completed passage holds from a chunk on, so a list that a passage holds is quoted whole and a
+# procedure is not cut after two long steps. Setting: answer_list_max_chars.
+LIST_MAX_CHARS = 1700
 # A list introduction with at most this many content words ("Examples:", "They are:") does not
 # say what its items are.
 BARE_INTRO_WORDS = 2
@@ -282,33 +285,56 @@ def is_fragment(text: str) -> bool:
     return not text.rstrip().endswith(_TERMINAL)
 
 
-def _carried(sentences: Sequence[str], index: int) -> list[int]:
+def _carried_items(sentences: Sequence[str], following: Sequence[int], limit: int) -> list[int]:
+    """The items of a list from ``following`` on, up to ``limit`` characters."""
+    carried: list[int] = []
+    size = 0
+    for i in following[:CARRY_ITEMS]:
+        if size + len(sentences[i]) > limit and carried:
+            break
+        carried.append(i)
+        size += len(sentences[i])
+        following_item = i + 1 < len(sentences) and next_in_numbered_list(
+            sentences[i], sentences[i + 1]
+        )
+        if (
+            not sentences[i].rstrip().endswith((";", ",", ":"))
+            and len(carried) > 1
+            and not following_item
+        ):
+            break
+    return carried
+
+
+def _carried(sentences: Sequence[str], index: int, limit: int = LIST_MAX_CHARS) -> list[int]:
     """The sentences after ``index`` that belong with it: the items of the list it introduces,
     or a sentence that limits what it says."""
     following = [
         i for i in range(index + 1, len(sentences)) if not looks_like_instruction(sentences[i])
     ]
-    if sentences[index].rstrip().endswith(":"):
-        carried: list[int] = []
+    after_notes = [i for i in following if not is_footnote(sentences[i])]
+    goes_on = (
+        sentences[index].rstrip().endswith(";")
+        and not _BULLET_START_RE.match(sentences[index])  # not an item itself
+        and bool(after_notes)
+    )
+    if goes_on and is_list_item(sentences[after_notes[0]]):
+        # "a) Eliminate ...;" at the foot of a page: the items b), c) follow the footnotes.
+        items: list[int] = []
         size = 0
-        for i in following[:CARRY_ITEMS]:
-            if size + len(sentences[i]) > CARRY_CHARS and carried:
-                break
-            carried.append(i)
+        for i in after_notes:
             size += len(sentences[i])
-            following_item = i + 1 < len(sentences) and next_in_numbered_list(
-                sentences[i], sentences[i + 1]
-            )
-            if (
-                not sentences[i].rstrip().endswith((";", ",", ":"))
-                and len(carried) > 1
-                and not following_item
-            ):
+            if not is_list_item(sentences[i]) or (size > limit and items):
                 break
-        return carried
+            items.append(i)
+            if not sentences[i].rstrip().endswith((";", ",")):
+                break  # the last item
+        return items
+    if sentences[index].rstrip().endswith(":"):
+        return _carried_items(sentences, following, limit)
     if following and _REFERS_BACK_RE.match(sentences[following[0]].strip()):
         # "This includes for example:" + its items: what the statement covers.
-        return [following[0], *_carried(sentences, following[0])]
+        return [following[0], *_carried(sentences, following[0], limit)]
     if following:
         text = sentences[following[0]]
         if _CONDITION_RE.match(text.lstrip()) or (
@@ -320,7 +346,9 @@ def _carried(sentences: Sequence[str], index: int) -> list[int]:
     return []
 
 
-def _whole_list(sentences: Sequence[str], index: int, intro: Sequence[int]) -> list[int]:
+def _whole_list(
+    sentences: Sequence[str], index: int, intro: Sequence[int], limit: int = LIST_MAX_CHARS
+) -> list[int]:
     """The items around ``index`` in its list, as many as fit: first the items before it, back to
     the introduction, then the items after it. The list ends at a sentence that is no item and
     introduces something else ("... with regards to:"); the footnotes of a page between two items
@@ -336,19 +364,23 @@ def _whole_list(sentences: Sequence[str], index: int, intro: Sequence[int]) -> l
 
     first = last = index
     size = len(sentences[index])
-    while (
-        first > 0
-        and first - 1 not in intro
-        and (
-            is_list_item(sentences[first - 1])
-            or next_in_numbered_list(sentences[first - 1], sentences[first])
-        )
-    ):
-        size += len(sentences[first - 1])
-        if size > LIST_MAX_CHARS:
-            break
-        first -= 1
     skipped: set[int] = set()
+    while first > 0:
+        before = first - 1
+        notes = []
+        while before > 0 and before not in intro and is_footnote(sentences[before]):
+            notes.append(before)
+            before -= 1
+        if before in intro or not (
+            is_list_item(sentences[before])
+            or next_in_numbered_list(sentences[before], sentences[first])
+        ):
+            break
+        size += len(sentences[before])
+        if size > limit:
+            break
+        skipped.update(notes)
+        first = before
     while last + 1 < len(sentences):
         following = last + 1
         notes = []
@@ -374,7 +406,7 @@ def _whole_list(sentences: Sequence[str], index: int, intro: Sequence[int]) -> l
                 break
             added = list(range(following, ahead[0] + 2))
         size += sum(len(sentences[i]) for i in added)
-        if size > LIST_MAX_CHARS:
+        if size > limit:
             break
         skipped.update(notes)
         last = added[-1]
@@ -447,7 +479,9 @@ def _written_out(text: str, long_forms: dict[str, str]) -> str:
     return text
 
 
-def _quote(sentences: Sequence[str], candidate: _Candidate, part: str) -> list[int] | None:
+def _quote(
+    sentences: Sequence[str], candidate: _Candidate, part: str, limit: int = LIST_MAX_CHARS
+) -> list[int] | None:
     """The sentences to quote for a chosen candidate, in reading order; None when the part asks
     for a value that neither it nor the sentences right after it give."""
     chosen = {candidate.index}
@@ -462,9 +496,9 @@ def _quote(sentences: Sequence[str], candidate: _Candidate, part: str) -> list[i
         )
     )
     if in_list and not _YES_NO_RE.match(part):
-        chosen.update(_whole_list(sentences, candidate.index, candidate.intro))
+        chosen.update(_whole_list(sentences, candidate.index, candidate.intro, limit))
     chosen.update(candidate.intro)
-    chosen.update(_carried(sentences, max(chosen)))
+    chosen.update(_carried(sentences, max(chosen), limit))
     kind = asked_value(part)
     if kind is not None:
         size = 0
@@ -503,6 +537,25 @@ def _context(sentences: Sequence[str], index: int) -> tuple[int, ...]:
     return (index - 1,) if readable and not before.rstrip().endswith("?") else ()
 
 
+_SIMILAR_RE = re.compile(
+    r"^(?:for [^,:]{1,40}, )?(?:an? |the )?(?:similar|same|comparable|analogous) "
+    r"(?:approach|principles?|order|rules?|procedure|steps?)\b|^(?:similarly|likewise|in the same "
+    r"way)\b",
+    re.IGNORECASE,
+)
+
+
+def _with_antecedent(sentences: Sequence[str], first: int, text: str) -> str:
+    """``text`` (starting at sentence ``first``) with the sentence it refers back to, when it
+    opens with "a similar approach", "the same principles", "likewise" and the like."""
+    if not first or not _SIMILAR_RE.match(sentences[first].lstrip()):
+        return text
+    before = first - 1
+    if is_list_item(sentences[before]) and (intro := list_intro(sentences, before)):
+        before = intro[0]  # the list above: what it is a list of
+    return f"{sentences[before]} {text}"
+
+
 def _candidates(split: Sequence[Sequence[str]], titles: Sequence[str]) -> list[_Candidate]:
     found: list[_Candidate] = []
     seen: set[str] = set()
@@ -524,6 +577,10 @@ def _candidates(split: Sequence[Sequence[str]], titles: Sequence[str]) -> list[_
                 continue
             intro = _context(sentences, index)
             text = " ".join([*(sentences[i] for i in intro), sentence])
+            # "For security, a similar approach can be taken:" says what it is about only with
+            # the sentence it refers to ("... in the following order of priority:"); the
+            # scorer sees both, the answer quotes what it quoted before.
+            scored = _with_antecedent(sentences, intro[0] if intro else index, text)
             # A list item ("the incident date;") may be short: its introduction completes it.
             if answer_words(text) < MIN_ANSWER_WORDS:
                 continue
@@ -536,7 +593,7 @@ def _candidates(split: Sequence[Sequence[str]], titles: Sequence[str]) -> list[_
                     source,
                     index,
                     intro,
-                    _written_out(text, long_forms),
+                    _written_out(scored, long_forms),
                     is_fragment(sentence),
                 )
             )
@@ -576,6 +633,7 @@ def compose_semantic(
     min_answer_score: float,
     statements_per_part: int = STATEMENTS_PER_PART,
     close_margin: float = 0.5,
+    list_max_chars: int = LIST_MAX_CHARS,
 ) -> SemanticAnswer:
     if not question.strip() or not sources:
         return _refusal("No relevant sources were provided for this question.")
@@ -651,7 +709,7 @@ def compose_semantic(
                 continue  # a heading is no second statement
             if (candidate.source, candidate.index) in used:
                 continue
-            indices = _quote(split[candidate.source], candidate, part)
+            indices = _quote(split[candidate.source], candidate, part, list_max_chars)
             if indices is None:
                 continue
             if taken and _repeats(quoted[-1], (candidate.source, indices), split):

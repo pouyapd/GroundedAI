@@ -266,6 +266,16 @@ class Settings(BaseSettings):
         default="cross-encoder/ms-marco-MiniLM-L-6-v2",
         description="Cross-encoder that scores answer sentences (extractive relevance v5).",
     )
+    answer_list_max_chars: int = Field(
+        default=1700,
+        ge=300,
+        le=8000,
+        description=(
+            "Relevance v5: the most characters of a list or numbered procedure quoted with an "
+            "answer. The default is chunk_size (800) plus the 900 characters a passage is "
+            "completed by, so a list that a passage holds is quoted whole."
+        ),
+    )
     answer_min_score: float = Field(
         default=0.5,
         ge=0.0,

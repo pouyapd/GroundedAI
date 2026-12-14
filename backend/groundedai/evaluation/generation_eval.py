@@ -95,6 +95,7 @@ INDEX_AND_MODEL_SETTINGS: tuple[str, ...] = (
     "model_runtime",
     "answer_scorer_model",
     "answer_min_score",
+    "answer_list_max_chars",
     "embedding_provider",
     "embedding_model",
     "embedding_dim",

@@ -329,6 +329,9 @@ SETTINGS_BEFORE_THEY_EXISTED: dict[str, Any] = {
     "model_runtime": "sentence-transformers",
     "answer_scorer_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
     "answer_min_score": 0.5,
+    # Before 2026-12-14 lists were cut at 700 characters (items carried after an introduction
+    # at 500).
+    "answer_list_max_chars": 700,
 }
 
 

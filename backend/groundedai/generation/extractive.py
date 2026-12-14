@@ -33,7 +33,7 @@ from groundedai.generation.relevance import (
     words_match,
 )
 from groundedai.generation.safety import looks_like_instruction
-from groundedai.generation.semantic_answer import SemanticAnswer, compose_semantic
+from groundedai.generation.semantic_answer import LIST_MAX_CHARS, SemanticAnswer, compose_semantic
 
 _QUESTION_RE = re.compile(r"<question>\s*(.*?)\s*</question>", re.DOTALL)
 _SOURCE_RE = re.compile(r'<source id="(S\d+)"[^>]*>\n(.*?)\n</source>', re.DOTALL)
@@ -151,6 +151,7 @@ class ExtractiveDemoChatModel(BaseChatModel):
     # v5: the sentence scorer (question, sentences) -> logits, and the lowest answer score.
     scorer: Any = Field(default=None, exclude=True)
     min_answer_score: float = 0.5
+    list_max_chars: int = LIST_MAX_CHARS
 
     @property
     def _llm_type(self) -> str:
@@ -163,7 +164,11 @@ class ExtractiveDemoChatModel(BaseChatModel):
             "max_sentences": self.max_sentences,
             "matching": self.matching,
             "relevance": self.relevance,
-            **({"min_answer_score": self.min_answer_score} if self.relevance == "v5" else {}),
+            **(
+                {"min_answer_score": self.min_answer_score, "list_max_chars": self.list_max_chars}
+                if self.relevance == "v5"
+                else {}
+            ),
         }
 
     def _generate(
@@ -199,7 +204,12 @@ class ExtractiveDemoChatModel(BaseChatModel):
         if self.scorer is None:
             raise ProviderUnavailable("Relevance v5 needs a sentence scorer (cross-encoder).")
         return compose_semantic(
-            question, sources, titles or [], self.scorer, min_answer_score=self.min_answer_score
+            question,
+            sources,
+            titles or [],
+            self.scorer,
+            min_answer_score=self.min_answer_score,
+            list_max_chars=self.list_max_chars,
         )
 
     def compose(
