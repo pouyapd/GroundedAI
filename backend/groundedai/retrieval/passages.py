@@ -40,6 +40,31 @@ def only_footnotes(text: str) -> bool:
     return bool(sentences) and is_footnote(sentences[0]) and not any(map(is_list_item, sentences))
 
 
+_ITEM_NUMBER_RE = re.compile(r"^(?:(\d{1,2})[.)]\s+\S|(?:[A-Z][a-z]+ )?[Ss]tep (\d{1,2})\b)")
+
+
+def item_number(sentence: str) -> int | None:
+    """The number of a numbered list item ("2. Security vulnerabilities ...") or of a step
+    ("Decision step 3: ..."), else None. A
+    numbered heading looks the same, so callers follow numbers only in sequence (1, 2, 3)."""
+    match = _ITEM_NUMBER_RE.match(sentence.lstrip())
+    return int(match.group(1) or match.group(2)) if match else None
+
+
+def next_in_numbered_list(previous: str, sentence: str) -> bool:
+    """``sentence`` is the item that follows ``previous`` in a numbered list, or the first item
+    after the line that introduces the list."""
+    number = item_number(sentence)
+    if number is None:
+        return False
+    before = item_number(previous)
+    return (
+        number == before + 1
+        if before is not None
+        else (number == 1 and previous.rstrip().endswith(":"))
+    )
+
+
 def is_list_item(sentence: str) -> bool:
     return bool(LIST_ITEM_RE.match(sentence)) or sentence.rstrip().endswith((";", "; and", "; or"))
 
@@ -47,6 +72,8 @@ def is_list_item(sentence: str) -> bool:
 def _forward_length(text: str, rest: str) -> int:
     """How many characters of ``rest``, the text that follows ``text``, finish what it starts."""
     sentences = split_sentences(text)
+    while len(sentences) > 1 and is_footnote(sentences[-1]):
+        sentences.pop()  # the footnotes of a page stand between a list and its next items
     if not sentences:
         return 0
     last = sentences[-1].rstrip()
@@ -59,7 +86,11 @@ def _forward_length(text: str, rest: str) -> int:
         continues = previous.endswith((":", ";", ",", " and", " or")) or not previous.endswith(
             _SENTENCE_END
         )
-        if not (is_list_item(sentence) or (continues and (number == 0 or in_list))):
+        if not (
+            is_list_item(sentence)
+            or next_in_numbered_list(previous, sentence)
+            or (continues and (number == 0 or in_list))
+        ):
             break
         span = find_normalized_span(rest[length:], sentence)
         if span is None or length + span[1] > MAX_FORWARD_CHARS:

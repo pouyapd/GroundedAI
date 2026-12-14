@@ -25,6 +25,7 @@ MANIFESTS = [
     ROOT / "evaluation" / "datasets" / "groundedai-regdocs-dev-v2" / "manifest.json",
     ROOT / "evaluation" / "datasets" / "groundedai-regdocs-dev-v3" / "manifest.json",
     ROOT / "evaluation" / "datasets" / "groundedai-regdocs-dev-v4" / "manifest.json",
+    ROOT / "evaluation" / "datasets" / "groundedai-regdocs-dev-v5" / "manifest.json",
     ROOT / "evaluation" / "datasets" / "groundedai-regdocs-test-v2" / "manifest.json",
 ]
 

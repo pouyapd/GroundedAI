@@ -77,6 +77,7 @@ evaluation/datasets/groundedai-mdr-test-v1/corpus/
 evaluation/datasets/groundedai-regdocs-dev-v2/corpus/
 evaluation/datasets/groundedai-regdocs-dev-v3/corpus/
 evaluation/datasets/groundedai-regdocs-dev-v4/corpus/
+evaluation/datasets/groundedai-regdocs-dev-v5/corpus/
 evaluation/datasets/groundedai-regdocs-test-v2/corpus/
 experiments/finetune/corpus/
 experiments/finetune/data/

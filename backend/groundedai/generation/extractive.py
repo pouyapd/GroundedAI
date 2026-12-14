@@ -21,7 +21,7 @@ from langchain_core.outputs import ChatGeneration, ChatResult
 from pydantic import Field
 
 from groundedai.core.errors import ProviderUnavailable
-from groundedai.core.text import content_tokens, split_sentences, tokenize
+from groundedai.core.text import answer_words, content_tokens, split_sentences, tokenize
 from groundedai.generation.prompts import ABSTAIN_MARKER
 from groundedai.generation.relevance import (
     NUMBER_WORDS,
@@ -243,7 +243,7 @@ class ExtractiveDemoChatModel(BaseChatModel):
                 if looks_like_instruction(sentence):
                     continue  # never repeat instruction-like text from documents
                 if v4 and (
-                    sentence.rstrip().endswith("?") or len(tokenize(sentence)) < MIN_ANSWER_WORDS
+                    sentence.rstrip().endswith("?") or answer_words(sentence) < MIN_ANSWER_WORDS
                 ):
                     continue  # a question in the document, or a heading, does not answer
                 overlap = self._overlap(

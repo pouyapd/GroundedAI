@@ -50,7 +50,13 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from groundedai.core.quantities import read_quantities
-from groundedai.core.text import abbreviations, content_tokens, split_sentences, tokenize
+from groundedai.core.text import (
+    abbreviations,
+    answer_words,
+    content_tokens,
+    split_sentences,
+    tokenize,
+)
 from groundedai.generation.answer_checks import expected_answer_type, gives_value
 from groundedai.generation.prompts import ABSTAIN_MARKER
 from groundedai.generation.relevance import question_relevance
@@ -61,7 +67,12 @@ from groundedai.retrieval.parts import (
     question_parts,
     same_statement,
 )
-from groundedai.retrieval.passages import is_footnote, is_list_item
+from groundedai.retrieval.passages import (
+    is_footnote,
+    is_list_item,
+    item_number,
+    next_in_numbered_list,
+)
 from groundedai.retrieval.references import without_references
 
 # (question, sentences) -> one raw score (a logit) per sentence.
@@ -87,6 +98,15 @@ CARRY_CHARS = 500
 CARRY_ITEMS = 6
 QUALIFIER_MAX_CHARS = 400
 LIST_LOOKBACK = 12
+STEP_SENTENCES = 2  # sentences of a numbered step after its first, before the next number
+# A short line after a statement that introduces examples or parts of it ("This includes for
+# example:", "These are:", "For example:"): carried with its items.
+_REFERS_BACK_RE = re.compile(
+    r"^(?:(?:this|these|they|such \w+) (?:\w+ ){0,2}(?:include|includes|cover|covers|are|is|"
+    r"comprise|comprises)\b[^.!?]{0,40}|for example|for instance|"
+    r"examples? (?:are|include)[^.!?]{0,30}|e\.g\.)[,]?:$",
+    re.IGNORECASE,
+)
 # A whole list is quoted up to this length (and at most this far around the chosen item).
 LIST_MAX_CHARS = 700
 # A list introduction with at most this many content words ("Examples:", "They are:") does not
@@ -217,6 +237,7 @@ def _intro_before(sentences: Sequence[str], index: int) -> int | None:
             _BULLET_START_RE.match(candidate)
             or candidate.endswith((";", ","))
             or is_footnote(candidate)
+            or next_in_numbered_list(sentences[back - 1] if back else "", candidate)
         ):
             return None
     return None
@@ -228,7 +249,12 @@ def list_intro(sentences: Sequence[str], index: int) -> tuple[int, ...]:
     when the sentence is not a list item. Items are bullets or end in ";" or ","."""
     text = sentences[index].rstrip()
     previous = sentences[index - 1].rstrip() if index else ""
-    if not (_BULLET_START_RE.match(text) or text.endswith((";", ",")) or previous.endswith(":")):
+    if not (
+        _BULLET_START_RE.match(text)
+        or text.endswith((";", ","))
+        or previous.endswith(":")
+        or (index and next_in_numbered_list(previous, text))
+    ):
         return ()
     inner = _intro_before(sentences, index)
     if inner is None:
@@ -270,9 +296,19 @@ def _carried(sentences: Sequence[str], index: int) -> list[int]:
                 break
             carried.append(i)
             size += len(sentences[i])
-            if not sentences[i].rstrip().endswith((";", ",", ":")) and len(carried) > 1:
+            following_item = i + 1 < len(sentences) and next_in_numbered_list(
+                sentences[i], sentences[i + 1]
+            )
+            if (
+                not sentences[i].rstrip().endswith((";", ",", ":"))
+                and len(carried) > 1
+                and not following_item
+            ):
                 break
         return carried
+    if following and _REFERS_BACK_RE.match(sentences[following[0]].strip()):
+        # "This includes for example:" + its items: what the statement covers.
+        return [following[0], *_carried(sentences, following[0])]
     if following:
         text = sentences[following[0]]
         if _CONDITION_RE.match(text.lstrip()) or (
@@ -285,23 +321,68 @@ def _carried(sentences: Sequence[str], index: int) -> list[int]:
 
 
 def _whole_list(sentences: Sequence[str], index: int, intro: Sequence[int]) -> list[int]:
-    """The items around ``index`` in its list, as many as fit."""
+    """The items around ``index`` in its list, as many as fit: first the items before it, back to
+    the introduction, then the items after it. The list ends at a sentence that is no item and
+    introduces something else ("... with regards to:"); the footnotes of a page between two items
+    are stepped over and not quoted."""
+
+    def continues(last: int, following: int) -> bool:
+        text, previous = sentences[following], sentences[last].rstrip()
+        if is_list_item(text) or next_in_numbered_list(previous, text):
+            return True
+        if text.rstrip().endswith(":"):
+            return False  # a new statement that introduces a list of its own
+        return previous.endswith((";", ",", " and", " or"))
+
     first = last = index
     size = len(sentences[index])
-    while last + 1 < len(sentences) and (
-        is_list_item(sentences[last + 1])
-        or sentences[last].rstrip().endswith((";", ",", " and", " or"))
+    while (
+        first > 0
+        and first - 1 not in intro
+        and (
+            is_list_item(sentences[first - 1])
+            or next_in_numbered_list(sentences[first - 1], sentences[first])
+        )
     ):
-        size += len(sentences[last + 1])
-        if size > LIST_MAX_CHARS:
-            break
-        last += 1
-    while first > 0 and first - 1 not in intro and is_list_item(sentences[first - 1]):
         size += len(sentences[first - 1])
         if size > LIST_MAX_CHARS:
             break
         first -= 1
-    return [i for i in range(first, last + 1) if not looks_like_instruction(sentences[i])]
+    skipped: set[int] = set()
+    while last + 1 < len(sentences):
+        following = last + 1
+        notes = []
+        while following < len(sentences) - 1 and is_footnote(sentences[following]):
+            notes.append(following)
+            following += 1
+        if continues(last, following):
+            added = [following]
+        else:
+            # A numbered step can run over more than one sentence ("... If it is not, proceed
+            # to step 3."): the sentences up to the next number in sequence belong to it.
+            numbered = max(
+                (i for i in range(first, last + 1) if item_number(sentences[i]) is not None),
+                default=None,
+            )
+            ahead = [
+                j
+                for j in range(following, min(following + STEP_SENTENCES, len(sentences) - 1))
+                if numbered is not None
+                and next_in_numbered_list(sentences[numbered], sentences[j + 1])
+            ]
+            if not ahead:
+                break
+            added = list(range(following, ahead[0] + 2))
+        size += sum(len(sentences[i]) for i in added)
+        if size > LIST_MAX_CHARS:
+            break
+        skipped.update(notes)
+        last = added[-1]
+    return [
+        i
+        for i in range(first, last + 1)
+        if i not in skipped and not looks_like_instruction(sentences[i])
+    ]
 
 
 def asked_value(part: str) -> str | None:
@@ -370,8 +451,15 @@ def _quote(sentences: Sequence[str], candidate: _Candidate, part: str) -> list[i
     """The sentences to quote for a chosen candidate, in reading order; None when the part asks
     for a value that neither it nor the sentences right after it give."""
     chosen = {candidate.index}
-    in_list = bool(list_intro(sentences, candidate.index)) or is_list_item(
-        sentences[candidate.index]
+    here = candidate.index
+    in_list = (
+        bool(list_intro(sentences, here))
+        or is_list_item(sentences[here])
+        or (here > 0 and next_in_numbered_list(sentences[here - 1], sentences[here]))
+        or (
+            here + 1 < len(sentences)
+            and next_in_numbered_list(sentences[here], sentences[here + 1])
+        )
     )
     if in_list and not _YES_NO_RE.match(part):
         chosen.update(_whole_list(sentences, candidate.index, candidate.intro))
@@ -437,7 +525,7 @@ def _candidates(split: Sequence[Sequence[str]], titles: Sequence[str]) -> list[_
             intro = _context(sentences, index)
             text = " ".join([*(sentences[i] for i in intro), sentence])
             # A list item ("the incident date;") may be short: its introduction completes it.
-            if len(tokenize(text)) < MIN_ANSWER_WORDS:
+            if answer_words(text) < MIN_ANSWER_WORDS:
                 continue
             # Overlapping chunks hold the same sentence twice.
             if text.casefold() in seen:

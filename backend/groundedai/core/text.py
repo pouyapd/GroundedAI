@@ -21,7 +21,11 @@ _SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+(?=[\"'“(\[A-Z0-9])")
 # ("IEC 62443-4-1 Security for ... systems. Part 4-1: Secure product development ..."), so a
 # quote does not lose the name the item is about.
 _BLOCK_SPLIT_RE = re.compile(r"\n\s*\n|\n(?=\s*[-*•]\s)")
-_BULLET_RE = re.compile(r"\s*[-*•]\s")
+_BULLET_RE = re.compile(r"\s*(?:[-*•]|\d{1,2}[.)])\s")
+# A numbered list item on its own line ("take into account:\n1. Security incidents ...\n2. ...")
+# starts a block like a bullet. Without this the number ended the line before ("take into
+# account: 1."), so the introduction lost its colon and each item its number.
+_NUMBERED_ITEM_RE = re.compile(r"\n(?=[ \t]*\d{1,2}[.)][ \t]+[\"'“(\[A-Za-z])")
 BULLET_ITEM_MAX_CHARS = 300
 _ITEM_END_RE = re.compile(r"(?<=[.!?;])\n(?=[A-Z])")
 # Abbreviations after which a full stop does not end the sentence ("i.e. 26 May 2021").
@@ -172,8 +176,27 @@ def _heading_break(match: re.Match[str]) -> str:
     return line + "\n\n"
 
 
+_LEADING_SECTION_NUMBER_RE = re.compile(
+    r"^\s*(?:\d{1,2}(?:\.\d{1,2})*[.)]|\d{1,2}(?:\.\d{1,2})+)\s+"
+)
+
+
+def answer_words(sentence: str) -> int:
+    """The words of a sentence without a leading section or item number, so that a numbered
+    heading ("5. Meals and daily allowance") is not long enough to be quoted as an answer."""
+    return len(tokenize(_LEADING_SECTION_NUMBER_RE.sub("", sentence, count=1)))
+
+
+def _item_break(match: re.Match[str]) -> str:
+    before = match.string[: match.start()].rsplit("\n", 1)[-1]
+    if _REFERENCE_WORD_RE.search(before.rstrip()):
+        return match.group(0)  # "... set out in Article\n10. of ..." is one sentence
+    return "\n\n"
+
+
 def split_sentences(text: str) -> list[str]:
     text = _HEADING_LINE_RE.sub(_heading_break, text)
+    text = _NUMBERED_ITEM_RE.sub(_item_break, text)
     sentences: list[str] = []
     for block in _BLOCK_SPLIT_RE.split(text):
         pieces: list[str] = []
