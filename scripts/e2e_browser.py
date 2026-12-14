@@ -131,13 +131,13 @@ def run(page: Any, base: str, files: dict[str, Path], shots: Path | None) -> Che
     )
 
     page.get_by_role("link", name="Go to Documents").click()
-    page.wait_for_selector("text=Indexed documents")
+    page.get_by_role("heading", name="Your documents", exact=True).wait_for(timeout=TIMEOUT_MS)
 
     page.set_input_files("#file-input", str(files["docx"]))
     checks.check(
         "an unsupported file type is refused before upload",
         page.get_by_text("Unsupported file type").is_visible()
-        and page.get_by_role("button", name="Upload", exact=True).is_disabled(),
+        and page.get_by_role("button", name="Upload", exact=True).count() == 0,
     )
 
     upload(files["corrupt"])
@@ -150,14 +150,14 @@ def run(page: Any, base: str, files: dict[str, Path], shots: Path | None) -> Che
     )
     checks.check("the damaged file is not kept", "not kept" in damaged)
     checks.check(
-        "re-ingest is disabled once the file is gone",
-        row("damaged").get_by_role("button", name="Re-ingest").is_disabled(),
+        "reading again is disabled once the file is gone",
+        row("damaged").get_by_role("button", name="Read again").is_disabled(),
     )
 
     upload(files["no_text"])
     row("Scan").get_by_text("Failed").wait_for(timeout=TIMEOUT_MS)
     checks.check(
-        "a PDF without text explains that OCR is not supported", "OCR" in row("Scan").inner_text()
+        "a PDF without text says why it was not read (OCR)", "OCR" in row("Scan").inner_text()
     )
 
     upload(files["ferry"])
@@ -170,7 +170,7 @@ def run(page: Any, base: str, files: dict[str, Path], shots: Path | None) -> Che
         ferry_cells[2] == "3",
         f"pages cell {ferry_cells[2]!r}",
     )
-    row(FERRY_GUIDE.title).get_by_role("button", name="Chunks").click()
+    row(FERRY_GUIDE.title).get_by_role("button", name="Show text").click()
     page.locator(".passage").first.wait_for()
     chunks = page.locator(".passage").all_inner_texts()
     checks.check(
@@ -190,11 +190,12 @@ def run(page: Any, base: str, files: dict[str, Path], shots: Path | None) -> Che
 
     text = ask("How much does a single adult ticket to Mirrow cost?")
     checks.check("the answer gives the fact from the PDF", "14 euros" in text)
-    evidence = page.locator(".evidence").first.inner_text()
+    # Since 2026-12 the answer itself is shown as quotes, each with its source and page.
+    evidence = page.locator(".quoted-answer li").first.inner_text()
     checks.check(
         "the evidence quote names the exact page",
-        f"{FERRY_GUIDE.title} · p. 2" in evidence,
-        evidence.splitlines()[0],
+        f"{FERRY_GUIDE.title}, p. 2" in evidence,
+        evidence.splitlines()[-1] if evidence else "(no quoted answer)",
     )
     checks.check("the quote is the supporting sentence", "costs 14 euros" in evidence)
     checks.check(
@@ -202,8 +203,8 @@ def run(page: Any, base: str, files: dict[str, Path], shots: Path | None) -> Che
         # claims-v1 and claims-v2 both say "Statements found in the passages".
         "Statements found in the passages" in text,
     )
-    label = page.locator(".evidence .cite").first.inner_text()
-    page.locator(".evidence .cite").first.click()
+    label = page.locator(".quoted-answer .cite").first.inner_text()
+    page.locator(".quoted-answer .cite").first.click()
     highlighted = page.locator(f"#source-{label}")
     checks.check(
         "the citation highlights its source passage",
@@ -215,7 +216,8 @@ def run(page: Any, base: str, files: dict[str, Path], shots: Path | None) -> Che
     text = ask("How many items can members borrow?")
     checks.check(
         "a question the selected document cannot answer is not answered",
-        "do not contain enough evidence" in text and "12 items" not in text,
+        # Since 2026-12 a refusal says why ("Not enough evidence" and the missing terms).
+        "Not enough evidence" in text and "no answer is given" in text and "12 items" not in text,
     )
     shown = " ".join(page.locator(".source").all_inner_texts())
     checks.check("no passage of the other document is shown", LIBRARY_RULES.title not in shown)
