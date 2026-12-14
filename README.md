@@ -80,17 +80,18 @@ does it really say it?"
 
 ## How it works
 
+**Indexing**
+
 ```mermaid
-flowchart TB
-  subgraph Indexing
-    direction LR
-    U["Upload"] --> V["Validate"] --> X["Extract text per page<br/>OCR*"] --> C["Chunk with<br/>page breaks"] --> I["Index<br/>BM25 + vectors"]
-  end
-  subgraph Answering
-    direction LR
-    Q["Question"] --> R["Hybrid retrieval<br/>rerank*"] --> P["Disagreement and<br/>injection flags"] --> G["Quote sentences<br/>or local LLM"] --> K["Check citations,<br/>claims, relevance"] --> A["Answer: quotes,<br/>pages, checks"]
-  end
-  Indexing --> Answering
+flowchart LR
+  U["Upload"] --> V["Validate"] --> X["Extract text<br/>per page, OCR*"] --> C["Chunk with<br/>page breaks"] --> I["Index<br/>BM25 + vectors"]
+```
+
+**Answering**
+
+```mermaid
+flowchart LR
+  Q["Question"] --> R["Hybrid retrieval<br/>rerank*"] --> P["Disagreement and<br/>injection flags"] --> G["Quote sentences<br/>or local LLM"] --> K["Check citations,<br/>claims, relevance"] --> A["Answer: quotes,<br/>pages, checks"]
 ```
 
 <sub>* full quality, development branch</sub>
