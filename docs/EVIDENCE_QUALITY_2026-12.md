@@ -302,3 +302,41 @@ On the existing sets 13 answers changed and none lost a key fact; two partial an
 Smallest next fix: append the following chunk in `complete_passages` when a passage ends inside a
 list before its footnotes, and give numbered steps their own larger limit. The ranking errors
 need a better sentence scorer, which is out of scope.
+
+### Final T6 cycle (2026-12-14, development data only)
+
+Causes fixed: lists continued on the next page after a chunk holding only the page's footnotes
+were not completed; a passage ending inside a numbered step was not continued; lists and
+procedures were cut at 700 characters (now `answer_list_max_chars`, default 1700 = chunk size
+800 + the 900 characters a passage is completed by); a list was not collected backwards across
+footnotes; items after "a) ...;" and a page's footnotes were not carried; "For security, a
+similar approach can be taken:" was scored without the sentence it refers to.
+
+| Set (full quality) | Precision before this cycle | After | False refusals | Unanswerable refused |
+|---|---|---|---|---|
+| regdocs-dev-v5 challenge | 0.73 | 0.87 (13/15) | 0 | 3/3 |
+| regdocs-dev-v2 | 0.81 | 0.81 | 0.02 | 10/10 |
+| regdocs-dev-v3 | 0.78 | 0.85 | 0.04 | 6/8 |
+| regdocs-dev-v4 | 0.81 | 0.81 | 0.09 | 5/6 |
+
+No development answer lost a key fact; v014 and v015 became correct, d040 gained one of two.
+Quotes verbatim and on the right page 1.0, recall@5 unchanged, full development gate 81/81,
+light gate 61/61, T11 on the development pairs unchanged (108/108; 0.96).
+
+Ranking errors, investigated with the cross-encoder's scores:
+
+- safety vs security (c004): the scorer gave the safety list 2.37 and the security list -8.02,
+  because "For security, a similar approach can be taken:" has none of the question's words.
+  Scored with the sentence it refers to, the security list leads for three security wordings
+  (3.19 vs 2.37, 0.32 vs 0.22, -2.54 vs -5.10) and the safety list still leads for two safety
+  wordings (8.49 vs 7.79, 8.41 vs 7.79). c004 now quotes the security list first but still
+  misses items b) and c) in the full pipeline (1 of 3 facts).
+- everyday wording (c010, "moving production to another factory"): the generic sentence about
+  significant changes scores 1.91 and the right list item -6.69; with "relocating
+  manufacturing to a new site" the right item leads (1.56 vs 0.54). This is the small model
+  matching words, not meaning; no small change to the scoring logic fixes it without a larger
+  model, which is out of scope.
+
+The median answer time in this run was 3.9 s (2.8 s in the run before), on mains power; the
+search step was slower as well (2.1 s against 1.5 s), so the cause is not isolated.
+

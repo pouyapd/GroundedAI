@@ -7,6 +7,10 @@
 - **Lists and procedures in answers:** numbered items keep their number and their list; a list is
   collected from its start to its end, across page footnotes; "This includes for example:" lists
   are quoted with the statement they belong to. Development challenge set: precision 0.60 to 0.73.
+- **Lists across pages and long procedures:** a list continued after a page's footnotes is
+  completed from the next page; numbered steps are followed across chunks; the list limit is the
+  setting `answer_list_max_chars` (default 1700, was 700). A list that refers back ("a similar
+  approach") is scored with the sentence it refers to. Challenge set: precision 0.73 to 0.87.
 - **Edition comparison:** short fragments cut differently at the same place and lone section
   numbers are no longer reported as changes; a change of a leading section number only is listed
   apart as `numbering`. Figures are always reported.
