@@ -1,0 +1,5 @@
+
+mdcg-2019-9-2019 -> mdcg-2019-9-rev1 (0.32 s)
+  changes the document lists itself, found on the right page (T10): 4 of 4
+  all listed changes: found 5 of 6, right page 4
+  reported changes that are not layout noise (T11): 27 of 37 = 0.7297  {'stands in the other edition too': 9, 'page number': 1}

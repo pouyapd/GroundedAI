@@ -1,0 +1,80 @@
+{
+  "dataset": "groundedai-regdocs-test-v2",
+  "pairs": [
+    {
+      "old": "mdcg-2019-9-2019",
+      "new": "mdcg-2019-9-rev1",
+      "seconds": 0.32,
+      "counts": {
+        "added": 6,
+        "removed": 19,
+        "modified": 12,
+        "footnote_number": 0,
+        "abbreviation": 0
+      },
+      "truncated": false,
+      "listed": 6,
+      "listed_found": 5,
+      "listed_found_right_page": 4,
+      "official": 4,
+      "official_found_right_page": 4,
+      "reported": 37,
+      "not_noise": 27,
+      "not_noise_share": 0.7297,
+      "noise": {
+        "stands in the other edition too": 9,
+        "page number": 1
+      },
+      "labels": [
+        {
+          "id": "e001",
+          "type": "added",
+          "official": true,
+          "found": true,
+          "page_correct": true,
+          "change": 5
+        },
+        {
+          "id": "e002",
+          "type": "added",
+          "official": true,
+          "found": true,
+          "page_correct": true,
+          "change": 5
+        },
+        {
+          "id": "e003",
+          "type": "modified",
+          "official": true,
+          "found": true,
+          "page_correct": true,
+          "change": 16
+        },
+        {
+          "id": "e004",
+          "type": "added",
+          "official": true,
+          "found": true,
+          "page_correct": true,
+          "change": 35
+        },
+        {
+          "id": "e005",
+          "type": "removed",
+          "official": false,
+          "found": true,
+          "page_correct": false,
+          "change": 2
+        },
+        {
+          "id": "e006",
+          "type": "removed",
+          "official": false,
+          "found": false,
+          "page_correct": false,
+          "change": null
+        }
+      ]
+    }
+  ]
+}

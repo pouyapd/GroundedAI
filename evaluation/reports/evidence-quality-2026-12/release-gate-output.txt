@@ -1,0 +1,12 @@
+running regdocs-test-v2 ...
+PASS  regdocs-test-v2          citations.answers_with_invalid_labels         0  (<= 0.0)
+PASS  regdocs-test-v2          quotes.verbatim_share                         1  (>= 1.0)
+PASS  regdocs-test-v2          quotes.page_correct_share                     1  (>= 0.98)
+PASS  regdocs-test-v2          abstention.recall                           0.8  (>= 0.8)
+PASS  regdocs-test-v2          answers.correct.mean                     0.6047  (>= 0.6)
+FAIL  regdocs-test-v2          answers.precision                        0.6047  (>= 0.75)
+PASS  regdocs-test-v2          answers.false_refusal_rate               0.0465  (<= 0.25)
+PASS  regdocs-test-v2          retrieval.recall@5.mean                  0.8233  (>= 0.8)
+PASS  regdocs-test-v2          answers.errors                                0  (<= 0.0)
+PASS  regdocs-test-v2          answers.invalid_output                        0  (<= 0.0)
+9 of 10 limits met; 0 set errors
