@@ -11,6 +11,11 @@ deterministic metrics. No judge model is used. All numbers below come from repor
 
 > The EU medical-device benchmark and the regression gate (December 2026) are described in the
 > next section; their reports are in `evaluation/reports/hardening-2026-12/`.
+>
+> **Full quality and the regulatory v2 benchmark (December 2026):** development results, the
+> full-quality regression gate (`evaluation/gates/full-development.json`), the single held-out
+> run on regdocs-test-v2 (T6 and T11 not met), scanned copies and the edition comparison are in
+> [EVIDENCE_QUALITY_2026-12.md](EVIDENCE_QUALITY_2026-12.md).
 
 ## EU medical-device benchmark (2026-12)
 

@@ -49,8 +49,9 @@ with the reason. The official PDFs of the MDR, IVDR and MDCG guidance have a tex
 
 * **Choose the document under *Search in*.** A question about one guidance document should not
   pull passages from another.
-* **Ask for one fact at a time**, and **use the document's own words**. The default answer
-  generator refuses when a content word of the question does not occur in the retrieved text.
+* **Ask for one fact at a time.** In full quality (models downloaded) a question may use other
+  words than the document. In light mode, **use the document's own words**: it refuses when a
+  content word of the question does not occur in the retrieved text.
   From the development questions:
   * "Which class applies to software that monitors vital physiological parameters whose
     variations could result in immediate danger to the patient?" → answered, class IIb, quoted
@@ -76,29 +77,38 @@ with the reason. The official PDFs of the MDR, IVDR and MDCG guidance have a tex
 
 ## 6. Several versions
 
-Upload both versions and ask about one value. When the passages of two versions give different
-values, the answer shows a note and both values. The check does not list every change between
-two versions, it missed all 4 real changes between two NIST editions in testing, and it never
-says which version applies. Compare versions yourself, ideally with the official consolidated
-text and its amendment history.
+Upload both editions and open **Compare**. It lists the sentences the later edition changed,
+added or removed, with the page in each edition, and points out changed figures, units, limits,
+conditions, obligation words (shall, should, may), classes and references; *Check first* shows
+those. Running headers, page numbers, cover labels, footnote renumbering and abbreviations are
+listed apart. Export the list as CSV or the report as Markdown for your change assessment. It
+found every change that the revised MDCG documents list themselves (35 of 35 and 4 of 4), but
+some reported changes are only sentences cut differently (10 of 37 on the held-out pair). It
+does not judge whether a change matters for your device, and it never says which edition
+applies.
+
+When you ask a question across both editions and their quoted values differ, the answer shows a
+note with both values.
 
 ## 7. Keep your own record
 
-GroundedAI does not store questions or answers. If an answer matters for your work, record the
-question, the quote, the page, and the document's version and hash in your own files.
+The server does not store questions or answers; the web interface keeps the last answers in
+your browser tab. If an answer matters for your work, use *Download record (JSON)* or *Copy
+record (Markdown)* under the answer: it holds the question, the quotes, their pages and the
+document's hash. Keep it in your own files.
 
 ## How well it works
 
-Measured with the default settings: extractive generator, hashing embedder, relevance check v3.
-
-| Set | Documents | Answerable questions correct | Refused although answerable | Unanswerable questions refused |
+| Set | Mode | Answerable questions correct | Shown answers correct | Unanswerable questions refused |
 |---|---|---|---|---|
-| MDR development (24 questions) | MDCG 2019-11 Rev.1, MDCG 2020-1 | 12 of 20 | 4 | 4 of 4 |
-| MDR test (37 questions, held out, one run) | MDR 2017/745, MDCG 2021-24 Rev.1 | 14 of 33 | 14 | 4 of 4 |
+| MDCG development, 4 documents (53 questions) | full | 34 of 43 | 0.81 | 10 of 10 |
+| MDCG 2019-9 and MHRA software guidance (60 questions, held out, one run) | full | 26 of 43 | 0.60 | 8 of 10 |
+| MDR test (37 questions, held out, one run) | light | 14 of 33 | – | 4 of 4 |
 
-In both sets every quote was verbatim and on the page given. The questions were written by one
-person from the PDF text before any run. IVDR documents are not in the benchmark. Details:
-[EVALUATION.md](EVALUATION.md#eu-medical-device-benchmark-2026-12) and
+In every set every quote was verbatim and on the page given. Four in ten answers shown in the
+held-out full-quality run were wrong: the quote was real but not the answer. IVDR documents are
+not in the benchmark yet. Details:
+[EVIDENCE_QUALITY_2026-12.md](EVIDENCE_QUALITY_2026-12.md) and
 [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
 
 ## Confidential documents
