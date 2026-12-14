@@ -243,3 +243,62 @@ technical evaluation on public documents, locally or in Docker Compose.
 * No accessibility audit with a screen reader; the interface was checked for keyboard use,
   labels and phone width only.
 * No customer, consultant or regulatory professional has used or assessed GroundedAI.
+
+## 9. Follow-up on T6 and T11 (2026-12-14, development data only)
+
+The consumed test set `regdocs-test-v2` was not run again and its questions were not opened. Its
+reported results above stay the release evidence. Everything below is **development** data and
+is not independent validation.
+
+**T11 root causes** (found on the development pair MDCG 2019-11 and on MDCG 2020-3 2020 -> Rev.1,
+an unlabelled pair added for this check; `scripts/eval_editions.py` and the 0.75 limit unchanged):
+
+- the filter for text that was only cut into sentences differently applied to sentences of six
+  words or more, so figure labels, headings and cover fragments were reported as added or
+  removed although the same words stand at the same place of the other edition;
+- a section number on its own line ("11.") was a sentence of its own, so a renumbered heading
+  showed as a lone removed number. It now joins its heading; a change made only of a leading
+  section number is listed apart as `numbering`, as footnote numbers are.
+
+Short fragments with digits are always reported, so a changed figure cannot disappear.
+
+| Pair | T11 before | T11 after | T10 |
+|---|---|---|---|
+| MDCG 2019-11 -> Rev.1 (labelled) | 106/107 | 108/108 | 35/35, unchanged |
+| MDCG 2020-3 -> Rev.1 (unlabelled) | 95/101 = 0.94 | 94/98 = 0.96 | - |
+
+The four left on the second pair are two figure labels with digits ("B1", "C4"), kept on
+purpose, and two cover or title lines.
+
+**T6 root causes** (found on the development sets; two iterations):
+
+- a numbered item on its own line lost its number to the line before ("take into account: 1."),
+  so the list introduction lost its colon and no items were carried into the answer;
+- carried items stopped at the first item ending in a full stop; a statement was quoted without
+  the "This includes for example:" list after it;
+- collecting a list ran past its end (every item ends in ";") into the next paragraph and spent
+  the size limit there before taking the earlier items; footnotes between items stopped it.
+
+| Set (full quality) | Precision before | Precision after | False refusals | Unanswerable refused | Quotes verbatim / page |
+|---|---|---|---|---|---|
+| regdocs-dev-v5 challenge (new, 15 + 3 questions) | 0.60 | 0.73 | 0 -> 0 | 3/3 -> 3/3 | 1.0 / 1.0 |
+| regdocs-dev-v2 | 0.81 | 0.81 | 0.02 | 10/10 | 1.0 / 1.0 |
+| regdocs-dev-v3 | 0.78 | 0.78 | 0.04 | 6/8 | 1.0 / 1.0 |
+| regdocs-dev-v4 | 0.81 | 0.81 | 0.09 | 5/6 | 1.0 / 1.0 |
+
+On the existing sets 13 answers changed and none lost a key fact; two partial answers gained one
+(v014, v015). Recall@5 is unchanged everywhere. Full development gate 81/81, light gate 61/61.
+
+**Not reached:** precision 0.75 on the challenge set (0.73, 11 of 15). Remaining causes:
+
+- a list that continues on the next page after the footnotes is not completed when the next
+  chunk is not appended to the passage (c001, v015);
+- step-by-step procedures longer than the 700-character list limit are cut after two steps
+  (c014);
+- a question in everyday words ("moving production to another factory") is answered with a
+  general sentence instead of the list item that answers it (c010), and safety is confused with
+  security in a two-list passage (c004). These are ranking errors of the small cross-encoder.
+
+Smallest next fix: append the following chunk in `complete_passages` when a passage ends inside a
+list before its footnotes, and give numbered steps their own larger limit. The ranking errors
+need a better sentence scorer, which is out of scope.

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### T6 and T11 follow-up (2026-12-14)
+
+- **Lists and procedures in answers:** numbered items keep their number and their list; a list is
+  collected from its start to its end, across page footnotes; "This includes for example:" lists
+  are quoted with the statement they belong to. Development challenge set: precision 0.60 to 0.73.
+- **Edition comparison:** short fragments cut differently at the same place and lone section
+  numbers are no longer reported as changes; a change of a leading section number only is listed
+  apart as `numbering`. Figures are always reported.
+
 ### Evidence quality and product round (2026-12-08 to 2026-12-11)
 
 Branch `upgrade/evidence-quality-2026-12`; report: `docs/EVIDENCE_QUALITY_2026-12.md`.
