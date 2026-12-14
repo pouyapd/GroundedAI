@@ -287,7 +287,7 @@ function Summary({ result }: { result: EditionComparison }) {
   );
 }
 
-const KIND_TONE = { modified: "warning", added: "info", removed: "critical", footnote_number: "neutral", abbreviation: "neutral" } as const;
+const KIND_TONE = { modified: "warning", added: "info", removed: "critical", footnote_number: "neutral", abbreviation: "neutral", numbering: "neutral" } as const;
 
 function ChangeItem({ change, result }: { change: EditionChange; result: EditionComparison }) {
   const diff = useMemo(

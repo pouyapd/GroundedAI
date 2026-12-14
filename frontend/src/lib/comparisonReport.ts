@@ -7,10 +7,11 @@ export const KIND_LABELS: Record<EditionChange["kind"], string> = {
   removed: "Removed",
   footnote_number: "Footnote numbers only",
   abbreviation: "Abbreviation only",
+  numbering: "Section number only",
 };
 
 /** Kinds that rarely change the meaning: the server lists them apart, so the page does too. */
-export const MINOR_KINDS: EditionChange["kind"][] = ["footnote_number", "abbreviation"];
+export const MINOR_KINDS: EditionChange["kind"][] = ["footnote_number", "abbreviation", "numbering"];
 
 /** "MDCG 2019-11: Guidance ..." -> "mdcg 2019-11": what two editions of one document share. */
 function designation(title: string): string | null {

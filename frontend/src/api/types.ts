@@ -521,7 +521,7 @@ export interface ComparedDocument {
 }
 
 export interface EditionChange {
-  kind: "added" | "removed" | "modified" | "footnote_number" | "abbreviation";
+  kind: "added" | "removed" | "modified" | "footnote_number" | "abbreviation" | "numbering";
   old_text: string;
   new_text: string;
   old_pages: number[];

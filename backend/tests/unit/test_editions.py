@@ -329,3 +329,59 @@ def test_a_changed_title_on_the_cover_is_still_a_change() -> None:
     changes = compare(old, new).changes
     assert len(changes) == 1
     assert "gadgets" in (changes[0].new_text or "")
+
+
+# --- short fragments and section numbers (2026-12-14, T11 on development pairs) --------------
+
+
+def test_a_short_label_cut_differently_at_the_same_place_is_not_reported() -> None:
+    # Root cause of most layout noise: a figure label or heading under MOVED_MIN_WORDS words
+    # that the other edition reads into a neighbouring sentence was reported as removed.
+    old = [(1, "Change of the design?\n\nPurpose?\n\nThe manufacturer decides.")]
+    new = [(1, "Change of the design Purpose?\n\nThe manufacturer decides.")]
+    assert "Purpose?" in [unit.text for unit in sentences(old)]
+    assert "Purpose?" not in [unit.text for unit in sentences(new)]
+    result = compare(old, new)
+    assert [c for c in result.changes if c.kind in ("added", "removed")] == []
+
+
+def test_a_changed_short_table_cell_is_still_reported() -> None:
+    old = [(1, "Device class\nClass I\nRule applies.\nApplicable\nNot applicable\nNo")]
+    new = [(1, "Device class\nClass I\nRule applies.\nApplicable\nNot applicable\nYes")]
+    kinds = {(c.kind, c.old_text, c.new_text) for c in compare(old, new).changes}
+    assert any(
+        "No" in (old_text, new_text) or "Yes" in (old_text, new_text)
+        for _, old_text, new_text in kinds
+    )
+
+
+def test_a_short_fragment_with_a_figure_is_always_reported() -> None:
+    # The same words stand next to it in the other edition, but a fragment with digits is
+    # never taken for a different cut: a changed figure must not disappear.
+    old = [(1, "The period is set below. 15 days. Report to the authority.")]
+    new = [(1, "The period is set below. Report to the authority. See 15 days and 15 days.")]
+    assert "15 days." in [unit.text for unit in sentences(old)]
+    removed = [c.old_text for c in compare(old, new).changes if c.kind == "removed"]
+    assert removed == ["15 days."]
+
+
+def test_a_section_number_on_its_own_line_joins_its_heading() -> None:
+    units = sentences([(1, "11.\nAnnex III - Usability\n\nText follows.")])
+    assert units[0].text == "11. Annex III - Usability"
+
+
+def test_a_heading_that_lost_its_number_is_listed_apart_as_numbering() -> None:
+    body = "The examples below are given for guidance only."
+    old = [(1, f"Scope of the guidance applies.\n11.\nAnnex III - Usability\n{body}")]
+    new = [(1, f"Scope of the guidance applies.\nAnnex III - Usability\n{body}")]
+    changes = compare(old, new).changes
+    assert [(c.kind, c.old_text, c.new_text) for c in changes] == [
+        ("numbering", "11. Annex III - Usability", "Annex III - Usability")
+    ]
+    assert compare(old, new).counts()["numbering"] == 1
+
+
+def test_a_changed_number_inside_a_heading_is_a_change() -> None:
+    old = [(1, "Intro text is here.\n3.2 Reporting within 15 days\nMore text.")]
+    new = [(1, "Intro text is here.\n3.2 Reporting within 10 days\nMore text.")]
+    assert [c.kind for c in compare(old, new).changes] == ["modified"]

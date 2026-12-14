@@ -31,6 +31,11 @@ is compared as its own sentence. Text without superscripts (pypdf, plain text) f
 recognising markers by position (glued to a word, between a word and punctuation), and differences
 made only of such numbers are listed apart as "footnote_number".
 
+Section numbers. A heading number that stands alone on its line ("11." above "Annex III") is
+read with its heading. A change made only of a different or missing leading section number
+("11. Annex III" -> "Annex III", "3.2 Scope" -> "3.3 Scope") is listed apart as "numbering".
+Any other difference in digits is a change.
+
 Abbreviations. A revision often writes a term as the abbreviation it defines ("medical device
 software" -> "MDSW"). A change made of nothing else is listed apart as "abbreviation".
 
@@ -64,7 +69,7 @@ from groundedai.core.text import (
     split_sentences,
 )
 
-ChangeKind = Literal["added", "removed", "modified", "footnote_number", "abbreviation"]
+ChangeKind = Literal["added", "removed", "modified", "footnote_number", "abbreviation", "numbering"]
 
 BOILERPLATE_SHARE = 0.3
 BOILERPLATE_MIN_PAGES = 3
@@ -74,6 +79,10 @@ PAIR_SIMILARITY = 0.5
 # Two passages in different places are the same one, changed, only when they are more alike.
 MOVED_SIMILARITY = 0.6
 MOVED_MIN_WORDS = 6
+# A shorter added or removed sentence (a heading, a figure label, a cover line) is not reported
+# when the same words stand as often at the corresponding place of the other edition, within
+# this many sentences: the text was only cut or read in a different order. Never with digits.
+NEARBY_SENTENCES = 8
 # An uncommon word stands in at most this many left-over sentences (or 1% of them).
 UNCOMMON_IN = 25
 UNCOMMON_SHARED = 2
@@ -95,6 +104,8 @@ _SUPERSCRIPT_DIGITS = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹", "0123456789")
 # A footnote body: a line that starts with a number, then a capital or an opening quote; the
 # number may stand on a line of its own.
 _BODY_LINE_RE = re.compile(r"(?m)^(\d{1,3})[ \n](?=[A-Z“\"(])")
+_SECTION_NUMBER_RE = re.compile(r"^(?:\d{1,3}\.(?:\d{1,3}\.?)*|[IVX]{1,5}\.)$")
+_LEADING_NUMBER_RE = re.compile(r"^\s*(?:\d{1,3}\.(?:\d{1,3}\.?)*|[IVX]{1,5}\.)\s+(?=\S)")
 _SENTENCE_END = (".", "!", "?", ":", ";", '"', "”", ")")
 # Words of an edition label ("Rev.1", "June 2025", "revision 1 changes"): a change made only of
 # these, digits and words of the other edition's cover pages is the edition's label, not content.
@@ -163,6 +174,7 @@ class Comparison:
             "modified",
             "footnote_number",
             "abbreviation",
+            "numbering",
         )
         return {kind: counter.get(kind, 0) for kind in kinds}
 
@@ -280,6 +292,7 @@ def sentences(pages: Sequence[Page], layout: set[str] | None = None) -> list[Sen
             for part in split_sentences(_split_footnote_bodies(footnotes, markers))
         ]
     units.extend(notes)
+    units = _with_section_numbers(units)
     result = []
     for page, last, text in units:
         words = tokens(text)
@@ -288,6 +301,38 @@ def sentences(pages: Sequence[Page], layout: set[str] | None = None) -> list[Sen
                 Sentence(page, normalize_whitespace(text), words, last if last != page else None)
             )
     return result
+
+
+def _with_section_numbers(
+    units: list[tuple[int | None, int | None, str]],
+) -> list[tuple[int | None, int | None, str]]:
+    """A section number on its own ("11.", "3.2.") joins the heading that follows it on the
+    same page, so that a renumbered heading is one sentence and not a lone number."""
+    joined: list[tuple[int | None, int | None, str]] = []
+    pending: tuple[int | None, int | None, str] | None = None
+    for unit in units:
+        if pending is not None:
+            if unit[0] == pending[0] and unit[2][:1].isupper():
+                unit = (pending[0], unit[1], f"{pending[2].strip()} {unit[2]}")
+            else:
+                joined.append(pending)
+            pending = None
+        if _SECTION_NUMBER_RE.match(unit[2].strip()):
+            pending = unit
+        else:
+            joined.append(unit)
+    if pending is not None:
+        joined.append(pending)
+    return joined
+
+
+def _numbering_only(old: Sentence, new: Sentence) -> bool:
+    """The two differ only in a leading section number ("11. Annex III" -> "Annex III")."""
+    old_rest = _LEADING_NUMBER_RE.sub("", old.text, count=1)
+    new_rest = _LEADING_NUMBER_RE.sub("", new.text, count=1)
+    if old_rest == old.text and new_rest == new.text:
+        return False
+    return bool(tokens(old_rest)) and tokens(old_rest) == tokens(new_rest)
 
 
 def _on_cover(unit: Sentence) -> bool:
@@ -588,6 +633,36 @@ def _pair_elsewhere(
     return pairs, False
 
 
+def _occurrences(unit: Sentence, units: Sequence[Sentence]) -> int:
+    """How often the unit's words stand in the units: whole words for a single short word,
+    otherwise the squashed words, so that a different cut or a missing space ("QuestionE")
+    does not matter."""
+    if len(unit.words) == 1 and len(unit.words[0]) < 4:
+        return sum(item.words.count(unit.words[0]) for item in units)
+    return "".join(squashed(item.words) for item in units).count(squashed(unit.words))
+
+
+def _stands_nearby(
+    unit: Sentence,
+    span: tuple[int, int, int, int],
+    old_units: Sequence[Sentence],
+    new_units: Sequence[Sentence],
+    is_old: bool,
+) -> bool:
+    """A short added or removed sentence whose words stand at least as often near the
+    corresponding place of the other edition as near its own place."""
+    if not unit.words or len(unit.words) >= MOVED_MIN_WORDS:
+        return False
+    if any(character.isdigit() for character in unit.text):
+        return False  # a changed number is always reported
+    i1, i2, j1, j2 = span
+    own, other = (old_units, new_units) if is_old else (new_units, old_units)
+    own_low, own_high, other_low, other_high = (i1, i2, j1, j2) if is_old else (j1, j2, i1, i2)
+    near_own = own[max(0, own_low - NEARBY_SENTENCES) : own_high + NEARBY_SENTENCES]
+    near_other = other[max(0, other_low - NEARBY_SENTENCES) : other_high + NEARBY_SENTENCES]
+    return _occurrences(unit, near_other) >= _occurrences(unit, near_own)
+
+
 def compare(old_pages: Sequence[Page], new_pages: Sequence[Page]) -> Comparison:
     """Compares two editions given as (page number, page text) pairs."""
     old_layout, new_layout = layout_lines(old_pages), layout_lines(new_pages)
@@ -608,7 +683,10 @@ def compare(old_pages: Sequence[Page], new_pages: Sequence[Page]) -> Comparison:
     removed: list[list[Sentence]] = []
     added: list[list[Sentence]] = []
     unchanged = 0
+    spans: dict[int, tuple[int, int, int, int]] = {}  # id(sentence) -> its opcode
     for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+        for unit in (*old_units[i1:i2], *new_units[j1:j2]):
+            spans[id(unit)] = (i1, i2, j1, j2)
         if tag == "equal":
             unchanged += i2 - i1
         elif tag == "delete":
@@ -669,6 +747,23 @@ def compare(old_pages: Sequence[Page], new_pages: Sequence[Page]) -> Comparison:
 
     removed = without_resplit(removed, old_text, new_text)
     added = without_resplit(added, new_text, old_text)
+
+    def without_nearby(blocks: list[list[Sentence]], is_old: bool) -> list[list[Sentence]]:
+        nonlocal moved
+        kept_blocks = []
+        for block in blocks:
+            kept = [
+                unit
+                for unit in block
+                if not _stands_nearby(unit, spans[id(unit)], old_units, new_units, is_old)
+            ]
+            moved += len(block) - len(kept)
+            if kept:
+                kept_blocks.append(kept)
+        return kept_blocks
+
+    removed = without_nearby(removed, True)
+    added = without_nearby(added, False)
     # What is left, wherever it stands: a passage that moved and changed is one change.
     elsewhere, out_of_time = _pair_elsewhere(removed, added, deadline)
     truncated = truncated or out_of_time
@@ -693,7 +788,9 @@ def compare(old_pages: Sequence[Page], new_pages: Sequence[Page]) -> Comparison:
             labels += 1
             continue
         kind: ChangeKind = "modified"
-        if _footnotes_only(a, b, old_notes, new_notes):
+        if _numbering_only(a, b):
+            kind = "numbering"
+        elif _footnotes_only(a, b, old_notes, new_notes):
             kind = "footnote_number"
         elif _abbreviated(a.words, terms) == _abbreviated(b.words, terms):
             kind = "abbreviation"
