@@ -90,7 +90,7 @@ flowchart TB
     direction LR
     Q["Question"] --> R["Hybrid retrieval<br/>rerank*"] --> P["Disagreement and<br/>injection flags"] --> G["Quote sentences<br/>or local LLM"] --> K["Check citations,<br/>claims, relevance"] --> A["Answer: quotes,<br/>pages, checks"]
   end
-  I --> R
+  Indexing --> Answering
 ```
 
 <sub>* full quality, development branch</sub>
