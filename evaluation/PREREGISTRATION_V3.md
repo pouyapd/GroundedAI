@@ -35,6 +35,14 @@ counts above. A second, separate review checks every question against the text.
 `scripts/check_dataset_evidence.py` must pass. The development work on GroundedAI does not see
 the questions until the single run.
 
+**Storage (added 2026-12-14, before any question of this split exists).** The questions, labels
+and edition changes of this split are kept outside the public repository until after the single
+run; only the specification, the document manifest and the README are committed before it. The
+earlier held-out sets `groundedai-regdocs-test-v2` and `groundedai-mdr-test-v1` were published on
+the development branch by mistake on 2026-12-14 and are retired
+([docs/HISTORY_REWRITE_2026-12.md](../docs/HISTORY_REWRITE_2026-12.md)); none of their documents
+or questions may be reused here.
+
 ## Procedure
 
 1. Development continues on the development and validation sets only

@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Held-out test sets retired (2026-12-14)
+
+- The raw questions, answers and labels of `groundedai-regdocs-test-v2` and
+  `groundedai-mdr-test-v1`, published with this branch by mistake, were removed from its history;
+  the per-question records of their two reports were removed too, the aggregate results are
+  unchanged. Both sets are retired from independent validation
+  ([docs/HISTORY_REWRITE_2026-12.md](docs/HISTORY_REWRITE_2026-12.md), with the old and new
+  commit IDs). The next held-out split keeps its questions out of the public repository until
+  after its run.
+
 ### Documentation (2026-12-14)
 
 - **README rewritten** for first-time readers: the problem, what differs from a PDF chatbot, the

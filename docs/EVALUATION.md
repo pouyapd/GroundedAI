@@ -34,17 +34,17 @@ text of its document, on the page given, with both text clean-up versions.
 
 **Rules.** Every decision (relevance v3, keeping the hashing embedder) was made on the
 development set and the other development and validation sets. The test set was run once, with
-the settings fixed beforehand, at commit `c94d648` on mains power.
+the settings fixed beforehand, at commit `8221e7a` on mains power.
 
 | Run | Recall@1 | Recall@5 | MRR@10 | Answerable correct | False refusals | Unanswerable refused | Quotes verbatim / right page | Median latency | Power | Commit |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Development, relevance v2 (before) | 0.25 | 0.65 | 0.45 | 10 of 20 (0.50) | 7 | 4 of 4 | 100% / 100% | 29 ms | battery | `ea67fbb`+ |
-| Development, relevance v3 | 0.25 | 0.65 | 0.45 | 12 of 20 (0.60) | 4 | 4 of 4 | 100% / 100% | 40 ms | battery | `cdea0e3`+ |
-| Development, bge-small and relevance v3 | 0.60 | 0.80 | 0.69 | 12 of 20 (0.60) | 4 | 4 of 4 | 100% / 100% | 115 ms | battery | `cdea0e3`+ |
-| **Test (held out), final settings** | 0.41 | 0.68 | 0.56 | **14 of 33 (0.42)** | **14** | 4 of 4 | 100% / 100% | 85 ms | mains | `c94d648` |
+| Development, relevance v3 | 0.25 | 0.65 | 0.45 | 12 of 20 (0.60) | 4 | 4 of 4 | 100% / 100% | 40 ms | battery | `ffce2d6`+ |
+| Development, bge-small and relevance v3 | 0.60 | 0.80 | 0.69 | 12 of 20 (0.60) | 4 | 4 of 4 | 100% / 100% | 115 ms | battery | `ffce2d6`+ |
+| **Test (held out), final settings** | 0.41 | 0.68 | 0.56 | **14 of 33 (0.42)** | **14** | 4 of 4 | 100% / 100% | 85 ms | mains | `8221e7a` |
 
 "+" marks runs made with uncommitted changes (the benchmark files, then the relevance-v3 code,
-committed as `cdea0e3` and `d4fa7d0`). The regression gate's run at commit `c94d648` reproduced
+committed as `ffce2d6` and `a9c7e91`). The regression gate's run at commit `8221e7a` reproduced
 the relevance-v3 figures exactly. Latency on battery power is not comparable with mains power.
 
 **What the test run shows.** The development set overstated quality: 0.42 of answerable test
@@ -68,7 +68,7 @@ the default.
 
 `python scripts/eval_gate.py` runs the development and validation sets with the application's
 defaults and compares each report with limits in `evaluation/gates/regression.json`, recorded at
-commit `c94d648`:
+commit `8221e7a`:
 
 * no loss allowed on safety metrics: abstention recall, verbatim and page-correct quotes, invalid
   citation labels, false conflict reports, errors;

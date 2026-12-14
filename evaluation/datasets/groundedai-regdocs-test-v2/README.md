@@ -1,5 +1,13 @@
 # groundedai-regdocs-test-v2 (held-out test split)
 
+> **Retired: publicly exposed on 2026-12-14.** The raw questions, answers and edition labels of this
+> held-out set were public on the development branch for about 30 minutes (17:26 to 17:56 UTC)
+> and were then removed from that branch's history
+> ([docs/HISTORY_REWRITE_2026-12.md](../../../docs/HISTORY_REWRITE_2026-12.md)). Copies may exist
+> outside this repository, so the set is **permanently unsuitable for independent validation**.
+> Do not run it again for a release or report new results on it. Its one recorded run
+> (2026-12-13) stays in the reports as historical evidence only.
+
 **Protected.** Do not read these questions while developing, and do not tune anything on them.
 They are run once, with the settings frozen in `evaluation/gates/release-v2.json`, as described
 in `evaluation/PREREGISTRATION_V2.md`.

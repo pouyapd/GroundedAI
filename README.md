@@ -323,7 +323,10 @@ not used in development; 60 questions written without access to GroundedAI; run 
 
 **The release candidate failed two of its eleven pre-registered thresholds**, so the development
 branch is not released. Full table with intervals:
-[docs/EVIDENCE_QUALITY_2026-12.md](docs/EVIDENCE_QUALITY_2026-12.md).
+[docs/EVIDENCE_QUALITY_2026-12.md](docs/EVIDENCE_QUALITY_2026-12.md). On 2026-12-14 the raw
+questions of this test set (and of the earlier MDR test set) were published with this branch by
+mistake for about 30 minutes, then removed from its history; both sets are retired and will not
+be used to validate any later version ([docs/HISTORY_REWRITE_2026-12.md](docs/HISTORY_REWRITE_2026-12.md)).
 
 **After the held-out run** (development data only; the test set was not used again): lists that
 continue across pages, long numbered procedures and edition-comparison noise were worked on.

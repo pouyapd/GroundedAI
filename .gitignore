@@ -88,3 +88,10 @@ experiments/deploy/runs/
 !training/data/
 training/runs/
 **/adapter_model.safetensors
+
+# Retired held-out test sets (published by mistake on 2026-12-14, then removed from the branch
+# history): the raw questions, answers and labels are kept outside the repository. Never commit
+# them again, and keep the questions of any future held-out split out of the public repository.
+evaluation/datasets/groundedai-regdocs-test-v2/questions.jsonl
+evaluation/datasets/groundedai-regdocs-test-v2/editions.jsonl
+evaluation/datasets/groundedai-mdr-test-v1/questions.jsonl

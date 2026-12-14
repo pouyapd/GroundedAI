@@ -54,7 +54,7 @@ Answer quality, extractive generator and hashing embedder, relevance v2 (before)
 | NIST validation | 10 → 10 of 15 | 1 → 1 | 3 of 3 → 3 of 3 | n/a |
 | NIST validation, relevance | 2 → 2 of 7 | 3 → 3 | 7 of 7 → 7 of 7 | n/a |
 
-Held-out tests, run once with the final settings (mains power, commit `c94d648`):
+Held-out tests, run once with the final settings (mains power, commit `8221e7a`):
 
 | Set | Answerable correct | False refusals | Unanswerable refused | Quotes verbatim, right page | Recall@5 |
 |---|---|---|---|---|---|
@@ -72,15 +72,15 @@ setting was changed afterwards.
 |---|---|
 | `73bda8a` | Per-tenant keys, document isolation, operator-only endpoints, auth-failure and read rate limits, `whoami`, pgvector iterative scans; a tenant bug in processing found on PostgreSQL and fixed |
 | `ea67fbb` | Pages without text recorded and named; parse time limit; AES-encrypted PDFs; `cryptography` 51.0.1, `filelock` 4.3.3 |
-| `cdea0e3` | EU medical-device benchmark (development and held-out test), hash-checked fetching, evidence validation |
-| `d4fa7d0` | Relevance gate v3, with development reports and the bge-small comparison |
-| `48710b5` | Front end: workspace and role, member keys kept off operator screens, unsearched pages shown |
-| `4a88e7a` | Placeholder PDF titles ignored |
-| `c94d648` | Browser demo: keep documents after a reload (opt-in); a reset race found by the e2e check and fixed |
-| `18b1afd` | Held-out test runs |
-| `b3fe9dc` | Answer-quality regression gate, in CI |
-| `72ddbb2` | Status note when text goes to an Ollama server at a network address |
-| `74c948e` | Front-end development tools updated (npm audit 12 → 0) |
+| `ffce2d6` | EU medical-device benchmark (development and held-out test), hash-checked fetching, evidence validation |
+| `a9c7e91` | Relevance gate v3, with development reports and the bge-small comparison |
+| `f6c87be` | Front end: workspace and role, member keys kept off operator screens, unsearched pages shown |
+| `c11eac8` | Placeholder PDF titles ignored |
+| `8221e7a` | Browser demo: keep documents after a reload (opt-in); a reset race found by the e2e check and fixed |
+| `c24f054` | Held-out test runs |
+| `37a8f6b` | Answer-quality regression gate, in CI |
+| `5505bbf` | Status note when text goes to an Ollama server at a network address |
+| `7a955b7` | Front-end development tools updated (npm audit 12 → 0) |
 | (docs) | README, ARCHITECTURE, SECURITY, TESTING, EVALUATION, ONLINE_DEMO, CHANGELOG updated; PRIVACY, KNOWN_LIMITATIONS, RELEASE_READINESS, REGULATORY_WORKFLOW and this report added |
 
 ## Decisions

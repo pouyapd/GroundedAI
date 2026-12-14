@@ -1,7 +1,7 @@
 # Evidence quality and product round (December 2026)
 
 Branch `upgrade/evidence-quality-2026-12`, 2026-12-08 to 2026-12-12, on top of the hardening
-round (`0305e77`). Nothing was pushed, merged, released or deployed; the live API and the live
+round (`9f518f7`). Nothing was pushed, merged, released or deployed; the live API and the live
 demo still run `main`. All figures come from report files named below; timings are from the
 development laptop (Intel i7-1255U, no GPU, Windows 11), on mains power unless marked.
 
@@ -82,7 +82,7 @@ The light mode is unchanged: `python scripts/eval_gate.py --sets all`, 61 of 61 
 ### Held-out test (regdocs-test-v2, one run)
 
 `python scripts/eval_gate.py --gate evaluation/gates/release-v2.json --sets all`, on 2026-12-13
-at commit `ad1fae0`, with the settings frozen in `76779ea` (extractive generator, quality=full),
+at commit `05dc5db`, with the settings frozen in `b4069a4` (extractive generator, quality=full),
 after the development gate had passed on the same code. Reports, unchanged:
 `evaluation/reports/evidence-quality-2026-12/`. Documents: MDCG 2019-9 (2019 and Rev.1 2022) and
 the MHRA guidance on stand-alone software (UK), none used in development. 60 questions written
@@ -132,7 +132,7 @@ run above counts. A further claim of quality needs a new held-out set (section 8
   recognition confidence of 0.8. Pages that are not read are listed with the reason and named in
   refusals; OCR passages are marked in documents, answers and exports.
 * **OCR pages were not cleaned** (found with `scripts/eval_scanned.py`): the running header was
-  glued to the first sentence of each scanned page and quoted. Fixed in `e441bf8`; headers and
+  glued to the first sentence of each scanned page and quoted. Fixed in `e67b56f`; headers and
   page numbers are now found on all pages together.
 * **Scanned copies** (`scripts/eval_scanned.py`: each page printed at 150 dpi, turned by 0.4°,
   grey, JPEG; same questions, same pipeline):
@@ -166,8 +166,8 @@ may), negations, classes and references. Cover labels, footnote renumbering and 
 listed apart. Export as CSV or Markdown.
 
 Root causes fixed on the way: only letters and digits were compared, so −20 °C to 20 °C, ≥ to ≤,
-€100 to £100 and 1.5 ml to 15 ml were hidden (`daa6688`); footnote numbers counted as changed
-figures (`6bbcdf9`); a cover line that gained the document number led the list (`e8bb4fc`).
+€100 to £100 and 1.5 ml to 15 ml were hidden (`ac02e50`); footnote numbers counted as changed
+figures (`f7164d0`); a cover line that gained the document number led the list (`de91fd5`).
 
 `python scripts/eval_editions.py`, development pair MDCG 2019-11 (2019 and Rev.1 2025): all 35
 changes the revision lists in its own history found on the right page (T10 measure), all 62
@@ -227,8 +227,9 @@ technical evaluation on public documents, locally or in Docker Compose.
 
 ## 8. Not done
 
-* **A new held-out test.** regdocs-test-v2 has been used; any change made from now on needs a new
-  split. `evaluation/PREREGISTRATION_V3.md` fixes the procedure and thresholds for it. Its
+* **A new held-out test.** regdocs-test-v2 has been used, and on 2026-12-14 it was also exposed
+  publicly and retired ([HISTORY_REWRITE_2026-12.md](HISTORY_REWRITE_2026-12.md)); any change
+  made from now on needs a new split. `evaluation/PREREGISTRATION_V3.md` fixes the procedure and thresholds for it. Its
   questions must be written by someone without access to GroundedAI's code and results; they
   were not written in this round.
 * **Precision.** The next step, to be chosen on development data only, is to refuse or ask back

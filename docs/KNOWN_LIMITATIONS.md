@@ -112,9 +112,13 @@ sometimes answer questions they should refuse. The LoRA-fine-tuned model is not 
 
 * **Small, single-author datasets.** The MDR sets (24 development and 37 test questions) and the
   NIST sets were written and labelled by one person, with no second annotator.
-* **The NIST test set has been used in earlier rounds.** Its figures are not an unbiased estimate.
-  The MDR test set has now been run once; after any change made because of it, a new test split is
-  needed.
+* **The NIST test set has been used in earlier rounds,** and its questions are public in this
+  repository. Its figures are not an unbiased estimate.
+* **The two regulatory held-out sets are retired.** `groundedai-mdr-test-v1` (run once on
+  2026-12-07) and `groundedai-regdocs-test-v2` (run once on 2026-12-13) were published on the
+  development branch by mistake on 2026-12-14 for about 30 minutes, then removed from its history
+  ([HISTORY_REWRITE_2026-12.md](HISTORY_REWRITE_2026-12.md)). They are not used for validation
+  again; the next held-out test needs a new split (`evaluation/PREREGISTRATION_V3.md`).
 * **The MDR corpus is the original 2017 text** (OJ L 117), not the consolidated version, so later
   amendments, for example to the transitional provisions, are not in it. IVDR documents are not in
   the benchmark.

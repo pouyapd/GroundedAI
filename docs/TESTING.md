@@ -72,8 +72,8 @@ Windows 11, Python 3.12.7, Node 24; on battery unless noted.
 | Browser walkthrough, full quality, by hand (2026-12-11) | upload, question across two editions, page opening, export, answer list after reload, Compare and its exports, 375 px width |
 | Docker Compose with PostgreSQL + pgvector (2026-12-10, mains) | light, `models download`, restart, full; upload, OCR, questions, comparison, restart |
 | `eval_gate.py` light (`regression.json`) | 61 of 61 limits |
-| `eval_gate.py` full (`full-development.json`) | 81 of 81 limits (at `ad1fae0`) |
-| Held-out release gate (`release-v2.json`), one run at `ad1fae0` | 9 of 10 limits; T6 precision not met; T11 not met ([report](EVIDENCE_QUALITY_2026-12.md)) |
+| `eval_gate.py` full (`full-development.json`) | 81 of 81 limits (at `05dc5db`) |
+| Held-out release gate (`release-v2.json`), one run at `05dc5db` | 9 of 10 limits; T6 precision not met; T11 not met ([report](EVIDENCE_QUALITY_2026-12.md)) |
 
 ## Hardening round (2026-12-07; branch `upgrade/hardening-2026-12`; development laptop)
 

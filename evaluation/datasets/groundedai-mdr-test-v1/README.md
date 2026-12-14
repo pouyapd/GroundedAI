@@ -1,5 +1,13 @@
 # groundedai-mdr-test-v1 (test) and groundedai-mdr-dev-v1 (development)
 
+> **Retired: publicly exposed on 2026-12-14.** The raw questions and answers of the test split of this
+> held-out set were public on the development branch for about 30 minutes (17:26 to 17:56 UTC)
+> and were then removed from that branch's history
+> ([docs/HISTORY_REWRITE_2026-12.md](../../../docs/HISTORY_REWRITE_2026-12.md)). Copies may exist
+> outside this repository, so the set is **permanently unsuitable for independent validation**.
+> Do not run it again for a release or report new results on it. Its one recorded run
+> (2026-12-07) stays in the reports as historical evidence only.
+
 Question sets on **public EU medical-device regulatory documents**: Regulation (EU) 2017/745
 (MDR) and guidance of the Medical Device Coordination Group (MDCG). They measure GroundedAI on
 the kind of document its regulatory workflow is meant for: long, dense, numbered legal text
