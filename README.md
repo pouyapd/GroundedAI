@@ -81,17 +81,16 @@ does it really say it?"
 ## How it works
 
 ```mermaid
-flowchart LR
-  U["Upload PDF / text"] --> V["Validate<br/>type, size, header"]
-  V --> X["Extract text per page<br/>PDFium or pypdf · OCR*"]
-  X --> C["Chunk with page breaks<br/>complete cut lists*"]
-  C --> I["Index<br/>BM25 + vectors"]
-  Q["Question"] --> R["Hybrid retrieval<br/>RRF · rerank*"]
+flowchart TB
+  subgraph Indexing
+    direction LR
+    U["Upload"] --> V["Validate"] --> X["Extract text per page<br/>OCR*"] --> C["Chunk with<br/>page breaks"] --> I["Index<br/>BM25 + vectors"]
+  end
+  subgraph Answering
+    direction LR
+    Q["Question"] --> R["Hybrid retrieval<br/>rerank*"] --> P["Disagreement and<br/>injection flags"] --> G["Quote sentences<br/>or local LLM"] --> K["Check citations,<br/>claims, relevance"] --> A["Answer: quotes,<br/>pages, checks"]
+  end
   I --> R
-  R --> P["Before answering<br/>disagreement · injection flags"]
-  P --> G["Generate<br/>quote sentences or local LLM"]
-  G --> K["Check<br/>citations · claims · relevance"]
-  K --> A["Answer with quotes,<br/>pages, checks, refusal reasons"]
 ```
 
 <sub>* full quality, development branch</sub>
