@@ -2,14 +2,31 @@
 
 ## Unreleased
 
+### Dependencies and README (2026-12-15)
+
+- **Security:** orjson 3.13.0 removed from the dependency locks (PYSEC-2026-4403 to -4406, no fixed
+  release). Only `langsmith` asked for it and it works without it; GroundedAI never imported it. The
+  locks are now installed with `--no-deps` in CI and in the Docker image.
+- **Security:** filelock 4.2.10 → 4.3.3 in the development and ML locks (known vulnerabilities fixed
+  in 4.3.0); cross-spawn, undici, zod, eslint and typescript-eslint updated in the front end's build
+  tools (12 npm advisories, none in the shipped bundle).
+- **CI:** the dependency audit now also covers the development lock and the front end's build tools.
+- **Browser demo of this branch starts again:** the server start-up always began a thread to load
+  models, which WebAssembly cannot do. The thread now starts only when a local model is configured.
+  orjson is no longer loaded in the browser either. The live demo (`main`) was not affected.
+- **Tests:** the re-index panel test waits for the call it checks (it failed now and then in CI);
+  `scripts/e2e_demo.py` follows the current answer card.
+- **README:** opens with a screenshot of the live demo, the main points and a table of what is in
+  the live demo, the API and the development branch.
+
 ### Held-out test sets retired (2026-12-14)
 
 - The raw questions, answers and labels of `groundedai-regdocs-test-v2` and
   `groundedai-mdr-test-v1`, published with this branch by mistake, were removed from its history;
   the per-question records of their two reports were removed too, the aggregate results are
   unchanged. Both sets are retired from independent validation
-  ([docs/HISTORY_REWRITE_2026-12.md](docs/HISTORY_REWRITE_2026-12.md), with the old and new
-  commit IDs). The next held-out split keeps its questions out of the public repository until
+  ([docs/HISTORY_REWRITE_2026-12.md](docs/HISTORY_REWRITE_2026-12.md)). Commit IDs in reports and
+  gates were changed to the rewritten history (2026-12-15). The next held-out split keeps its questions out of the public repository until
   after its run.
 
 ### Documentation (2026-12-14)

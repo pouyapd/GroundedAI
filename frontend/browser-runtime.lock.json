@@ -13,7 +13,6 @@
     "pydantic-core",
     "sqlalchemy",
     "pyyaml",
-    "orjson",
     "httpx",
     "anyio",
     "sniffio",

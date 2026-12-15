@@ -64,7 +64,7 @@
         }
       ],
       "measured": {
-        "commit": "49882128a0a3",
+        "commit": "b820825e60da",
         "uncommitted_changes": true,
         "date": "2026-12-08",
         "reason": "Relevance v4 (graded gate, inflections, asked-word scoring, list and condition carry) and text clean-up v2 revision 2 (QA-005, QA-006); hashing embedder."
@@ -126,7 +126,7 @@
         }
       ],
       "measured": {
-        "commit": "49882128a0a3",
+        "commit": "b820825e60da",
         "uncommitted_changes": true,
         "date": "2026-12-08",
         "reason": "Relevance v4 (graded gate, inflections, asked-word scoring, list and condition carry) and text clean-up v2 revision 2 (QA-005, QA-006); hashing embedder."
@@ -193,7 +193,7 @@
         }
       ],
       "measured": {
-        "commit": "49882128a0a3",
+        "commit": "b820825e60da",
         "uncommitted_changes": true,
         "date": "2026-12-08",
         "reason": "Relevance v4 (graded gate, inflections, asked-word scoring, list and condition carry) and text clean-up v2 revision 2 (QA-005, QA-006); hashing embedder."
@@ -256,7 +256,7 @@
         }
       ],
       "measured": {
-        "commit": "49882128a0a3",
+        "commit": "b820825e60da",
         "uncommitted_changes": true,
         "date": "2026-12-08",
         "reason": "Relevance v4 (graded gate, inflections, asked-word scoring, list and condition carry) and text clean-up v2 revision 2 (QA-005, QA-006); hashing embedder."
@@ -319,7 +319,7 @@
         }
       ],
       "measured": {
-        "commit": "49882128a0a3",
+        "commit": "b820825e60da",
         "uncommitted_changes": true,
         "date": "2026-12-08",
         "reason": "Relevance v4 (graded gate, inflections, asked-word scoring, list and condition carry) and text clean-up v2 revision 2 (QA-005, QA-006); hashing embedder."
@@ -382,7 +382,7 @@
         }
       ],
       "measured": {
-        "commit": "49882128a0a3",
+        "commit": "b820825e60da",
         "uncommitted_changes": true,
         "date": "2026-12-08",
         "reason": "Relevance v4 (graded gate, inflections, asked-word scoring, list and condition carry) and text clean-up v2 revision 2 (QA-005, QA-006); hashing embedder."

@@ -38,6 +38,7 @@ from groundedai.evaluation.pdf_fixture import make_pdf  # noqa: E402
 
 BOOT_TIMEOUT_MS = 240_000
 ANSWER_TIMEOUT_MS = 60_000
+ANSWER_CARD = "section.card[aria-labelledby='answer-heading']"
 MODEL_TIMEOUT_MS = 3_600_000
 LLM_ANSWER_TIMEOUT_MS = 600_000
 # Headless Chromium needs these to expose a WebGPU adapter (on Windows through Direct3D 11).
@@ -100,13 +101,13 @@ def _card_shot(page: Any, path: str) -> None:
     """The answer card from a full-page capture, so the sticky header does not cover it."""
     page.evaluate("window.scrollTo(0, 0)")
     page.wait_for_timeout(200)
-    box = page.locator(".card", has=page.locator(".answer-text")).first.bounding_box()
+    box = page.locator(ANSWER_CARD).bounding_box()
     page.screenshot(path=path, full_page=True, clip=box)
 
 
 def _answer_card(page: Any) -> str:
     """The answer card, whether the question was answered or refused."""
-    return str(page.locator(".card", has=page.locator(".answer-text")).first.inner_text())
+    return str(page.locator(ANSWER_CARD).inner_text())
 
 
 def run(page: Any, url: str, checks: Checks, shots: Path | None, work: Path) -> None:
@@ -146,10 +147,10 @@ def run(page: Any, url: str, checks: Checks, shots: Path | None, work: Path) -> 
         _card_shot(page, str(shots / "demo-answer-card.png"))
 
     _ask_example(page, "Ferry guide", "How many items can members borrow?")
-    card = str(page.locator("main").inner_text())
+    card = _answer_card(page)
     checks.check(
-        "a question the selected PDF cannot answer is refused",
-        "do not contain enough evidence" in card,
+        "a question the selected PDF cannot answer is refused with the missing words",
+        "Not enough evidence" in card and "Not found in the passages" in card,
     )
     if shots:
         _full_page(page, str(shots / "demo-not-enough-evidence.png"))

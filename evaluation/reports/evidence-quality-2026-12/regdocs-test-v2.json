@@ -2560,12 +2560,12 @@
       "fastapi": "0.143.0"
     },
     "code": {
-      "commit": "ad1fae08b581",
+      "commit": "05dc5db7fe5e",
       "uncommitted_changes": false
     }
   },
   "code": {
-    "commit": "ad1fae08b581",
+    "commit": "05dc5db7fe5e",
     "uncommitted_changes": false
   },
   "per_question_removed": "The 60 per-question records (questions' answers, quotes and claims) were removed from the published history on 2026-12-14 because this held-out test set was exposed publicly; the aggregate results above are unchanged."

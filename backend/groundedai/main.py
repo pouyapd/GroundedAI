@@ -68,7 +68,8 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
                 "recovered_documents": recovered,
             },
         )
-        threading.Thread(target=active.load_models, name="load-models", daemon=True).start()
+        if active.has_models_to_load:  # none in the browser demo, which cannot start threads
+            threading.Thread(target=active.load_models, name="load-models", daemon=True).start()
         try:
             yield
         finally:

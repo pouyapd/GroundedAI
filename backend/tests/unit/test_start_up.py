@@ -7,9 +7,11 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
+from fastapi.testclient import TestClient
 
 from groundedai.core.config import Settings
 from groundedai.core.errors import ProviderUnavailable
+from groundedai.main import create_app
 from groundedai.services.container import Lazy, Services
 
 
@@ -54,3 +56,17 @@ def test_a_missing_model_is_logged_and_does_not_raise(
     with caplog.at_level("WARNING", logger="groundedai"):
         Services.load_models(_services(settings, missing, missing))
     assert [record.message for record in caplog.records] == ["models_not_loaded"]
+
+
+def test_no_thread_is_started_without_local_models(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The browser demo runs the same start-up, and WebAssembly cannot start threads."""
+
+    def no_threads(*args: Any, **kwargs: Any) -> None:
+        raise RuntimeError("can't start new thread")
+
+    monkeypatch.setattr("groundedai.main.threading", SimpleNamespace(Thread=no_threads))
+    settings = _settings(tmp_path, quality="light", trusted_hosts=["testserver"])
+    with TestClient(create_app(settings)) as client:
+        assert client.get("/health").status_code == 200

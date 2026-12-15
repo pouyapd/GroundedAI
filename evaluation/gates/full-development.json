@@ -64,7 +64,7 @@
       ],
       "fetch": "python scripts/fetch_regulatory_corpus.py",
       "measured": {
-        "commit": "2f2263e02fb7",
+        "commit": "738a9305f7d4",
         "uncommitted_changes": true,
         "date": "2026-12-11",
         "reason": "First limits of the full-quality pipeline"
@@ -127,7 +127,7 @@
       ],
       "fetch": "python scripts/fetch_regulatory_corpus.py",
       "measured": {
-        "commit": "8fca4e6bf566",
+        "commit": "81961accf36e",
         "uncommitted_changes": true,
         "date": "2026-12-11",
         "reason": "First limits of the full-quality pipeline"
@@ -190,7 +190,7 @@
       ],
       "fetch": "python scripts/fetch_regulatory_corpus.py",
       "measured": {
-        "commit": "8fca4e6bf566",
+        "commit": "81961accf36e",
         "uncommitted_changes": true,
         "date": "2026-12-11",
         "reason": "First limits of the full-quality pipeline"
@@ -253,7 +253,7 @@
       ],
       "fetch": "python scripts/fetch_regulatory_corpus.py",
       "measured": {
-        "commit": "8fca4e6bf566",
+        "commit": "81961accf36e",
         "uncommitted_changes": true,
         "date": "2026-12-11",
         "reason": "First limits of the full-quality pipeline"
@@ -316,7 +316,7 @@
       ],
       "fetch": "python scripts/fetch_nist_corpus.py",
       "measured": {
-        "commit": "8fca4e6bf566",
+        "commit": "81961accf36e",
         "uncommitted_changes": true,
         "date": "2026-12-11",
         "reason": "First limits of the full-quality pipeline"
@@ -378,7 +378,7 @@
         }
       ],
       "measured": {
-        "commit": "8fca4e6bf566",
+        "commit": "81961accf36e",
         "uncommitted_changes": true,
         "date": "2026-12-11",
         "reason": "First limits of the full-quality pipeline"
@@ -440,7 +440,7 @@
         }
       ],
       "measured": {
-        "commit": "8fca4e6bf566",
+        "commit": "81961accf36e",
         "uncommitted_changes": true,
         "date": "2026-12-11",
         "reason": "First limits of the full-quality pipeline"
@@ -507,7 +507,7 @@
         }
       ],
       "measured": {
-        "commit": "8fca4e6bf566",
+        "commit": "81961accf36e",
         "uncommitted_changes": true,
         "date": "2026-12-11",
         "reason": "First limits of the full-quality pipeline"

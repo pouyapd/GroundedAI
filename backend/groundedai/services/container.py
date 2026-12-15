@@ -84,6 +84,10 @@ class Services:
     evaluation: EvaluationService
     status: StatusService
 
+    @property
+    def has_models_to_load(self) -> bool:
+        return self.settings.embedding_provider == "onnx" or _reranks_with_onnx(self.settings)
+
     def load_models(self) -> None:
         """Load the local models now, so that the first question does not wait for them.
 
@@ -92,7 +96,7 @@ class Services:
         try:
             if self.settings.embedding_provider == "onnx":
                 self.embedding.get().embeddings.embed_query("ready")
-            if self.settings.reranker == "cross-encoder" and self.settings.model_runtime == "onnx":
+            if _reranks_with_onnx(self.settings):
                 reranker = self.reranker.get()
                 if reranker is not None:
                     reranker.score("ready", ["ready"])
@@ -102,6 +106,10 @@ class Services:
     def close(self) -> None:
         self.qa.close()
         self.engine.dispose()
+
+
+def _reranks_with_onnx(settings: Settings) -> bool:
+    return settings.reranker == "cross-encoder" and settings.model_runtime == "onnx"
 
 
 def build_services(
