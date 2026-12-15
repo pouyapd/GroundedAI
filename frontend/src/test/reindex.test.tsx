@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
@@ -74,7 +74,8 @@ describe("ReindexPanel", () => {
     expect(await screen.findByText(/1 failed \(they keep their previous index\)/, {}, { timeout: 4000 })).toBeInTheDocument();
     expect(screen.getByText(/Boiler guide: The PDF has no extractable text/)).toBeInTheDocument();
     expect(screen.getByText("2 documents indexed with older settings")).toBeInTheDocument();
-    expect(onFinished).toHaveBeenCalled();
+    // The effect that calls it runs just after the text is on the page.
+    await waitFor(() => expect(onFinished).toHaveBeenCalled());
   });
 
   it("shows nothing when every document is current and no job ran here", async () => {
