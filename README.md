@@ -1,7 +1,7 @@
 <h1 align="center">GroundedAI</h1>
 
 <p align="center">
-  <b>Ask your PDFs. Every statement in the answer comes with its exact quote, its page<br>and the checks that ran on it, or GroundedAI refuses and says why.</b>
+  <b>Ask your PDFs. Every statement in the answer comes with its exact quote, its page and the checks that ran on it, or GroundedAI refuses and says why.</b>
 </p>
 
 <p align="center">
@@ -33,7 +33,7 @@ citation as a claim to check, not as decoration.
 - **Checks after generation:** invented citation labels are flagged, and every statement is matched against the text that was really retrieved.
 - **Refusals with a reason** when the documents do not contain the answer.
 - **Disagreements shown:** when two sources give different values, both appear side by side.
-- **Measured, including the failures:** results come with pre-registered thresholds, and the two that were missed are [reported](#evaluation).
+- **Measured, including the failures:** results come with pre-registered thresholds, and the two that the unreleased development branch missed are [reported](#evaluation).
 
 **Built with** Python, FastAPI, SQLAlchemy, PostgreSQL + pgvector or SQLite FTS5, hybrid retrieval
 (BM25 + vectors, reciprocal rank fusion), LangChain, React 19 + TypeScript, Docker and GitHub
