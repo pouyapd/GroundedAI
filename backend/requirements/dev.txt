@@ -37,7 +37,7 @@ distro==1.9.0
     # via langsmith
 fastapi==0.143.0
     # via groundedai (backend/pyproject.toml)
-filelock==4.2.10
+filelock==4.3.3
     # via cachecontrol
 h11==0.16.0
     # via
@@ -106,8 +106,6 @@ ollama==0.6.3
     # via langchain-ollama
 opentelemetry-api==1.45.2
     # via fastapi
-orjson==3.13.0 ; platform_python_implementation != 'PyPy'
-    # via langsmith
 packageurl-python==0.17.6
     # via cyclonedx-python-lib
 packaging==26.3

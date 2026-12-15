@@ -1,63 +1,64 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg">
-  <img alt="GroundedAI: answers from your documents, with every citation checked" src="docs/assets/banner-light.svg" width="100%">
-</picture>
+<h1 align="center">GroundedAI</h1>
 
 <p align="center">
-  <a href="https://github.com/pouyapd/GroundedAI/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/pouyapd/GroundedAI/actions/workflows/ci.yml/badge.svg"></a>
+  <b>Ask your PDFs. Every statement in the answer comes with its exact quote, its page<br>and the checks that ran on it, or GroundedAI refuses and says why.</b>
+</p>
+
+<p align="center">
+  <a href="https://pouyapd.github.io/GroundedAI/"><b>▶ Try the live demo</b></a> (in your browser, no account) ·
+  <a href="https://groundedai-api-jyza.onrender.com/docs">API docs</a> ·
+  <a href="docs/ARCHITECTURE.md">Architecture</a> ·
+  <a href="#evaluation">Evaluation</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/pouyapd/GroundedAI/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/pouyapd/GroundedAI/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <img alt="Python 3.12 and 3.13" src="https://img.shields.io/badge/python-3.12%20%7C%203.13-3776ab">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2ea043"></a>
 </p>
 
-# GroundedAI
+<p align="center">
+  <a href="https://pouyapd.github.io/GroundedAI/"><img src="docs/images/demo-hero.png" width="100%"
+     alt="The GroundedAI live demo: the answer 'A single adult ticket from Kessport to Mirrow costs 14 euros' with source label S1, a green 'All statements matched retrieved text' badge, and the claim check showing the exact sentence from page 2 of the Harbourline Ferries Passenger Guide"></a>
+  <br><sub>The live demo answering "How much does a single adult ticket to Mirrow cost?" about a sample PDF (15 December 2026).</sub>
+</p>
 
-**An evidence-grounded document question-answering application. Every statement in an answer
-comes with the exact sentence it rests on, the document and the page, and with the checks that
-ran on it. When the documents do not support an answer, GroundedAI says so and says why.**
+**The problem.** A RAG chatbot can give a fluent answer and cite a page that does not say it.
+In long regulatory, technical or policy documents that is hard to notice. GroundedAI treats each
+citation as a claim to check, not as decoration.
 
-[Live demo](https://pouyapd.github.io/GroundedAI/) (runs in your browser) ·
-[API documentation](https://groundedai-api-jyza.onrender.com/docs) (deployed API) ·
-[Architecture](docs/ARCHITECTURE.md) · [Evaluation](docs/EVALUATION.md) ·
-[Known limitations](#known-limitations)
+**What it does differently**
 
-GroundedAI helps a person find evidence in long documents and inspect it at the source. It is
-not a compliance system and does not replace professional judgement: it shows where a
-statement comes from, and the reader decides what it means.
+- **Evidence for each statement:** the exact sentence, the document and the page, not a list of sources at the end.
+- **Checks after generation:** invented citation labels are flagged, and every statement is matched against the text that was really retrieved.
+- **Refusals with a reason** when the documents do not contain the answer.
+- **Disagreements shown:** when two sources give different values, both appear side by side.
+- **Measured, including the failures:** results come with pre-registered thresholds, and the two that were missed are [reported](#evaluation).
 
-## Public version and development branch
+**Built with** Python, FastAPI, SQLAlchemy, PostgreSQL + pgvector or SQLite FTS5, hybrid retrieval
+(BM25 + vectors, reciprocal rank fusion), LangChain, React 19 + TypeScript, Docker and GitHub
+Actions. The live demo runs the same Python backend in the browser (Pyodide), with optional
+in-browser models (WebLLM, ONNX Runtime Web).
 
-The repository has two states. Please read the labels in this README with them in mind. This
-page is on `main`; files that exist only on the development branch are linked there.
+GroundedAI helps a person find and inspect evidence. It does not replace professional judgement.
 
-| | Where | What you can use |
-|---|---|---|
-| **Public version** | branch `main`; the [live demo](https://pouyapd.github.io/GroundedAI/) on GitHub Pages and the [deployed API](https://groundedai-api-jyza.onrender.com/docs) on Render | light mode (word-based search and answers), the browser demo with an optional in-browser language model and NLI meaning check, the lexical claim check, disagreement notes, one API key |
-| **Development branch** | branch `upgrade/evidence-quality-2026-12`, not merged, not deployed | everything above, plus full quality with three local ONNX models, OCR of scanned pages, the **Compare** page for document editions, questions across a whole workspace, per-tenant API keys, browser security fixes, model integrity checks and new evaluation gates |
+## What is available where
 
-Features marked **(development branch)** below are implemented and tested on that branch but
-are **not available in the live demo or the deployed API**. The development branch failed two of
-its pre-registered release thresholds on a held-out test (see [Evaluation](#evaluation)), so it
-needs further validation before release.
+| | [Live demo](https://pouyapd.github.io/GroundedAI/) | [Deployed API](https://groundedai-api-jyza.onrender.com/docs) | [Development branch](https://github.com/pouyapd/GroundedAI/tree/upgrade/evidence-quality-2026-12) |
+|---|:---:|:---:|:---:|
+| PDF upload, hybrid search, quotes with pages | ✓ | ✓ (API key) | ✓ |
+| Citation check, claim check, refusals, disagreement notes | ✓ | ✓ | ✓ |
+| Answers from a language model | optional, on your GPU | no | optional, local model |
+| Meaning check with an NLI model | optional | no | browser demo only |
+| Search by meaning and reranking (local ONNX models) | no | no | ✓ needs validation |
+| OCR for scanned pages | no | no | ✓ needs validation |
+| Comparison of two document editions | no | no | ✓ needs validation |
+| API keys per tenant, protection against cross-site requests | no | no | ✓ |
 
-## The problem
-
-Long regulatory, technical and policy documents are hard to search, and a fluent answer from a
-generic chatbot is hard to check: it may paraphrase loosely, merge two sources, cite a page that
-does not say what the answer says, or answer when the documents are silent. For many readers the
-question is not "what does the model think?" but "where exactly does the document say this, and
-does it really say it?"
-
-## What makes it different from a PDF chatbot
-
-| A generic PDF chatbot | GroundedAI |
-|---|---|
-| Writes a new answer text | In its default mode, quotes sentences word for word from the documents (development branch: "quote-only mode") |
-| A source list at the end | A quote, document and page for **each statement**, with a link that opens the PDF at that page |
-| Citations are trusted | Every citation label is checked against the passages actually supplied; every statement is matched against the retrieved text |
-| Always answers | Refuses with a reason when the passages do not support an answer; names pages it could not read (development branch) |
-| One confidence score | Separate checks, each shown with its result; answer correctness is never claimed |
-| Silent when sources disagree | Shows conflicting values from two documents or two editions side by side, without choosing one |
-| One document at a time | Questions across a whole workspace (development branch); comparison of two editions of a document (development branch) |
+The live demo and the API run the application code on `main`. The development branch is **not merged and not
+deployed**: in its one held-out test it missed two of eleven pre-registered release thresholds
+(see [Evaluation](#evaluation)). Below, **(development branch)** marks everything that exists only
+there.
 
 ## Screenshots
 
@@ -65,16 +66,16 @@ does it really say it?"
   <img src="docs/images/demo-checks-meaning.png" width="860"
        alt="The live demo answering a question about a sample ferry guide: the answer with its source label, the statement's quote and page, the meaning check (NLI) result, and the table of checks that ran">
 </p>
-<p align="center"><sub><b>Public version.</b> The live browser demo (2026-11-15) with the optional NLI meaning check switched on.</sub></p>
+<p align="center"><sub><b>Live demo.</b> All checks opened, with the optional meaning check switched on. "Answer correctness: not assessed" is deliberate: a matching quote is not proof.</sub></p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/pouyapd/GroundedAI/upgrade/evidence-quality-2026-12/docs/images/dev-preview-answer.png" width="860"
+  <img src="docs/images/dev-preview-answer.png" width="860"
        alt="Development branch, full quality: a question about software classification answered across two editions of the MDCG 2019-11 guidance with two quoted sentences, each with its document, page 14 and an Open this page link, plus a note to check the answer because a question word does not appear in the passages">
 </p>
 <p align="center"><sub><b>Development preview, not in the live demo.</b> Full quality on two editions of public EU guidance (MDCG 2019-11); captured from the local application on 2026-12-14.</sub></p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/pouyapd/GroundedAI/upgrade/evidence-quality-2026-12/docs/images/dev-preview-compare.png" width="860"
+  <img src="docs/images/dev-preview-compare.png" width="860"
        alt="Development branch: the Compare page for MDCG 2019-11 (2019) and Rev.1 (2025) with counts of changed, added, removed and unchanged sentences, export buttons, and one change where 'shall also apply' became 'also applies', marked as a change of obligation wording, with page 4 and page 5">
 </p>
 <p align="center"><sub><b>Development preview, not in the live demo.</b> The Compare page: the summary and one listed change (two crops of the same page, joined at the dashed line).</sub></p>
@@ -164,7 +165,7 @@ After generation, the same checks run in both qualities:
   one. The default check (`claims-v1`) is lexical: words, figures with units, dates and limit
   words such as "at least". An opt-in `claims-v2` judges each statement on the few sentences that
   carry it.
-* **Meaning check (public browser demo only, optional).** An NLI model (DeBERTa-v3-xsmall, int8
+* **Meaning check (browser demo only, optional).** An NLI model (DeBERTa-v3-xsmall, int8
   ONNX, run with ONNX Runtime Web) labels each statement entailed, contradicted or not entailed.
   It is a second opinion, not proof, and it is not part of the server API.
 * **Relevance and refusal.** The answer is refused, with the missing words or the reason, when
@@ -248,7 +249,7 @@ git clone https://github.com/pouyapd/GroundedAI.git && cd GroundedAI
 git checkout upgrade/evidence-quality-2026-12   # optional: the development branch
 python -m venv .venv
 source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\Activate.ps1
-pip install -r backend/requirements/dev.txt
+pip install --no-deps -r backend/requirements/dev.txt
 pip install --no-deps -e backend
 cp .env.example .env               # optional: every setting has a safe default
 groundedai serve                   # API on http://127.0.0.1:8000, OpenAPI docs at /docs

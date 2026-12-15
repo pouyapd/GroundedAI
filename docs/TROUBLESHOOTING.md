@@ -9,7 +9,7 @@ The configured model provider cannot be used. The message says why:
 * Ollama not running → `ollama serve`; model missing → `ollama pull <model>`.
 * `huggingface-local` or `sentence-transformers` model not cached →
   `python scripts/download_models.py ...` (GroundedAI does not download implicitly).
-* `[ml]` extra not installed → `pip install --extra-index-url https://download.pytorch.org/whl/cpu -r backend/requirements/ml.txt`.
+* `[ml]` extra not installed → `pip install --no-deps --extra-index-url https://download.pytorch.org/whl/cpu -r backend/requirements/ml.txt`.
 Or switch back to the demo generator: `GROUNDEDAI_GENERATION_PROVIDER=extractive-demo`.
 
 **Ollama works in the browser/curl but GroundedAI gets HTTP 503.**

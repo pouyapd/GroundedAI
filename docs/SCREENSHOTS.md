@@ -1,5 +1,15 @@
 # Screenshots
 
+## README images (2026-12-15)
+
+`images/demo-hero.png` was taken from the live demo on 2026-12-15 (Chromium, light theme, 1180 px
+wide, double resolution): the answer card for "How much does a single adult ticket to Mirrow cost?"
+under the page header. Nothing is edited; the view ends inside the card.
+
+`images/dev-preview-answer.png` and `images/dev-preview-compare.png` (2026-12-14) show the
+**development branch**, running locally on public MDCG guidance. They are not in the live demo. The
+compare image joins two crops of the same page at the dashed line.
+
 ## Online demo (2026-10-19)
 
 Taken by `scripts/e2e_demo.py --screenshots docs/images` from the demo build running in Chrome

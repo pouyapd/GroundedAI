@@ -34,12 +34,13 @@ RUN groupadd --system --gid 10001 app && useradd --system --uid 10001 --gid app 
 
 WORKDIR /app
 COPY backend/requirements/ backend/requirements/
+# The locks are complete and are installed exactly as listed (--no-deps).
 # ml.txt pins the CPU-only PyTorch wheel (served from the PyTorch index), which
 # avoids several GB of CUDA libraries on Linux.
 RUN if [ "$INSTALL_ML" = "true" ]; then \
-      pip install --extra-index-url https://download.pytorch.org/whl/cpu -r backend/requirements/ml.txt; \
+      pip install --no-deps --extra-index-url https://download.pytorch.org/whl/cpu -r backend/requirements/ml.txt; \
     else \
-      pip install -r backend/requirements/prod.txt; \
+      pip install --no-deps -r backend/requirements/prod.txt; \
     fi
 
 COPY backend/ backend/

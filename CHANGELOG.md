@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Dependencies and README (2026-12-15)
+
+- **Security:** orjson 3.13.0 removed from the dependency locks (PYSEC-2026-4403 to -4406, no fixed
+  release). Only `langsmith` asked for it and it works without it; GroundedAI never imported it. The
+  locks are now installed with `--no-deps` in CI and in the Docker image.
+- **Security:** filelock 4.2.10 → 4.3.3 in the development and ML locks (known vulnerabilities fixed
+  in 4.3.0); cross-spawn, undici, zod, eslint and typescript-eslint updated in the front end's build
+  tools (12 npm advisories, none in the shipped bundle).
+- **CI:** the dependency audit now also covers the development lock and the front end's build tools.
+- **README:** opens with a screenshot of the live demo, the main points and a table of what is in
+  the live demo, the API and the development branch.
+
 ### LoRA fine-tuning results (2026-11-17)
 
 - **Documented:** the first complete LoRA run (Qwen2.5-1.5B-Instruct, rank 16, free Colab Tesla

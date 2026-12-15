@@ -6,7 +6,7 @@ Thank you for helping. Small, focused pull requests with tests are easiest to re
 
 ```bash
 python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\Activate.ps1
-pip install -r backend/requirements/dev.txt
+pip install --no-deps -r backend/requirements/dev.txt
 pip install --no-deps -e backend
 cd frontend && npm ci
 ```

@@ -74,8 +74,6 @@ ollama==0.6.3
     # via langchain-ollama
 opentelemetry-api==1.45.2
     # via fastapi
-orjson==3.13.0 ; platform_python_implementation != 'PyPy'
-    # via langsmith
 packaging==26.3
     # via
     #   langchain-core
