@@ -89,6 +89,12 @@ proof of safety.
   benchmark report and Docker build records; the build records contain the GitHub event data
   (pull-request text, public account login and id) and masked request headers. They become
   visible with the repository.
+* orjson is left out of the dependency locks (2026-12-15): 3.13.0 has four advisories without a
+  fixed release (PYSEC-2026-4403 to -4406). Only `langsmith` asks for it; GroundedAI never imports
+  it and does not use LangSmith tracing, and `langsmith` falls back to Python's `json`. The locks
+  are installed with `--no-deps` so that it does not come back (`backend/requirements/overrides.txt`).
+  The API image deployed on 2026-11-18 still contains orjson until the next deployment; only
+  LangSmith's tracing client calls it, and the recorded settings (`render.yaml`) do not enable tracing.
 * Dependencies: runtime Python packages are permissive (MIT, BSD, Apache-2.0, MPL-2.0, PSF) except
   psycopg (LGPL-3.0, used unmodified as a library; listed in `THIRD_PARTY_NOTICES.md`); the front
   end ships React, React DOM and Scheduler (MIT). `pgserver`, used only by the developer

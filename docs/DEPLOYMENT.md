@@ -10,7 +10,7 @@ and verified.
 ```bash
 python -m venv .venv
 source .venv/bin/activate              # Windows PowerShell: .venv\Scripts\Activate.ps1
-pip install -r backend/requirements/dev.txt
+pip install --no-deps -r backend/requirements/dev.txt
 pip install --no-deps -e backend
 
 groundedai ingest evaluation/datasets/groundedai-synthetic-v1/corpus   # optional sample data

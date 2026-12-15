@@ -19,7 +19,7 @@ some Qwen2.5 sizes and other model families use more restrictive licences.
 
 ```bash
 # Python ML extra (sentence-transformers, transformers, langchain-huggingface)
-pip install --extra-index-url https://download.pytorch.org/whl/cpu -r backend/requirements/ml.txt
+pip install --no-deps --extra-index-url https://download.pytorch.org/whl/cpu -r backend/requirements/ml.txt
 pip install --no-deps -e backend
 
 # download, after a size/licence summary and confirmation
