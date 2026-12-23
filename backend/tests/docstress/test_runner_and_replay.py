@@ -105,3 +105,11 @@ def test_cli_run_and_replay(tmp_path: Path, capsys: pytest.CaptureFixture[str]) 
     assert cases
     assert main(["replay", *map(str, cases)]) == 0
     assert "REPRODUCED" in capsys.readouterr().out
+
+
+def test_a_fact_filter_also_limits_the_original_questions() -> None:
+    variants = generate_variants(SUITE, families=("value_change",))
+    run = run_suite(SUITE, [TargetSpec("reference")], variants, facts={"voltage"})
+    assert [v.id for v in run.variants] == ["original", "value_change/voltage"]
+    assert {r.question.fact for r in run.results} == {"voltage"}
+    assert all(r.baseline_passed is not None for r in run.results)

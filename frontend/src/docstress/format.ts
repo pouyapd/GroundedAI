@@ -38,3 +38,8 @@ export function download(name: string, data: unknown) {
 export function caseFileName(key: string): string {
   return `${key.replaceAll("::", "__").replaceAll("/", "_")}.json`;
 }
+
+/** "1 document", "3 documents". */
+export function count(n: number, noun: string): string {
+  return `${n} ${noun}${n === 1 ? "" : "s"}`;
+}

@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 
 import type { Backend, ReplayResult } from "../backend";
-import { STAGE_LABEL, caseFileName, download } from "../format";
+import { STAGE_LABEL, caseFileName, count, download } from "../format";
 import { caseFromReport, type Report, type StageStatus } from "../types";
 
 const STATUS_TEXT: Record<StageStatus, string> = {
@@ -89,8 +89,9 @@ export function FailureView({ report, testKey, backend, onClose }: Props) {
     try {
       const result = await backend.shrink(caseFromReport(report, row!.key));
       setShrinkState(
-        `Reduced from ${result.documents[0]} documents and ${result.blocks[0]} blocks to ` +
-          `${result.documents[1]} documents and ${result.blocks[1]} blocks. The smaller case was downloaded.`,
+        `Reduced from ${count(result.documents[0], "document")} and ${count(result.blocks[0], "block")} ` +
+          `to ${count(result.documents[1], "document")} and ${count(result.blocks[1], "block")}. ` +
+          "The smaller case was downloaded.",
       );
       download(caseFileName(row!.key).replace(/\.json$/, ".min.json"), result.case);
     } catch (e) {

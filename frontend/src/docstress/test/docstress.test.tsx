@@ -59,6 +59,14 @@ describe("explorer", () => {
     expect(picked).toMatch(/^naive::/);
   });
 
+  it("shows only the facts a run tested", () => {
+    const limited = { ...report, results: report.results.filter((r) => r.fact === "clearance") };
+    render(<Heatmap report={limited} target="naive" selected={null} onSelect={() => undefined} />);
+    const rows = within(screen.getByRole("table")).getAllByRole("row");
+    expect(rows).toHaveLength(2); // the header and clearance
+    expect(rows[1]).toHaveTextContent("Minimum wall clearance");
+  });
+
   it("opens a report, shows targets and explains a failure stage by stage", async () => {
     const user = userEvent.setup();
     render(<App backend={null} />);

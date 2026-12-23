@@ -9,7 +9,7 @@ original documents are reported apart, as baseline failures.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Collection, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -99,14 +99,24 @@ def run_suite(
     targets: Sequence[TargetSpec],
     variants: Sequence[Variant] | None = None,
     progress: Callable[[str], None] | None = None,
+    facts: Collection[str] | None = None,
 ) -> RunResult:
+    """Run every target on the original documents and on each variant.
+
+    ``facts`` limits the run to those facts: their variants, and only their questions on the
+    original documents (the baseline for flips).
+    """
     chosen = [ORIGINAL, *(variants if variants is not None else generate_variants(suite))]
+    if facts:
+        chosen = [v for v in chosen if v.fact is None or v.fact in facts]
     results: list[Outcome] = []
     described: dict[str, dict[str, Any]] = {}
     documents: dict[str, dict[str, str]] = {}
     pages: dict[str, dict[str, list[str]]] = {}
     for index, variant in enumerate(chosen, start=1):
         prepared = prepare(suite, variant)
+        if facts:
+            prepared = prepared.for_facts(facts)
         documents[variant.id] = {d.filename: d.sha256 for d in prepared.rendered.documents}
         pages[variant.id] = {d.filename: list(d.pages) for d in prepared.rendered.documents}
         for spec in targets:

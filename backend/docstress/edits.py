@@ -23,6 +23,7 @@ known by construction. Six families:
 from __future__ import annotations
 
 import re
+from collections.abc import Collection
 from dataclasses import dataclass, field, replace
 from typing import Any, Literal
 
@@ -143,6 +144,12 @@ class Prepared:
             questions=tuple(q for q in self.questions if q.id == question_id),
             expectations={question_id: self.expectations[question_id]},
         )
+
+    def for_facts(self, facts: Collection[str]) -> Prepared:
+        """The same documents, asked only the questions about these facts."""
+        kept = tuple(q for q in self.questions if q.fact in facts)
+        expectations = {q.id: self.expectations[q.id] for q in kept}
+        return replace(self, questions=kept, expectations=expectations)
 
 
 # ----------------------------------------------------------------- source-level rewrites

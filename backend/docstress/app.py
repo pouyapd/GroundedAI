@@ -62,7 +62,11 @@ def _execute(run: _Run) -> None:
             run.log.append(message)
 
         result = run_suite(
-            suite, [TargetSpec(name) for name in run.request.targets], variants, progress
+            suite,
+            [TargetSpec(name) for name in run.request.targets],
+            variants,
+            progress,
+            facts=run.request.facts or None,
         )
         run.report = build_report(result)
         run.status = "finished"

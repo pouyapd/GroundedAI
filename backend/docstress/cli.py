@@ -43,7 +43,7 @@ def _run(args: argparse.Namespace) -> int:
         variants = [v for v in variants if v.fact in set(args.fact)]
     specs = [_spec(name, args) for name in args.target]
     progress = None if args.quiet else (lambda m: print(m, file=sys.stderr))
-    run = run_suite(suite, specs, variants, progress=progress)
+    run = run_suite(suite, specs, variants, progress=progress, facts=args.fact or None)
     report = build_report(run)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)

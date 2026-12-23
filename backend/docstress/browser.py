@@ -44,7 +44,7 @@ def run_json(request_json: str, progress: Callable[[int, int, str], None] | None
         if progress is not None:
             progress(done, total, message)
 
-    run = run_suite(suite, [TargetSpec(name) for name in targets], variants, step)
+    run = run_suite(suite, [TargetSpec(name) for name in targets], variants, step, facts or None)
     return json.dumps(build_report(run), separators=(",", ":"))
 
 

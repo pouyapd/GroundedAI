@@ -20,7 +20,11 @@ function describe(row: ResultRow): string {
 
 export function Heatmap({ report, target, selected, onSelect }: Props) {
   const columns = useMemo(() => settingColumns(report), [report]);
-  const facts = Object.entries(report.suite.facts);
+  const facts = useMemo(() => {
+    // Only the facts the run tested (a run can be limited to some of them).
+    const tested = new Set(report.results.map((row) => row.fact));
+    return Object.entries(report.suite.facts).filter(([id]) => tested.has(id));
+  }, [report]);
   const [hover, setHover] = useState<{ row: ResultRow; x: number; y: number } | null>(null);
 
   const cells = useMemo(() => {
