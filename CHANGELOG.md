@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### DocStress (2026-12-23, branch `docstress/foundation`)
+
+- **New:** DocStress, a tester for document question answering systems, in `backend/docstress`:
+  six edit families with known answers, deterministic PDF rendering, checks of four stages
+  (extraction, retrieval, answer, citation), Wilson intervals and exact McNemar comparisons,
+  reproducible case files with replay and shrinking, an HTTP protocol for outside systems,
+  and four planted-bug targets that validate the checks. Command: `docstress`.
+- **New:** a report explorer (`docstress ui`, `frontend/docstress.html`) with a heatmap and a
+  stage-by-stage failure view, which also runs in the browser with Pyodide.
+- GroundedAI is frozen as the first reference target (`grounded`); its final state is kept in
+  the tags `groundedai-final` and `groundedai-dev-final` and the branch `legacy/groundedai`.
+  See `docs/docstress/README.md`.
+
 ### Dependency security updates (2026-12-23)
 
 - **Security:** pypdf 6.21.4 → 7.4.2 (GHSA-vxwm-8m4v-3m2w, memory use through crafted CMap

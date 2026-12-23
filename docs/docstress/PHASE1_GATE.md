@@ -2,6 +2,10 @@
 
 Date: 23 December 2026. Branch `docstress/foundation`.
 
+This is the record of the Phase 1 gate, with the numbers measured then (two edit families, 81
+tests per target, an earlier retrieval check). For the current method, edit families and
+results, see [README.md](README.md).
+
 ## What was built
 
 DocStress tests a document question answering system by editing the documents in controlled
