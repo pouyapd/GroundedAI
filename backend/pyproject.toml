@@ -55,12 +55,14 @@ dev = [
 
 [project.scripts]
 groundedai = "groundedai.cli:main"
+docstress = "docstress.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["groundedai*"]
+include = ["groundedai*", "docstress*"]
 
 [tool.setuptools.package-data]
 groundedai = ["py.typed", "persistence/migrations/*.py", "persistence/migrations/*.mako", "persistence/migrations/versions/*.py"]
+docstress = ["suites/*.json"]
 
 # ---------------------------------------------------------------- ruff
 [tool.ruff]
@@ -90,7 +92,7 @@ ignore = [
 "groundedai/persistence/search.py" = ["S608"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["groundedai"]  # also when scripts/ and tools/ are linted from the repo root
+known-first-party = ["groundedai", "docstress"]  # also when scripts/ and tools/ are linted from the repo root
 
 [tool.ruff.format]
 quote-style = "double"
@@ -98,7 +100,7 @@ quote-style = "double"
 # ---------------------------------------------------------------- mypy
 [tool.mypy]
 python_version = "3.12"
-packages = ["groundedai"]
+packages = ["groundedai", "docstress"]
 strict = true
 warn_unreachable = true
 plugins = ["pydantic.mypy"]
@@ -132,5 +134,5 @@ filterwarnings = [
 ]
 
 [tool.coverage.run]
-source = ["groundedai"]
+source = ["groundedai", "docstress"]
 omit = ["groundedai/persistence/migrations/*"]
