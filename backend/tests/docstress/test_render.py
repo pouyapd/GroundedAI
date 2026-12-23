@@ -76,6 +76,8 @@ def test_value_change_expects_the_new_value_and_forbids_the_old() -> None:
 def test_no_variant_leaves_the_layout_unchanged() -> None:
     original = prepare(SUITE, ORIGINAL).rendered
     for variant in generate_variants(SUITE):
+        if variant.family == "question_paraphrase":  # changes the question, not the documents
+            continue
         rendered = prepare(SUITE, variant).rendered
         assert [d.sha256 for d in rendered.documents] != [d.sha256 for d in original.documents], (
             variant.id

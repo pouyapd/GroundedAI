@@ -12,6 +12,11 @@ TARGETS: dict[str, str] = {
     "naive": "docstress.targets.naive:NaiveTarget",
     "reference": "docstress.targets.reference:ReferenceTarget",
     "reference-blind": "docstress.targets.reference:BlindReferenceTarget",
+    "http": "docstress.targets.http:HttpTarget",
+    "planted-extraction": "docstress.targets.planted:PlantedExtraction",
+    "planted-retrieval": "docstress.targets.planted:PlantedRetrieval",
+    "planted-stale": "docstress.targets.planted:PlantedStale",
+    "planted-citation": "docstress.targets.planted:PlantedCitation",
 }
 
 

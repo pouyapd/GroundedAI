@@ -49,6 +49,7 @@ class Diagnosis:
     failed_stage: Stage | None
     attribution: Attribution | None
     latent: tuple[Stage, ...]  # stages that failed although the final outcome was correct
+    warned: bool | None = None  # the target warned that its sources disagree (not scored)
 
     def status(self, stage: Stage) -> Status:
         return next(result.status for result in self.stages if result.stage == stage)
@@ -60,6 +61,7 @@ class Diagnosis:
             "attribution": self.attribution,
             "latent": list(self.latent),
             "verdict": self.answer.verdict,
+            "warned": self.warned,
             "stages": [
                 {"stage": r.stage, "status": r.status, "reason": r.reason} for r in self.stages
             ],
@@ -159,6 +161,8 @@ def diagnose(
     }[answer.verdict]
     if answer.verdict == "abstained" and observation.detail.get("refusal"):
         reason += f" (its reason: {observation.detail['refusal']})"
+    if answer.verdict == "ambiguous" and observation.warned:
+        reason += "; the target warned that its sources disagree"
     stages = (
         _extraction(expectation, extracted),
         _retrieval(expectation, observation),
@@ -178,4 +182,4 @@ def diagnose(
                 hidden = any(r.status == "unobservable" for r in stages[:index])
                 attribution = "upstream_unobservable" if hidden else "exact"
                 break
-    return Diagnosis(stages, answer, passed, failed_stage, attribution, latent)
+    return Diagnosis(stages, answer, passed, failed_stage, attribution, latent, observation.warned)

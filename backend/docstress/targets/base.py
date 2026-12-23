@@ -6,7 +6,9 @@ and DocStress never fills a gap by guessing: a stage the target does not expose 
 
 * ``extracted_pages()``: the text the target extracted from each document, page by page;
 * ``Observation.passages``: the passages the answer was produced from, with their pages;
-* ``Observation.citations``: the pages the target shows to the user as the source.
+* ``Observation.citations``: the pages the target shows to the user as the source;
+* ``Observation.warned``: whether the target warned that its sources disagree (reported next to
+  the verdict, never used to change it).
 """
 
 from __future__ import annotations
@@ -39,6 +41,8 @@ class Observation:
     passages: tuple[Passage, ...] | None = None  # None: not exposed
     citations: tuple[Citation, ...] | None = None  # None: not exposed
     detail: dict[str, Any] = field(default_factory=dict)
+    # Did the target warn the user that its sources disagree? None: it has no such warning.
+    warned: bool | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -54,6 +58,7 @@ class Observation:
             if self.citations is None
             else [{"filename": c.filename, "page": c.page} for c in self.citations],
             "detail": self.detail,
+            "warned": self.warned,
         }
 
     @classmethod
@@ -70,6 +75,7 @@ class Observation:
             if citations is None
             else tuple(Citation(c["filename"], int(c["page"])) for c in citations),
             detail=dict(data.get("detail", {})),
+            warned=data.get("warned"),
         )
 
 

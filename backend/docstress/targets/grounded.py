@@ -106,7 +106,11 @@ class GroundedTarget(Target):
                 "status": response.status,
                 "grounding": response.grounding,
                 "refusal": response.refusal.kind if response.refusal else None,
+                # What GroundedAI told the user about disagreeing sources; recorded, not scored.
+                "conflicts": [conflict.kind for conflict in response.conflicts],
+                "warnings": list(response.warnings),
             },
+            warned=bool(response.conflicts),
         )
 
     def close(self) -> None:

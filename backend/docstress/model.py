@@ -55,6 +55,8 @@ class Question:
     id: str
     fact: str
     text: str
+    # Other wordings of the same question, for the question_paraphrase edit.
+    paraphrases: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -77,6 +79,18 @@ class Suite:
             if question.id == question_id:
                 return question
         raise KeyError(question_id)
+
+    def placement(self, fact_id: str) -> tuple[int, int, int | None]:
+        """Where a fact is placed: (document index, block index, table row index or None)."""
+        for d, document in enumerate(self.documents):
+            for b, block in enumerate(document.blocks):
+                if block.kind == "table":
+                    for r, row in enumerate(block.rows):
+                        if f"{{fact:{fact_id}}}" in row[1]:
+                            return d, b, r
+                elif f"{{fact:{fact_id}}}" in block.text:
+                    return d, b, None
+        raise KeyError(fact_id)
 
     def with_value(self, fact_id: str, value: Value) -> Suite:
         facts = dict(self.facts)
@@ -112,7 +126,12 @@ class Suite:
                 for document in self.documents
             ],
             "questions": [
-                {"id": question.id, "fact": question.fact, "text": question.text}
+                {
+                    "id": question.id,
+                    "fact": question.fact,
+                    "text": question.text,
+                    **({"paraphrases": list(question.paraphrases)} if question.paraphrases else {}),
+                }
                 for question in self.questions
             ],
         }
@@ -139,7 +158,12 @@ class Suite:
             for item in data["documents"]
         )
         questions = tuple(
-            Question(id=item["id"], fact=item["fact"], text=item["text"])
+            Question(
+                id=item["id"],
+                fact=item["fact"],
+                text=item["text"],
+                paraphrases=tuple(item.get("paraphrases", ())),
+            )
             for item in data["questions"]
         )
         suite = cls(

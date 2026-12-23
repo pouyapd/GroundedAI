@@ -117,3 +117,35 @@ def find_value(text: str, value: Value) -> list[tuple[int, int]]:
 
 def states(text: str, value: Value) -> bool:
     return bool(value_pattern(value).search(text))
+
+
+# Another way of writing a value that a careful reader treats as identical. Every form here is
+# also accepted by ``states``, so a target that copies the document's wording is never marked
+# wrong for it. Units without a natural second form are restated with a decimal (8 -> 8.0 bar);
+# months have neither, so their facts get no unit_restate variant.
+_RESTATED_UNITS = {
+    "C": "degrees Celsius",
+    "F": "degrees Fahrenheit",
+    "kg": "kilograms",
+    "lb": "pounds",
+    "mm": "millimetres",
+    "m": "metres",
+    "V": "volts",
+    "W": "watts",
+    "h": "h",
+    "min": "min",
+    "L/min": "litres per minute",
+    "dB(A)": "dBA",
+    "%": " percent",
+}
+_DECIMAL_UNITS = frozenset({"bar", "kPa", "psi"})
+
+
+def restated(value: Value) -> str | None:
+    number = format_number(value.number)
+    if value.unit in _RESTATED_UNITS:
+        unit = _RESTATED_UNITS[value.unit]
+        return f"{number}{unit}" if unit.startswith(" ") else f"{number} {unit}"
+    if value.unit in _DECIMAL_UNITS and float(value.number).is_integer():
+        return f"{number}.0 {UNITS[value.unit].written}"
+    return None

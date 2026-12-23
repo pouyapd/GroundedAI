@@ -20,10 +20,7 @@ REPORT_FORMAT = "docstress-report/1"
 
 def setting(result: Outcome) -> str:
     """The edit setting without the fact: 'original', 'value_change', 'filler_300', ..."""
-    if result.variant.family == "original":
-        return "original"
-    parts = result.variant.id.split("/")
-    return parts[0] if len(parts) == 2 else parts[2]
+    return result.variant.setting
 
 
 def rate(k: int, n: int) -> dict[str, Any]:
@@ -44,6 +41,7 @@ def _summary(results: list[Outcome]) -> dict[str, Any]:
     attributions = Counter(r.diagnosis.attribution for r in failures)
     verdicts = Counter(r.diagnosis.answer.verdict for r in results)
     latent = Counter(stage for r in results for stage in r.diagnosis.latent)
+    ambiguous = [r for r in results if r.diagnosis.answer.verdict == "ambiguous"]
     return {
         "tests": len(results),
         "failures": len(failures),
@@ -53,6 +51,7 @@ def _summary(results: list[Outcome]) -> dict[str, Any]:
         "unattributed": stages.get(None, 0),
         "upstream_unobservable": attributions.get("upstream_unobservable", 0),
         "verdicts": dict(verdicts),
+        "ambiguous_warned": sum(bool(r.diagnosis.warned) for r in ambiguous),
         "latent": {stage: latent.get(stage, 0) for stage in STAGES if latent.get(stage)},
     }
 
@@ -159,6 +158,11 @@ def format_summary(report: dict[str, Any]) -> str:
         if overall["upstream_unobservable"]:
             lines.append(
                 f"  {overall['upstream_unobservable']} failures follow an unobservable stage"
+            )
+        if overall["ambiguous_warned"]:
+            lines.append(
+                f"  {overall['ambiguous_warned']} answers stated both values but warned that "
+                "the sources disagree"
             )
     for comparison in report["comparisons"]:
         lines.append("")

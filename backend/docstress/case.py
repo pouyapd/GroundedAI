@@ -107,13 +107,7 @@ def replay(case: dict[str, Any]) -> Replay:
     documents_identical = not differences and set(rendered) == set(case["documents"])
 
     question_id = case["question"]["id"]
-    one = prepared.__class__(
-        prepared.variant,
-        prepared.suite,
-        prepared.rendered,
-        tuple(q for q in prepared.questions if q.id == question_id),
-        {question_id: prepared.expectations[question_id]},
-    )
+    one = prepared.only(question_id)
     spec = TargetSpec.from_dict(case["target"]["spec"])
     (result,) = run_prepared(one, spec.build, spec.name)
     new = result.diagnosis.to_dict()

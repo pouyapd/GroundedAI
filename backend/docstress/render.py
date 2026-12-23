@@ -48,6 +48,8 @@ FILLER_SENTENCES = (
 class Layout:
     page_breaks: dict[str, BreakMode] = field(default_factory=dict)
     filler: dict[str, int] = field(default_factory=dict)
+    # The written form of a fact's value, when an edit restates it ("40 degrees Celsius").
+    surface: dict[str, str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True, slots=True)
@@ -109,7 +111,9 @@ class _Line:
 _BREAK = _Line("\f", None)
 
 
-def _fill(block_text: str, suite: Suite) -> tuple[str, dict[str, tuple[int, int]]]:
+def _fill(
+    block_text: str, suite: Suite, surface: dict[str, str]
+) -> tuple[str, dict[str, tuple[int, int]]]:
     out: list[str] = []
     spans: dict[str, tuple[int, int]] = {}
     position = 0
@@ -118,7 +122,8 @@ def _fill(block_text: str, suite: Suite) -> tuple[str, dict[str, tuple[int, int]
         before = block_text[position : match.start()]
         out.append(before)
         length += len(before)
-        value_text = suite.facts[match.group(1)].value.text
+        fact_id = match.group(1)
+        value_text = surface.get(fact_id) or suite.facts[fact_id].value.text
         spans[match.group(1)] = (length, length + len(value_text))
         out.append(value_text)
         length += len(value_text)
@@ -153,7 +158,7 @@ def _items(document: SourceDocument, suite: Suite, layout: Layout) -> list[_Item
     for block in document.blocks:
         rows = _block_texts(block)
         for kind, raw in rows:
-            text, spans = _fill(raw, suite)
+            text, spans = _fill(raw, suite, layout.surface)
             for fact_id in spans:
                 if fact_id in layout.filler:
                     items.append(_Item(_filler(layout.filler[fact_id]), "paragraph"))
