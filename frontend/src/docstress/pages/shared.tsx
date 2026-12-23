@@ -92,6 +92,19 @@ export function PageHeader({ title, lead, actions, meta }: { title: string; lead
   );
 }
 
+/** How a run is named in run selectors: label and time, with the date unless it is today. */
+export function runOptionLabel(run: RunEntry, now: Date = new Date()): string {
+  if (run.source === "sample") return "Sample run";
+  if (!run.createdAt) return run.label;
+  const date = new Date(run.createdAt);
+  const today = date.toDateString() === now.toDateString();
+  const when = date.toLocaleString(
+    [],
+    today ? { hour: "2-digit", minute: "2-digit" } : { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" },
+  );
+  return `${run.label} · ${when}`;
+}
+
 export function formatWhen(iso: string | null): string {
   if (!iso) return "precomputed";
   const date = new Date(iso);

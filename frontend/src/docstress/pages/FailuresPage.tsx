@@ -8,7 +8,7 @@ import { href, navigate } from "../state/router";
 import { useWorkspace } from "../state/workspace";
 import { STAGES } from "../types";
 import { Badge, Card, EmptyState, Pagination, Segmented } from "../ui/ui";
-import { NoRun, PageHeader, SourceBadge } from "./shared";
+import { NoRun, PageHeader, SourceBadge, runOptionLabel } from "./shared";
 
 type SortKey = "id" | "target" | "family" | "stage" | "severity" | "fact";
 const PAGE_SIZE = 20;
@@ -174,7 +174,7 @@ export function FailuresPage({ params }: { params: URLSearchParams }) {
           <select value={run.id} onChange={(event) => setParam("run", event.target.value)}>
             {ws.runs.map((r) => (
               <option key={r.id} value={r.id}>
-                {r.source === "sample" ? "Sample run" : r.label}
+                {runOptionLabel(r)}
               </option>
             ))}
           </select>

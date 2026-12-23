@@ -96,7 +96,7 @@ function SuiteCard({ suite }: { suite: SuiteInfo }) {
         <span>Last run</span>
         <span>{last ? `${last.source === "sample" ? "Sample run (precomputed)" : formatWhen(last.createdAt)}` : "Not run yet"}</span>
       </div>
-      <div className="ds-row ds-gap-1 ds-mt-2">
+      <div className="ds-row ds-wrap ds-gap-1 ds-mt-2">
         <a className="ds-btn ds-btn-secondary ds-btn-md" href={href(["suites", suite.id])}>
           <FileText size={16} aria-hidden="true" /> Inspect contents
         </a>

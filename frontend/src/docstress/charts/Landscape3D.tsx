@@ -19,7 +19,7 @@ interface Props {
   caption: string;
 }
 
-const DEFAULT_VIEW = { yaw: -38, pitch: 32, zoom: 1.3 };
+const DEFAULT_VIEW = { yaw: -38, pitch: 32, zoom: 1 };
 const HEIGHT = 3.2; // world units of the tallest bar
 const SIZE = 0.62; // bar footprint
 
@@ -33,15 +33,21 @@ export default function Landscape3D({ cells, measure, onOpen, caption }: Props) 
   const svg = useRef<SVGSVGElement>(null);
   const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null);
   const dragged = useRef(false); // the click that ends a drag is not a bar click
-  const height = 460;
-  const w = Math.max(320, width);
+  const w = Math.max(280, width);
+  const height = Math.round(Math.min(460, Math.max(220, w * 0.55)));
 
   const max = Math.max(1e-9, ...cells.map((c) => (measure === "count" ? c.failures : (c.rate ?? 0))));
-  const valueOf = (c: FamilyStageCell) => (measure === "count" ? c.failures : (c.rate ?? 0));
   const nx = EDIT_FAMILIES.length;
   const ny = STAGES.length;
 
-  const project = useMemo(() => {
+  // Bar heights in world units; empty cells keep a thin floor tile.
+  const heights = useMemo(() => {
+    const value = (c: FamilyStageCell) => (measure === "count" ? c.failures : (c.rate ?? 0));
+    const top = Math.max(1e-9, ...cells.map(value));
+    return cells.map((c) => (c.tests ? Math.max(0.02, (value(c) / top) * HEIGHT) : 0.02));
+  }, [cells, measure]);
+
+  const layout = useMemo(() => {
     const yaw = (view.yaw * Math.PI) / 180;
     const pitch = (view.pitch * Math.PI) / 180;
     const raw = (p: Vec) => {
@@ -54,24 +60,112 @@ export default function Landscape3D({ cells, measure, onOpen, caption }: Props) 
       const depth = yr * Math.cos(pitch) - z * Math.sin(pitch);
       return { x: xr, y: -up, depth };
     };
-    // Fit the whole scene (floor with its labels, tallest bar) into the frame at this rotation.
-    const corners: Vec[] = [];
-    for (const x of [-0.9, nx + 0.9]) for (const y of [-0.9, ny + 0.9]) for (const z of [0, HEIGHT]) corners.push([x, y, z]);
-    const pts = corners.map(raw);
-    const minX = Math.min(...pts.map((p) => p.x));
-    const maxX = Math.max(...pts.map((p) => p.x));
-    const minY = Math.min(...pts.map((p) => p.y));
-    const maxY = Math.max(...pts.map((p) => p.y));
-    const padX = Math.min(90, w * 0.08);
-    const padY = 22;
-    const scale = Math.min((w - 2 * padX) / (maxX - minX), (height - 2 * padY) / (maxY - minY)) * view.zoom;
-    const cx = w / 2 - ((minX + maxX) / 2) * scale;
-    const cy = height / 2 - ((minY + maxY) / 2) * scale;
-    return (p: Vec) => {
-      const r = raw(p);
-      return { x: cx + r.x * scale, y: cy + r.y * scale, depth: r.depth };
+    const depthOf = (p: Vec) => raw(p).depth;
+
+    // Labels go on the edges nearest to the viewer; the floor's back corner carries the grid walls.
+    const frontY = depthOf([nx / 2, -0.5, 0]) < depthOf([nx / 2, ny + 0.5, 0]) ? -0.55 : ny + 0.55;
+    const sideX = depthOf([-0.5, ny / 2, 0]) < depthOf([nx + 0.5, ny / 2, 0]) ? -0.55 : nx + 0.55;
+    const backX = sideX < 0 ? nx : 0;
+    const backY = frontY < 0 ? ny : 0;
+
+    // The height axis stands on the floor corner furthest left on screen (on a tie, the farther one):
+    // no bar can stand to the left of it, so its tick labels never sit among the bars.
+    const floor: Vec[] = [
+      [0, 0, 0],
+      [nx, 0, 0],
+      [nx, ny, 0],
+      [0, ny, 0],
+    ];
+    const axis = floor.reduce((best, corner) => {
+      const a = raw(corner);
+      const b = raw(best);
+      return a.x < b.x - 1e-6 || (Math.abs(a.x - b.x) <= 1e-6 && a.depth > b.depth) ? corner : best;
+    });
+
+    // Everything that is drawn: geometry points and text boxes (pixel offsets around an anchor).
+    const CHAR = 6.4; // average glyph width of the 11px labels
+    // The floor, the axis and the tops of the two grid walls at the back.
+    const points: Vec[] = [
+      ...floor,
+      [axis[0], axis[1], HEIGHT],
+      [0, backY, HEIGHT],
+      [nx, backY, HEIGHT],
+      [backX, 0, HEIGHT],
+      [backX, ny, HEIGHT],
+    ];
+    cells.forEach((c, k) => {
+      const i = EDIT_FAMILIES.indexOf(c.family);
+      const j = STAGES.indexOf(c.stage);
+      const h = heights[k] ?? 0;
+      for (const [x, y] of [
+        [i, j],
+        [i + 1, j],
+        [i, j + 1],
+        [i + 1, j + 1],
+      ] as const)
+        points.push([x, y, h]);
+    });
+    type Box = { at: Vec; left: number; right: number; top: number; bottom: number };
+    const boxes: Box[] = [];
+    EDIT_FAMILIES.forEach((family, i) => {
+      const half = (familyName(family).length * CHAR) / 2;
+      boxes.push({ at: [i + 0.5, frontY, 0], left: -half, right: half, top: 4, bottom: 18 });
+    });
+    STAGES.forEach((stage, j) => {
+      const width = STAGE_NAME[stage].length * CHAR;
+      boxes.push({ at: [sideX, j + 0.5, 0], left: sideX < 0 ? -width : 0, right: sideX < 0 ? 0 : width, top: -6, bottom: 8 });
+    });
+    for (const t of [0, 0.5, 1]) boxes.push({ at: [axis[0], axis[1], t * HEIGHT], left: -44, right: 0, top: -6, bottom: 8 });
+    boxes.push({ at: [axis[0], axis[1], HEIGHT], left: -40, right: 40, top: -26, bottom: 0 });
+
+    // Fit: scale and centre so the union of all of it fills the frame; a few rounds settle it.
+    const rawPoints = points.map(raw);
+    const rawBoxes = boxes.map((b) => ({ ...b, r: raw(b.at) }));
+    const margin = 8;
+    const bounds = (scale: number) => {
+      let x0 = Infinity;
+      let x1 = -Infinity;
+      let y0 = Infinity;
+      let y1 = -Infinity;
+      for (const r of rawPoints) {
+        x0 = Math.min(x0, r.x * scale);
+        x1 = Math.max(x1, r.x * scale);
+        y0 = Math.min(y0, r.y * scale);
+        y1 = Math.max(y1, r.y * scale);
+      }
+      for (const b of rawBoxes) {
+        x0 = Math.min(x0, b.r.x * scale + b.left);
+        x1 = Math.max(x1, b.r.x * scale + b.right);
+        y0 = Math.min(y0, b.r.y * scale + b.top);
+        y1 = Math.max(y1, b.r.y * scale + b.bottom);
+      }
+      return { x0, x1, y0, y1 };
     };
-  }, [view, w, nx, ny]);
+    const span = (values: number[]) => Math.max(...values) - Math.min(...values);
+    const spanX = span(rawPoints.map((r) => r.x));
+    const spanY = span(rawPoints.map((r) => r.y));
+    // Text beyond the geometry takes fixed pixels; the geometry gets the rest. A few rounds settle it.
+    let scale = 1;
+    for (let round = 0; round < 8; round += 1) {
+      const b = bounds(scale);
+      const extraX = b.x1 - b.x0 - spanX * scale;
+      const extraY = b.y1 - b.y0 - spanY * scale;
+      const next = Math.max(4, Math.min((w - 2 * margin - extraX) / spanX, (height - 2 * margin - extraY) / spanY));
+      if (Math.abs(next - scale) < 0.01) break;
+      scale = next;
+    }
+    const fitted = bounds(scale);
+    const cx = w / 2 - (fitted.x0 + fitted.x1) / 2;
+    const cy = height / 2 - (fitted.y0 + fitted.y1) / 2;
+    // Zoom around the centre of the frame.
+    const zoom = view.zoom;
+    const project = (p: Vec) => {
+      const r = raw(p);
+      return { x: w / 2 + (cx - w / 2 + r.x * scale) * zoom, y: height / 2 + (cy - height / 2 + r.y * scale) * zoom, depth: r.depth };
+    };
+    return { project, frontY, sideX, backX, backY, axis };
+  }, [view, w, height, nx, ny, heights, cells]);
+  const { project, frontY, sideX, backX, backY, axis } = layout;
 
   // Which sides of a box face the camera (rotated normal points towards the viewer).
   const yawRad = (view.yaw * Math.PI) / 180;
@@ -84,10 +178,10 @@ export default function Landscape3D({ cells, measure, onOpen, caption }: Props) 
   const visibleSides = faces.filter(({ normal: [nxx, nyy] }) => nxx * Math.sin(yawRad) + nyy * Math.cos(yawRad) < -1e-6);
 
   const bars = cells
-    .map((c) => {
+    .map((c, k) => {
       const i = EDIT_FAMILIES.indexOf(c.family);
       const j = STAGES.indexOf(c.stage);
-      const h = c.tests ? Math.max(0.02, (valueOf(c) / max) * HEIGHT) : 0.02;
+      const h = heights[k] ?? 0.02;
       const x0 = i + (1 - SIZE) / 2;
       const y0 = j + (1 - SIZE) / 2;
       const x1 = x0 + SIZE;
@@ -102,12 +196,6 @@ export default function Landscape3D({ cells, measure, onOpen, caption }: Props) 
       .map(project)
       .map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`)
       .join(" ");
-
-  // Axis labels go on the edges nearest to the viewer.
-  const frontY = project([nx / 2, -0.5, 0]).depth < project([nx / 2, ny + 0.5, 0]).depth ? -0.55 : ny + 0.55;
-  const sideX = project([-0.5, ny / 2, 0]).depth < project([nx + 0.5, ny / 2, 0]).depth ? -0.55 : nx + 0.55;
-  const backX = sideX < 0 ? nx : 0;
-  const backY = frontY < 0 ? ny : 0;
 
   useEffect(() => {
     const element = svg.current;
@@ -142,7 +230,31 @@ export default function Landscape3D({ cells, measure, onOpen, caption }: Props) 
     );
   }
 
-  const ticks = [0, 0.5, 1];
+  // Tick positions as fractions of the tallest bar. Counts get whole, distinct values (with one failure: 0 and 1).
+  const ticks =
+    measure === "count"
+      ? [...new Set([0, Math.round(max / 2), Math.round(max)])].filter((v) => v <= max).map((v) => v / max)
+      : [0, 0.5, 1];
+  const CHAR_PX = 6.4;
+  type Placed = { left: number; right: number; top: number; bottom: number };
+  const placed: Placed[] = [];
+  const axisLabels: { key: string; text: string; x: number; y: number; anchor: "middle" | "start" | "end" }[] = [];
+  const place = (key: string, text: string, x: number, y: number, anchor: "middle" | "start" | "end") => {
+    const width = text.length * CHAR_PX;
+    const left = anchor === "middle" ? x - width / 2 : anchor === "end" ? x - width : x;
+    const box = { left: left - 3, right: left + width + 3, top: y - 10, bottom: y + 3 };
+    if (placed.some((b) => b.left < box.right && box.left < b.right && b.top < box.bottom && box.top < b.bottom)) return;
+    placed.push(box);
+    axisLabels.push({ key, text, x, y, anchor });
+  };
+  EDIT_FAMILIES.forEach((family, i) => {
+    const p = project([i + 0.5, frontY, 0]);
+    place(family, familyName(family), p.x, p.y + 14, "middle");
+  });
+  STAGES.forEach((stage, j) => {
+    const p = project([sideX, j + 0.5, 0]);
+    place(stage, STAGE_NAME[stage], p.x, p.y + 4, sideX < 0 ? "end" : "start");
+  });
 
   return (
     <div className="ds-chart-frame ds-landscape" ref={tipFrame}>
@@ -208,27 +320,14 @@ export default function Landscape3D({ cells, measure, onOpen, caption }: Props) 
           {Array.from({ length: ny + 1 }, (_, j) => (
             <polyline key={`gy${j}`} points={polygon([[0, j, 0], [nx, j, 0]])} className="ds-grid" fill="none" />
           ))}
-          {/* vertical axis at the back corner */}
-          <polyline points={polygon([[backX, backY, 0], [backX, backY, HEIGHT]])} className="ds-axis" fill="none" />
-          {ticks.map((t) => {
-            const p = project([backX, backY, t * HEIGHT]);
-            return (
-              <g key={t}>
-                <polyline points={polygon([[0, backY, t * HEIGHT], [nx, backY, t * HEIGHT]])} className="ds-grid ds-grid-faint" fill="none" />
-                <text x={p.x - 8} y={p.y + 4} className="ds-tick" textAnchor="end">
-                  {measure === "count" ? Math.round(t * max) : pct(t * max)}
-                </text>
-              </g>
-            );
-          })}
-          {(() => {
-            const p = project([backX, backY, HEIGHT * 1.12]);
-            return (
-              <text x={p.x} y={p.y} className="ds-axis-title" textAnchor="middle">
-                {measure === "count" ? "Failures" : "Failure rate"}
-              </text>
-            );
-          })()}
+          {/* grid walls at the back, and the height axis on the leftmost floor corner */}
+          {ticks.map((t) => (
+            <g key={t}>
+              <polyline points={polygon([[0, backY, t * HEIGHT], [nx, backY, t * HEIGHT]])} className="ds-grid ds-grid-faint" fill="none" />
+              <polyline points={polygon([[backX, 0, t * HEIGHT], [backX, ny, t * HEIGHT]])} className="ds-grid ds-grid-faint" fill="none" />
+            </g>
+          ))}
+          <polyline points={polygon([[axis[0], axis[1], 0], [axis[0], axis[1], HEIGHT]])} className="ds-axis" fill="none" />
           {/* bars, far to near */}
           {bars.map(({ c, h, x0, y0, x1, y1 }) => {
             const id = `${c.family}|${c.stage}`;
@@ -274,23 +373,32 @@ export default function Landscape3D({ cells, measure, onOpen, caption }: Props) 
               </g>
             );
           })}
-          {/* family labels on the near edge */}
-          {EDIT_FAMILIES.map((family, i) => {
-            const p = project([i + 0.5, frontY, 0]);
+          {/* tick labels last, so no bar is drawn over them */}
+          {ticks.map((t) => {
+            const p = project([axis[0], axis[1], t * HEIGHT]);
             return (
-              <text key={family} x={p.x} y={p.y + 14} className="ds-tick ds-tick-strong" textAnchor="middle">
-                {familyName(family)}
-              </text>
+              <g key={t}>
+                <polyline points={`${(p.x - 5).toFixed(1)},${p.y.toFixed(1)} ${p.x.toFixed(1)},${p.y.toFixed(1)}`} className="ds-axis" fill="none" />
+                <text x={p.x - 8} y={p.y + 4} className="ds-tick ds-tick-halo" textAnchor="end">
+                  {measure === "count" ? String(Math.round(t * max)) : pct(t * max)}
+                </text>
+              </g>
             );
           })}
-          {STAGES.map((stage, j) => {
-            const p = project([sideX, j + 0.5, 0]);
+          {(() => {
+            const p = project([axis[0], axis[1], HEIGHT]);
             return (
-              <text key={stage} x={p.x} y={p.y + 4} className="ds-tick ds-tick-strong" textAnchor={sideX < 0 ? "end" : "start"}>
-                {STAGE_NAME[stage]}
+              <text x={p.x} y={p.y - 12} className="ds-axis-title ds-tick-halo" textAnchor="middle">
+                {measure === "count" ? "Failures" : "Failure rate"}
               </text>
             );
-          })}
+          })()}
+          {/* axis labels; one that would collide with a label already placed is left out (names stay in the tooltip and table) */}
+          {axisLabels.map((label) => (
+            <text key={label.key} x={label.x} y={label.y} className="ds-tick ds-tick-strong ds-tick-halo" textAnchor={label.anchor}>
+              {label.text}
+            </text>
+          ))}
         </svg>
       </div>
       <p className="ds-chart-note">

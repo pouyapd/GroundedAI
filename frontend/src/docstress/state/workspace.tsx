@@ -17,6 +17,8 @@ import {
 } from "../backend";
 import type { BrowserBackend } from "../browserBackend";
 import { caseFromReport, type Report } from "../types";
+import { sameReport } from "./reportIdentity";
+import { navigate, parseHash } from "./router";
 import { MAX_SAVED_RUNS, clearRuns, deleteRun, loadRuns, saveRun, type StoredRun } from "./storage";
 
 export type RunSource = "sample" | "browser" | "local" | "file";
@@ -129,6 +131,17 @@ function readSession(key: string): string {
   }
 }
 
+function writeSession(key: string, value: string) {
+  try {
+    window.sessionStorage.setItem(key, value);
+  } catch {
+    // Storage blocked: the selection simply is not remembered.
+  }
+}
+
+/** The run this tab shows, kept across reloads (per tab, never sent anywhere). */
+const SELECTED_RUN_KEY = "docstress.selectedRun";
+
 interface Props {
   backend: Backend | null;
   sampleUrl?: string;
@@ -216,13 +229,37 @@ export function WorkspaceProvider({ backend, sampleUrl, catalogUrl, initialRuns,
       const saved: RunEntry[] = stored.map((s) => ({ ...s, request: s.request as RunRequest | null, saved: true }));
       const all = [...saved, ...(sampleRun ? [sampleRun] : [])];
       setRuns((current) => [...current, ...all.filter((r) => !current.some((c) => c.id === r.id))]);
-      setActiveId((current) => current ?? saved[0]?.id ?? sampleRun?.id ?? null);
+      // After a reload, show the run this tab showed before, if it still exists.
+      const remembered = readSession(SELECTED_RUN_KEY);
+      const known = (id: string) => all.some((r) => r.id === id);
+      setActiveId((current) => current ?? (remembered && known(remembered) ? remembered : null) ?? saved[0]?.id ?? sampleRun?.id ?? null);
       setRunsLoading(false);
     });
     return () => {
       alive = false;
     };
   }, [sampleUrl, initialRuns]);
+
+  // Selecting a run also moves a page whose address names another run (failure list or detail) to the selected one,
+  // so the page and the run selector never disagree.
+  const selectRun = useCallback((id: string) => {
+    setActiveId(id);
+    if (typeof window === "undefined") return;
+    const { path, params } = parseHash(window.location.hash);
+    if (path[0] !== "failures") return;
+    const named = path[1] && path[2] ? path[1] : params.get("run");
+    if (!named || named === id) return;
+    navigate(["failures"], { ...Object.fromEntries(params), run: id }, true);
+  }, []);
+
+  useEffect(() => {
+    if (activeId) writeSession(SELECTED_RUN_KEY, activeId);
+  }, [activeId]);
+
+  const runsRef = useRef(runs);
+  useEffect(() => {
+    runsRef.current = runs;
+  }, [runs]);
 
   const getRun = useCallback((id: string | null | undefined) => runs.find((r) => r.id === id) ?? null, [runs]);
   const activeRun = useMemo(() => runs.find((r) => r.id === activeId) ?? runs[0] ?? null, [runs, activeId]);
@@ -258,6 +295,17 @@ export function WorkspaceProvider({ backend, sampleUrl, catalogUrl, initialRuns,
     async (file: File) => {
       try {
         const report = await readReport(file);
+        // The same content already in the list (the sample, a saved run, an earlier import): show that one.
+        const existing = runsRef.current.find((r) => sameReport(r.report, report));
+        if (existing) {
+          setActiveId(existing.id);
+          notify({
+            tone: "info",
+            title: "Already open",
+            body: `${file.name} has the same content as “${existing.source === "sample" ? "Sample run" : existing.label}”, which is now shown.`,
+          });
+          return;
+        }
         await addRun({
           id: `file-${Date.now().toString(36)}`,
           label: file.name,
@@ -268,7 +316,7 @@ export function WorkspaceProvider({ backend, sampleUrl, catalogUrl, initialRuns,
           report,
           saved: false,
         });
-        notify({ tone: "success", title: "Report opened", body: file.name });
+        notify({ tone: "success", title: "Report opened", body: `${file.name}. Opened files stay until the page is closed or reloaded.` });
       } catch (error) {
         notify({ tone: "error", title: "Could not open the report", body: error instanceof Error ? error.message : String(error) });
       }
@@ -428,7 +476,7 @@ export function WorkspaceProvider({ backend, sampleUrl, catalogUrl, initialRuns,
     runs,
     runsLoading,
     activeRun,
-    setActiveRun: setActiveId,
+    setActiveRun: selectRun,
     getRun,
     openReportFile,
     removeRun,

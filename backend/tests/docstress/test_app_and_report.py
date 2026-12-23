@@ -163,7 +163,11 @@ def test_api_checks_and_runs_an_http_target(served_naive: str) -> None:
     assert refused.status_code == 422
     assert "credentials" in refused.json()["detail"]
     assert client.post("/api/targets/http/check", json={"url": "ftp://x"}).status_code == 422
-    assert not probe_http_target("http://127.0.0.1:9", timeout=1)["reachable"]
+    refused = probe_http_target("http://127.0.0.1:9", timeout=1)
+    assert not refused["reachable"]
+    # A plain explanation, not the raw operating-system error.
+    assert "WinError" not in refused["detail"]
+    assert "Errno" not in refused["detail"]
     started = client.post(
         "/api/runs",
         json={

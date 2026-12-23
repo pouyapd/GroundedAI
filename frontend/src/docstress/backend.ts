@@ -258,7 +258,12 @@ export async function readReport(source: File | string): Promise<Report> {
   } catch {
     throw new Error("This file is not JSON.");
   }
-  if (!isReport(data)) throw new Error("This file is not a DocStress report (docstress-report/1).");
+  if (!isReport(data)) {
+    const format = typeof data === "object" && data !== null ? (data as { format?: unknown }).format : undefined;
+    if (format === "docstress-case/1")
+      throw new Error("This is a DocStress case file, not a report. Replay it with: docstress replay <file>.");
+    throw new Error("This file is not a DocStress report (docstress-report/1).");
+  }
   return data;
 }
 

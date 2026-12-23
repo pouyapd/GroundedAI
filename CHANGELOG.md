@@ -18,6 +18,13 @@
   settings, dark and light themes, and phone layouts. Runs are kept in the browser
   (IndexedDB). The engine gained a progress hook and cancellation
   (`docstress/execution.py`); the methodology and results are unchanged.
+- **Fixed (quality review):** 3D labels overlapping the hint and the 0 tick among the bars; the
+  run and suite selects were hidden below 960 px wide (now a bar at the top of each page); the
+  top bar overflowed between 960 and 1100 px; opening the same report twice added a copy; the
+  selected run was lost on reload and could differ from the run of an opened failure link;
+  stages a target does not expose were counted as 0 failures; light-theme secondary text was
+  below 4.5:1 contrast; layouts overflowed on 360 px phones; opening a case file as a report
+  and failed connection checks gave unclear messages.
 - GroundedAI is frozen as the first reference target (`grounded`); its final state is kept in
   the tags `groundedai-final` and `groundedai-dev-final` and the branch `legacy/groundedai`.
   See `docs/docstress/README.md`.

@@ -87,6 +87,8 @@ export interface TargetMetrics {
   regressions: number;
   stages: StageSuccess[];
   failedAt: Record<Stage, number>;
+  /** False when every test of the target reports the stage as unobservable: nothing was measured there. */
+  exposed: Record<Stage, boolean>;
 }
 
 export function targetMetrics(report: Report, target: string): TargetMetrics {
@@ -96,6 +98,8 @@ export function targetMetrics(report: Report, target: string): TargetMetrics {
   const kept = edited.filter((r) => r.passed).length;
   const failedAt = Object.fromEntries(STAGES.map((s) => [s, 0])) as Record<Stage, number>;
   for (const row of rows) if (!row.passed && row.diagnosis.failed_stage) failedAt[row.diagnosis.failed_stage] += 1;
+  const stages = stageSuccess(rows);
+  const exposed = Object.fromEntries(stages.map((s) => [s.stage, rows.length > 0 && s.hidden < rows.length])) as Record<Stage, boolean>;
   return {
     target,
     tests: rows.length,
@@ -104,8 +108,9 @@ export function targetMetrics(report: Report, target: string): TargetMetrics {
     failureRate: wilson(failures, rows.length),
     robustness: wilson(kept, edited.length),
     regressions: edited.length - kept,
-    stages: stageSuccess(rows),
+    stages,
     failedAt,
+    exposed,
   };
 }
 

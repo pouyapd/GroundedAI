@@ -38,6 +38,20 @@ function Routes() {
   const { path, params } = parseHash(useHash());
   const section = SECTIONS.has(path[0]!) ? path[0]! : "overview";
   const navItem = NAV.find((n) => n.id === section)!;
+
+  // A run named in the address (failure list ?run=, failure detail path) becomes the selected run, once per address.
+  const urlRun = section === "failures" ? (path[1] && path[2] ? path[1] : params.get("run")) : null;
+  const adopted = useRef<string | null>(null);
+  const { getRun, activeRun, setActiveRun } = ws;
+  useEffect(() => {
+    if (!urlRun) {
+      adopted.current = null;
+      return;
+    }
+    if (urlRun === adopted.current || !getRun(urlRun)) return;
+    adopted.current = urlRun;
+    if (activeRun?.id !== urlRun) setActiveRun(urlRun);
+  }, [urlRun, getRun, activeRun, setActiveRun]);
   const crumbs: { label: string; to?: string }[] = [{ label: navItem.label, to: href([section]) }];
 
   let page;

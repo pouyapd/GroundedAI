@@ -248,6 +248,13 @@ refused, or flagged the conflict; low = right value, wrong page cited.
 Keyboard: `/` focuses the failure search, `j` / `k` move between failures in the detail view,
 `Esc` closes dialogs. The 3D view turns with the arrow keys and zooms with `+` / `-`.
 
+The suite and run shown are chosen in the top bar; on tablets and phones the same two selects sit
+at the top of each page. The choice survives a reload of the tab, and a link to a failure opens
+the run it belongs to. On phones the failure landscape opens in 2D. Opening a report file that is
+already open (same content, any file name) selects it instead of adding a copy. Opened files are
+kept until the page is closed or reloaded; runs started in the page are kept in this browser. A target that does
+not expose a stage shows – for that stage, not 0.
+
 **HTTP systems in the local app.** The URL is checked before a run with one `GET /extracted`
 request. URLs with a user name or password in them are refused; put credentials in your own
 service, not in DocStress. The form keeps the URL for the browser session only

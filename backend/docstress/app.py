@@ -9,6 +9,7 @@ download the report or a case to keep it.
 
 from __future__ import annotations
 
+import socket
 import threading
 import urllib.error
 import urllib.parse
@@ -110,13 +111,29 @@ def probe_http_target(url: str, timeout: float = 5.0) -> dict[str, Any]:
             ),
         }
     except (urllib.error.URLError, TimeoutError, OSError) as error:
-        reason = getattr(error, "reason", error)
         return {
             "reachable": False,
             "status": None,
             "extracted": False,
-            "detail": f"Could not connect: {reason}",
+            "detail": _connection_problem(getattr(error, "reason", error), timeout),
         }
+
+
+def _connection_problem(reason: object, timeout: float) -> str:
+    """A plain explanation of why a connection failed, with what to check."""
+    if isinstance(reason, ConnectionRefusedError):
+        return (
+            "Connection refused: nothing answers at this address. "
+            "Is the system running, and is the port right?"
+        )
+    if isinstance(reason, (TimeoutError, socket.timeout)):
+        return (
+            f"No answer within {timeout:g} s. "
+            "Is the system running and reachable from this computer?"
+        )
+    if isinstance(reason, socket.gaierror):
+        return "The host name could not be resolved. Check the spelling of the URL."
+    return f"Could not connect: {reason}"
 
 
 def create_app(static_dir: Path | None = None) -> FastAPI:

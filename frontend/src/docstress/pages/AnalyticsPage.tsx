@@ -46,7 +46,10 @@ const PANELS: MetricPanel[] = [
       title: `${stage[0]!.toUpperCase()}${stage.slice(1)} failures`,
       hint: "failures that start at this stage",
       kind: "count",
-      value: (m) => ({ value: m.failedAt[stage], detail: `${m.failedAt[stage]} of ${m.failures} failures start at ${stage}` }),
+      value: (m) =>
+        m.exposed[stage]
+          ? { value: m.failedAt[stage], detail: `${m.failedAt[stage]} of ${m.failures} failures start at ${stage}` }
+          : { value: null, detail: `Not exposed: this target does not report its ${stage} stage, so nothing was measured there` },
     }),
   ),
 ];
@@ -63,7 +66,10 @@ export function AnalyticsPage() {
   const [picked, setPicked] = useState<string[] | null>(null);
   const targets = (picked ?? defaults).filter((t) => allTargets.includes(t));
   const [measure, setMeasure] = useState<"count" | "rate">("count");
-  const [view3d, setView3d] = useState<"3d" | "2d">("3d");
+  // On a phone six edit-family names do not fit around a 3D floor: start with the 2D heatmap there.
+  const [view3d, setView3d] = useState<"3d" | "2d">(() =>
+    typeof window !== "undefined" && window.matchMedia?.("(max-width: 640px)").matches ? "2d" : "3d",
+  );
 
   const cells = useMemo(() => (report ? familyStageMatrix(report, targets) : []), [report, targets]);
   const metrics = useMemo(() => (report ? targets.map((t) => targetMetrics(report, t)) : []), [report, targets]);

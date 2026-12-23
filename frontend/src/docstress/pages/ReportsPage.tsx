@@ -192,7 +192,7 @@ function RunReport({ run, actions }: { run: RunEntry; actions: ReactNode }) {
         )}
       </Card>
 
-      <Card title="Comparative metrics" subtitle="Rates with 95% Wilson intervals; failures counted at the stage where they start" pad={false}>
+      <Card title="Comparative metrics" subtitle="Rates with 95% Wilson intervals; failures counted at the stage where they start; – where a target does not expose a stage" pad={false}>
         <div className="ds-scroll-x">
           <table className="ds-table">
             <thead>
@@ -225,7 +225,13 @@ function RunReport({ run, actions }: { run: RunEntry; actions: ReactNode }) {
                   <td className="ds-num">{m.regressions}</td>
                   {STAGES.map((s) => (
                     <td key={s} className="ds-num">
-                      {m.failedAt[s]}
+                      {m.exposed[s] ? (
+                        m.failedAt[s]
+                      ) : (
+                        <span className="ds-muted" title="This target does not expose this stage">
+                          –<span className="ds-sr-only"> not exposed</span>
+                        </span>
+                      )}
                     </td>
                   ))}
                 </tr>

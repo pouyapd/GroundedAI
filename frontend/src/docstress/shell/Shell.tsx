@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
+import { runOptionLabel } from "../pages/shared";
 import { href, navigate } from "../state/router";
 import type { ThemeChoice } from "../state/preferences";
 import { useWorkspace } from "../state/workspace";
@@ -106,6 +107,7 @@ export function Shell({ section, crumbs, theme, resolvedTheme, onTheme, children
           onHelp={() => setHelpOpen(true)}
         />
         <main id="ds-main" className="ds-main" tabIndex={-1}>
+          <ContextSelects className="ds-context-bar" labelled />
           {children}
         </main>
       </div>
@@ -202,6 +204,43 @@ function RunStatus() {
   );
 }
 
+/** The suite and the run whose data every page shows. In the top bar on wide screens, above the page on narrow ones. */
+function ContextSelects({ className, labelled = false }: { className?: string; labelled?: boolean }) {
+  const { catalog, suiteId, setSuiteId, runs, activeRun, setActiveRun } = useWorkspace();
+  const suites = catalog?.suites ?? [];
+  if (suites.length === 0 && runs.length === 0) return null;
+  return (
+    <div className={`ds-top-context${className ? ` ${className}` : ""}`}>
+      {suites.length > 0 && (
+        <label className="ds-top-select">
+          <span className={labelled ? "ds-top-select-label" : "ds-sr-only"}>Suite</span>
+          <Layers size={14} aria-hidden="true" />
+          <select value={suiteId} onChange={(event) => setSuiteId(event.target.value)}>
+            {suites.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.title}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {runs.length > 0 && (
+        <label className="ds-top-select">
+          <span className={labelled ? "ds-top-select-label" : "ds-sr-only"}>{labelled ? "Run" : "Run shown"}</span>
+          <FileText size={14} aria-hidden="true" />
+          <select value={activeRun?.id ?? ""} onChange={(event) => setActiveRun(event.target.value)}>
+            {runs.map((r) => (
+              <option key={r.id} value={r.id}>
+                {runOptionLabel(r)}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+    </div>
+  );
+}
+
 function Topbar({
   crumbs,
   theme,
@@ -217,9 +256,8 @@ function Topbar({
   onMenu: () => void;
   onHelp: () => void;
 }) {
-  const { mode, catalog, suiteId, setSuiteId, runs, activeRun, setActiveRun } = useWorkspace();
+  const { mode } = useWorkspace();
   const workspace = mode === "browser" ? "Browser workspace" : mode === "local" ? "Local workspace" : "Viewer";
-  const suites = catalog?.suites ?? [];
   return (
     <header className="ds-topbar">
       <IconButton icon={Menu} label="Open menu" className="ds-mobile-only" onClick={onMenu} />
@@ -238,33 +276,7 @@ function Topbar({
         </ol>
       </nav>
       <div className="ds-topbar-tools">
-        {suites.length > 0 && (
-          <label className="ds-top-select">
-            <span className="ds-sr-only">Test suite</span>
-            <Layers size={14} aria-hidden="true" />
-            <select value={suiteId} onChange={(event) => setSuiteId(event.target.value)}>
-              {suites.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.title}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        {runs.length > 0 && (
-          <label className="ds-top-select ds-hide-sm">
-            <span className="ds-sr-only">Run shown</span>
-            <FileText size={14} aria-hidden="true" />
-            <select value={activeRun?.id ?? ""} onChange={(event) => setActiveRun(event.target.value)}>
-              {runs.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.source === "sample" ? "Sample run" : r.label}
-                  {r.createdAt ? ` · ${new Date(r.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : ""}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
+        <ContextSelects className="ds-hide-sm" />
         <RunStatus />
         <IconButton
           icon={resolvedTheme === "dark" ? Sun : Moon}

@@ -97,8 +97,9 @@ export function OverviewPage() {
             <>
               <SourceBadge run={activeRun} />
               <SyntheticBadge />
-              <span className="ds-muted">{report?.suite.title}</span>
-              <span className="ds-muted">· {report?.results.length} tests</span>
+              <span className="ds-muted">
+                {report?.suite.title} · {report?.results.length} tests
+              </span>
             </>
           )
         }
