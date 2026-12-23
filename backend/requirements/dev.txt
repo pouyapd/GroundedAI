@@ -203,7 +203,7 @@ pygments==2.21.0
     #   rich
 pyparsing==3.3.3
     # via pip-requirements-parser
-pypdf==6.21.4
+pypdf==7.4.2
     # via groundedai (backend/pyproject.toml)
 pypdfium2==5.15.2
     # via groundedai (backend/pyproject.toml)

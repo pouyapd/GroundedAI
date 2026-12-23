@@ -19,7 +19,7 @@ dependencies = [
     "sqlalchemy>=2.1,<2.2",          # persistence (SQLite and PostgreSQL)
     "alembic>=1.20,<2",              # schema migrations
     "pypdfium2>=5.15,<6",            # PDF text extraction with PDFium (default engine)
-    "pypdf>=6.21.4,<7",              # pure-Python PDF text extraction (browser demo, fallback)
+    "pypdf>=7.2.0,<8",                # pure-Python PDF text extraction (browser demo, fallback)
     "python-multipart>=0.0.32,<0.1", # multipart file uploads
     "numpy>=2.2,<3",                 # vector maths for the SQLite vector search
     "langchain-core>=1.6,<2",        # prompts, documents, retriever and chat-model interfaces
@@ -40,7 +40,7 @@ postgres = ["psycopg[binary]>=3.3,<4", "pgvector>=0.5,<0.6"]
 ml = [
     "langchain-huggingface>=1.2,<2",
     "sentence-transformers>=6.1,<7",
-    "transformers>=5.19,<6",
+    "transformers>=5.25,<6",
 ]
 # OCR for scanned PDF pages (RapidOCR: PaddleOCR PP-OCRv5 models on ONNX Runtime; no PyTorch).
 # The model files are fetched explicitly: groundedai models download ocr-latin

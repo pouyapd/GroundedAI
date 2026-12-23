@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Dependency security updates (2026-12-23)
+
+- **Security:** pypdf 6.21.4 → 7.4.2 (GHSA-vxwm-8m4v-3m2w, memory use through crafted CMap
+  entries) in all locks and in the browser runtime; the bound in `pyproject.toml` is now `<8`. The
+  full backend suite passes, and a full DocStress run gives the same verdict and failed stage for
+  every test as with 6.21.4.
+- **Security:** transformers 5.19.0 → 5.25.0 (GHSA-p9cj-vqc4-6qf6) in the ML lock and the Colab
+  requirements. It needs huggingface-hub 2, so the ML lock also moves to huggingface-hub 2.8.0,
+  sentence-transformers 6.3.0 and langchain-huggingface 1.3.0. The local ML path was not re-run.
+- **Security:** vite 8.3.4 → 8.3.7 (GHSA-p4f5-76q4-ffq7, development server), parse5 8.1.1 and
+  semver 6.3.2 in the front end's build and test tools. `npm audit` reports nothing.
+
 ### Dependencies and README (2026-12-15)
 
 - **Security:** orjson 3.13.0 removed from the dependency locks (PYSEC-2026-4403 to -4406, no fixed
