@@ -10,7 +10,7 @@ from collections import Counter, defaultdict
 from typing import Any
 
 from docstress import __version__
-from docstress.case import expectation_to_dict
+from docstress.case import CASE_FORMAT, expectation_to_dict
 from docstress.runner import Outcome, RunResult
 from docstress.stats import mcnemar_exact, wilson
 from docstress.trace import STAGES
@@ -107,8 +107,15 @@ def build_report(run: RunResult) -> dict[str, Any]:
                 for fact in run.suite.facts.values()
             },
         },
+        "suite_source": run.suite.to_dict(),
         "variants": [variant.to_dict() for variant in run.variants],
         "documents": run.documents,
+        # The rendered page text of every variant in which some test failed (for the viewer).
+        "pages": {
+            variant: pages
+            for variant, pages in run.pages.items()
+            if variant in {r.variant.id for r in run.results if not r.diagnosis.passed}
+        },
         "targets": targets,
         "comparisons": comparisons,
         "results": [
@@ -173,3 +180,24 @@ def format_summary(report: dict[str, Any]) -> str:
             f" exact McNemar p = {comparison['mcnemar_p']:.3g}"
         )
     return "\n".join(lines)
+
+
+def case_from_report(report: dict[str, Any], key: str) -> dict[str, Any]:
+    """The case file of one test, assembled from a report (the report viewer does the same)."""
+    result = next(r for r in report["results"] if r["key"] == key)
+    variant = next(v for v in report["variants"] if v["id"] == result["variant"])
+    target = report["targets"][result["target"]]
+    return {
+        "format": CASE_FORMAT,
+        "docstress": report["docstress"],
+        "id": key,
+        "suite": report["suite_source"],
+        "variant": variant,
+        "question": {"id": result["question"], "text": result["question_text"]},
+        "target": {"spec": target["spec"], "describe": target["describe"]},
+        "documents": report["documents"][result["variant"]],
+        "expectation": result["expectation"],
+        "observation": result["observation"],
+        "diagnosis": result["diagnosis"],
+        "baseline_passed": result["baseline_passed"],
+    }

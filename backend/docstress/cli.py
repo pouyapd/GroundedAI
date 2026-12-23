@@ -1,4 +1,4 @@
-"""Command line: run, replay, shrink, validate, serve, suites."""
+"""Command line: run, replay, shrink, validate, serve, ui, suites."""
 
 from __future__ import annotations
 
@@ -115,6 +115,22 @@ def _serve(args: argparse.Namespace) -> int:
     return 0
 
 
+def _ui(args: argparse.Namespace) -> int:
+    import uvicorn
+
+    from docstress.app import create_app
+
+    static = Path(args.static) if args.static else None
+    if static is None:
+        built = Path(__file__).resolve().parents[2] / "frontend" / "dist-docstress"
+        static = built if (built / "docstress.html").exists() else None
+    if static is None:
+        print("The UI is not built (npm run build:docstress); serving the API only.")
+    print(f"DocStress on http://127.0.0.1:{args.port}")
+    uvicorn.run(create_app(static), host="127.0.0.1", port=args.port, log_level="warning")
+    return 0
+
+
 def _suites(_: argparse.Namespace) -> int:
     for path in sorted(BUILTIN_SUITES.glob("*.json")):
         suite = load_suite(path)
@@ -166,6 +182,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     serve.add_argument("--target", default="naive", choices=["naive", "grounded"])
     serve.add_argument("--port", type=int, default=8765)
     serve.set_defaults(handler=_serve)
+
+    ui = commands.add_parser("ui", help="open the report explorer and runner (localhost)")
+    ui.add_argument("--port", type=int, default=8770)
+    ui.add_argument("--static", help="folder of the built UI (default: frontend/dist-docstress)")
+    ui.set_defaults(handler=_ui)
 
     listing = commands.add_parser("suites", help="list the built-in suites")
     listing.set_defaults(handler=_suites)

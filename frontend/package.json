@@ -13,7 +13,10 @@
     "lint": "eslint .",
     "test": "vitest run",
     "preview": "vite preview",
-    "build:browser": "tsc -b && vite build --mode browser"
+    "build:browser": "tsc -b && vite build --mode browser",
+    "dev:docstress": "vite --config vite.docstress.config.ts",
+    "build:docstress": "tsc -b && vite build --config vite.docstress.config.ts",
+    "build:docstress-browser": "tsc -b && vite build --config vite.docstress.config.ts --mode docstress-browser"
   },
   "dependencies": {
     "@huggingface/tokenizers": "0.2.0",

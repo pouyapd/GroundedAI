@@ -57,6 +57,7 @@ evaluation/reports/reliability/sealed/
 !.env.example
 !frontend/.env.demo
 !frontend/.env.browser
+!frontend/.env.docstress-browser
 *.pem
 *.key
 
@@ -99,3 +100,5 @@ evaluation/datasets/groundedai-mdr-test-v1/questions.jsonl
 # DocStress run output
 docstress-run/
 backend/runs/
+frontend/dist-docstress/
+frontend/public/sample-report.json

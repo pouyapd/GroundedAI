@@ -67,6 +67,7 @@ class RunResult:
     variants: list[Variant]
     results: list[Outcome]
     documents: dict[str, dict[str, str]]  # variant id -> filename -> sha256
+    pages: dict[str, dict[str, list[str]]] = field(default_factory=dict)  # variant -> file -> text
     version: str = __version__
 
 
@@ -103,9 +104,11 @@ def run_suite(
     results: list[Outcome] = []
     described: dict[str, dict[str, Any]] = {}
     documents: dict[str, dict[str, str]] = {}
+    pages: dict[str, dict[str, list[str]]] = {}
     for index, variant in enumerate(chosen, start=1):
         prepared = prepare(suite, variant)
         documents[variant.id] = {d.filename: d.sha256 for d in prepared.rendered.documents}
+        pages[variant.id] = {d.filename: list(d.pages) for d in prepared.rendered.documents}
         for spec in targets:
             if spec.name not in described:
                 with spec.build() as probe:
@@ -120,4 +123,4 @@ def run_suite(
     }
     for result in results:
         result.baseline_passed = baseline.get((result.target, result.question.id))
-    return RunResult(suite, described, chosen, results, documents)
+    return RunResult(suite, described, chosen, results, documents, pages=pages)
