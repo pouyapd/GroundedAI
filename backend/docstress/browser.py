@@ -11,41 +11,34 @@ from collections.abc import Callable
 from typing import Any
 
 from docstress.case import replay
-from docstress.catalog import UI_TARGETS, info
-from docstress.edits import FAMILIES, Family, generate_variants
-from docstress.model import builtin_suite
-from docstress.report import build_report
-from docstress.runner import TargetSpec, run_suite
+from docstress.catalog import info
+from docstress.execution import Progress, execute, plan_run
 
 
 def info_json() -> str:
     return json.dumps(info())
 
 
-def run_json(request_json: str, progress: Callable[[int, int, str], None] | None = None) -> str:
+def run_json(request_json: str, progress: Callable[[str], None] | None = None) -> str:
+    """Run a suite; ``progress`` receives a JSON object (done, total, last, tally per target)."""
     request: dict[str, Any] = json.loads(request_json)
-    targets = [t for t in request.get("targets", []) if t in UI_TARGETS]
-    if not targets:
-        raise ValueError("Choose at least one target")
-    suite = builtin_suite(str(request.get("suite", "arden_hx200")))
-    families: tuple[Family, ...] = tuple(
-        f for f in request.get("families") or FAMILIES if f in FAMILIES
+    targets = [str(t) for t in request.get("targets", [])]
+    if "http" in targets:
+        raise ValueError(
+            "The HTTP target cannot run in the browser demo; use `docstress ui` or the command line"
+        )
+    plan = plan_run(
+        str(request.get("suite", "arden_hx200")),
+        targets,
+        request.get("families") or None,
+        request.get("facts") or None,
     )
-    variants = generate_variants(suite, families=families)
-    facts = set(request.get("facts") or [])
-    if facts:
-        variants = [v for v in variants if v.fact in facts]
-    total = len(variants) + 1
-    done = 0
 
-    def step(message: str) -> None:
-        nonlocal done
-        done += 1
+    def report_progress(state: Progress) -> None:
         if progress is not None:
-            progress(done, total, message)
+            progress(json.dumps(state.to_dict()))
 
-    run = run_suite(suite, [TargetSpec(name) for name in targets], variants, step, facts or None)
-    return json.dumps(build_report(run), separators=(",", ":"))
+    return json.dumps(execute(plan, report_progress), separators=(",", ":"))
 
 
 def replay_json(case_json: str) -> str:

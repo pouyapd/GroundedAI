@@ -3,13 +3,16 @@
     docstress ui            # http://127.0.0.1:8770
 
 Runs on this machine only (binds to 127.0.0.1). A run executes in a background thread; the page
-polls its progress. Runs are kept in memory and lost when the server stops: download the report
-or a case to keep it.
+polls its progress and can stop it. Runs are kept in memory and lost when the server stops:
+download the report or a case to keep it.
 """
 
 from __future__ import annotations
 
 import threading
+import urllib.error
+import urllib.parse
+import urllib.request
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -22,57 +25,98 @@ from pydantic import BaseModel, Field
 
 from docstress import __version__
 from docstress.case import replay
-from docstress.catalog import UI_TARGETS, info
-from docstress.edits import FAMILIES, Family, generate_variants
-from docstress.model import builtin_suite
-from docstress.report import build_report
-from docstress.runner import TargetSpec, run_suite
-from docstress.targets import TARGETS
+from docstress.catalog import info
+from docstress.execution import Plan, Progress, RunCancelled, execute, plan_run
 
 
 class RunRequest(BaseModel):
     suite: str = "arden_hx200"
-    targets: list[str] = Field(min_length=1, max_length=8)
+    targets: list[str] = Field(min_length=1, max_length=9)
     families: list[str] | None = None
     facts: list[str] | None = None
+    # Only for the "http" target: the base URL of the system under test.
+    http_url: str | None = Field(default=None, max_length=500)
+
+
+class HttpCheck(BaseModel):
+    url: str = Field(max_length=500)
 
 
 @dataclass(slots=True)
 class _Run:
     id: str
     request: RunRequest
-    total: int
-    done: int = 0
-    status: str = "running"  # running | finished | failed
+    plan: Plan
+    progress: Progress
+    status: str = "running"  # running | finished | failed | cancelled
     error: str | None = None
     report: dict[str, Any] | None = None
-    log: list[str] = field(default_factory=list)
+    cancel: threading.Event = field(default_factory=threading.Event)
 
 
 def _execute(run: _Run) -> None:
+    def on_progress(state: Progress) -> None:
+        run.progress = state
+
     try:
-        suite = builtin_suite(run.request.suite)
-        families = tuple(run.request.families or FAMILIES)
-        variants = generate_variants(suite, families=families)  # type: ignore[arg-type]
-        if run.request.facts:
-            variants = [v for v in variants if v.fact in set(run.request.facts)]
-
-        def progress(message: str) -> None:
-            run.done += 1
-            run.log.append(message)
-
-        result = run_suite(
-            suite,
-            [TargetSpec(name) for name in run.request.targets],
-            variants,
-            progress,
-            facts=run.request.facts or None,
-        )
-        run.report = build_report(result)
+        run.report = execute(run.plan, on_progress, run.cancel.is_set)
         run.status = "finished"
+    except RunCancelled:
+        run.status = "cancelled"
     except Exception as error:  # reported to the page
         run.status = "failed"
         run.error = f"{type(error).__name__}: {error}"
+
+
+def check_http_url(url: str) -> str:
+    """The URL a user typed for the HTTP target, or ValueError with a message for them."""
+    parsed = urllib.parse.urlsplit(url.strip())
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        raise ValueError("Enter a full URL that starts with http:// or https://")
+    if parsed.username or parsed.password:
+        raise ValueError(
+            "Do not put credentials in the URL: DocStress sends no secrets. "
+            "Put an authenticating proxy in front of a test instance instead."
+        )
+    return url.strip().rstrip("/")
+
+
+def probe_http_target(url: str, timeout: float = 5.0) -> dict[str, Any]:
+    """Non-destructive check of an HTTP target: GET /extracted (never /reset or /documents)."""
+    base = check_http_url(url)
+    # check_http_url allows only http and https.
+    request = urllib.request.Request(  # noqa: S310
+        f"{base}/extracted", headers={"Accept": "application/json"}
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310
+            return {
+                "reachable": True,
+                "status": response.status,
+                "extracted": True,
+                "detail": "The system answered and exposes extracted page text.",
+            }
+    except urllib.error.HTTPError as error:
+        exposed = error.code != 404
+        return {
+            "reachable": True,
+            "status": error.code,
+            "extracted": False,
+            "detail": (
+                "The system answered; it does not expose extracted text (extraction will be "
+                "reported as not exposed)."
+                if not exposed
+                else f"The system answered with HTTP {error.code} on /extracted."
+            ),
+        }
+    except (urllib.error.URLError, TimeoutError, OSError) as error:
+        reason = getattr(error, "reason", error)
+        return {
+            "reachable": False,
+            "status": None,
+            "extracted": False,
+            "detail": f"Could not connect: {reason}",
+        }
 
 
 def create_app(static_dir: Path | None = None) -> FastAPI:
@@ -86,41 +130,40 @@ def create_app(static_dir: Path | None = None) -> FastAPI:
 
     @app.post("/api/runs", status_code=202)
     def start(request: RunRequest) -> dict[str, Any]:
-        unknown = [t for t in request.targets if t not in UI_TARGETS or t not in TARGETS]
-        if unknown:
-            raise HTTPException(422, f"Unknown targets: {unknown}")
-        bad = [f for f in request.families or [] if f not in FAMILIES]
-        if bad:
-            raise HTTPException(422, f"Unknown edit families: {bad}")
         try:
-            suite = builtin_suite(request.suite)
-        except FileNotFoundError as error:
-            raise HTTPException(404, f"Unknown suite {request.suite!r}") from error
-        families: tuple[Family, ...] = tuple(request.families or FAMILIES)  # type: ignore[arg-type]
-        variants = generate_variants(suite, families=families)
-        if request.facts:
-            variants = [v for v in variants if v.fact in set(request.facts)]
-        run = _Run(uuid.uuid4().hex[:12], request, total=len(variants) + 1)
+            url = check_http_url(request.http_url or "") if "http" in request.targets else None
+            plan = plan_run(request.suite, request.targets, request.families, request.facts, url)
+        except ValueError as error:
+            raise HTTPException(422, str(error)) from error
+        run = _Run(uuid.uuid4().hex[:12], request, plan, Progress(plan.total))
         with lock:
             if any(r.status == "running" for r in runs.values()):
                 raise HTTPException(409, "A run is already in progress")
             runs[run.id] = run
         threading.Thread(target=_execute, args=(run,), daemon=True).start()
-        return {"id": run.id, "total": run.total}
+        return {"id": run.id, "total": plan.total}
 
     @app.get("/api/runs/{run_id}")
     def status(run_id: str) -> dict[str, Any]:
         run = runs.get(run_id)
         if run is None:
             raise HTTPException(404, "Unknown run")
-        return {
-            "id": run.id,
-            "status": run.status,
-            "done": run.done,
-            "total": run.total,
-            "error": run.error,
-            "last": run.log[-1] if run.log else None,
-        }
+        return {"id": run.id, "status": run.status, "error": run.error, **run.progress.to_dict()}
+
+    @app.post("/api/runs/{run_id}/cancel")
+    def cancel(run_id: str) -> dict[str, Any]:
+        run = runs.get(run_id)
+        if run is None:
+            raise HTTPException(404, "Unknown run")
+        run.cancel.set()
+        return {"id": run.id, "status": run.status}
+
+    @app.post("/api/targets/http/check")
+    def check_http(body: HttpCheck) -> dict[str, Any]:
+        try:
+            return probe_http_target(body.url)
+        except ValueError as error:
+            raise HTTPException(422, str(error)) from error
 
     @app.get("/api/runs/{run_id}/report")
     def report(run_id: str) -> dict[str, Any]:

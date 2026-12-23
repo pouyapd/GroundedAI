@@ -110,11 +110,13 @@ def build_report(run: RunResult) -> dict[str, Any]:
         "suite_source": run.suite.to_dict(),
         "variants": [variant.to_dict() for variant in run.variants],
         "documents": run.documents,
-        # The rendered page text of every variant in which some test failed (for the viewer).
+        # The rendered page text of the original documents and of every variant in which some
+        # test failed (for the viewer, which compares the two).
         "pages": {
             variant: pages
             for variant, pages in run.pages.items()
-            if variant in {r.variant.id for r in run.results if not r.diagnosis.passed}
+            if variant == "original"
+            or variant in {r.variant.id for r in run.results if not r.diagnosis.passed}
         },
         "targets": targets,
         "comparisons": comparisons,

@@ -198,32 +198,69 @@ docstress run --target http --url http://127.0.0.1:8765 --out runs/http
 
 `run` writes `report.json` and one case file per failure, and prints the summary above.
 
-### Report explorer
+## Interface
+
+![Overview: metrics of the sample run with 95% intervals](screenshots/overview-dark.png)
+
+The interface runs the same engine as the command line, in two ways:
+
+* **Local app** (`docstress ui`): Python runs on your computer, and the HTTP target can test
+  your own system.
+* **In the browser** (static files): the Python package runs in the page with Pyodide
+  (WebAssembly). No server is needed and no document leaves the page. The Python runtime is
+  downloaded once from the jsDelivr CDN and then cached by the browser. HTTP targets are not
+  available in this mode.
 
 ```bash
+# local app
 cd frontend && npm ci && npm run build:docstress
-cd ../backend && docstress ui          # http://127.0.0.1:8770
-```
+cd ../backend && docstress ui                     # http://127.0.0.1:8770
 
-Choose a suite, targets, edit families and facts, run the tests, read the heatmap (facts by
-edit, coloured by the stage where a failure starts, a ring for a flip), open a failure to see
-each stage with the extracted text and the retrieved passages, download the case, replay it or
-shrink it. A saved `report.json` can also be opened directly.
-
-### In the browser, without a server
-
-The same Python package runs in the page with Pyodide (WebAssembly), including the frozen
-GroundedAI target:
-
-```bash
-python scripts/build_browser_runtime.py build    # Pyodide runtime + wheels (pinned, hashed)
-python scripts/build_docstress_sample.py         # the report the page opens with
-cd frontend && npm run build:docstress-browser   # -> frontend/dist-docstress-browser/
+# browser build
+python scripts/build_browser_runtime.py build     # Pyodide runtime + wheels (pinned, hashed)
+python scripts/build_docstress_sample.py          # the sample report and suite catalog
+cd frontend && npm run build:docstress-browser    # -> frontend/dist-docstress-browser/
 ```
 
 Serve `dist-docstress-browser/` as static files. A full run of the three default targets
-(402 tests) takes about a minute in a desktop browser and gives the same report as the
+(402 tests) took about a minute in a desktop browser in testing and gives the same report as the
 command line. Cases made in the browser replay byte-identically with `docstress replay`.
+
+Every number on screen comes from a report: the precomputed sample run (labelled "Sample run ·
+precomputed"), a run you started, or a `report.json` you opened. The built-in suite is
+synthetic and is labelled so.
+
+| Section | What it does |
+|---|---|
+| Overview | Pass, robustness, failure rate, flips and per-stage success for one target, with 95% Wilson intervals; recent runs; best and weakest target; failures per stage and per edit family; a three-step start guide with a one-click quick run |
+| Test Suites | The suite, its documents, facts, questions and the number of variants per edit family; run it from there |
+| AI Systems | The built-in targets (systems under test, controls, planted bugs) with the stages each exposes; in the local app, the URL of your HTTP system with a connection check |
+| Test Runs | Choose targets, edit families and facts; the plan shows the number of tests before you start. Progress is counted per variant as the engine finishes it; a run can be stopped. Finished runs are kept in this browser (IndexedDB) |
+| Failure Explorer | Every failure with search, filters (run, target, edit, stage, severity, flips only), sorting and pages, or a fact × edit matrix. A failure shows expected and actual, the stage where it starts, the source passage before and after the edit, the extracted page text, the retrieved passages and the citations. Download the case, replay it, or shrink it |
+| Analytics | Heatmap of edit family × stage (click a cell to see its failures), failures per stage per target, pass rate per edit family with intervals, pass rate as an edit grows, and an optional 3D view of the heatmap (drag, zoom, keyboard, 2D fallback) |
+| Reports | A summary written from the report, paired McNemar comparisons, a metrics table, regressions (flips) with their case files, methodology and limits. Export JSON or CSV, or print to PDF from the browser |
+| Settings | Dark, light or system theme; reduced motion; the Python runtime; delete saved runs |
+
+Severity in the Failure Explorer is a sorting aid of the interface and not part of the verdict:
+critical = states an outdated value; high = wrong, garbled or an unflagged conflict; medium =
+refused, or flagged the conflict; low = right value, wrong page cited.
+
+Keyboard: `/` focuses the failure search, `j` / `k` move between failures in the detail view,
+`Esc` closes dialogs. The 3D view turns with the arrow keys and zooms with `+` / `-`.
+
+**HTTP systems in the local app.** The URL is checked before a run with one `GET /extracted`
+request. URLs with a user name or password in them are refused; put credentials in your own
+service, not in DocStress. The form keeps the URL for the browser session only
+(sessionStorage). The report and the case files record it as the target's configuration, so that
+a case can be replayed against the same system; check a report before you share it.
+
+| | |
+|---|---|
+| ![Failure detail](screenshots/failure-detail-dark.png) | ![Analytics](screenshots/analytics-dark.png) |
+| ![Failure Explorer, light theme](screenshots/failure-explorer-light.png) | ![Reports, light theme](screenshots/reports-light.png) |
+| ![A finished run in the browser](screenshots/test-run-dark.png) | ![3D view of the heatmap](screenshots/landscape-3d.png) |
+
+<img src="screenshots/mobile-analytics-dark.png" alt="Analytics on a phone" width="260">
 
 ## Writing a suite
 

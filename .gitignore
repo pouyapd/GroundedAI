@@ -103,3 +103,4 @@ backend/runs/
 frontend/dist-docstress/
 frontend/dist-docstress-browser/
 frontend/public/sample-report.json
+frontend/public/docstress-catalog.json

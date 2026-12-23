@@ -100,11 +100,13 @@ def run_suite(
     variants: Sequence[Variant] | None = None,
     progress: Callable[[str], None] | None = None,
     facts: Collection[str] | None = None,
+    on_variant: Callable[[Variant, list[Outcome]], None] | None = None,
 ) -> RunResult:
     """Run every target on the original documents and on each variant.
 
     ``facts`` limits the run to those facts: their variants, and only their questions on the
-    original documents (the baseline for flips).
+    original documents (the baseline for flips). ``on_variant`` receives each variant's outcomes
+    as soon as every target has answered (for live progress; raising from it stops the run).
     """
     chosen = [ORIGINAL, *(variants if variants is not None else generate_variants(suite))]
     if facts:
@@ -119,11 +121,15 @@ def run_suite(
             prepared = prepared.for_facts(facts)
         documents[variant.id] = {d.filename: d.sha256 for d in prepared.rendered.documents}
         pages[variant.id] = {d.filename: list(d.pages) for d in prepared.rendered.documents}
+        outcomes: list[Outcome] = []
         for spec in targets:
             if spec.name not in described:
                 with spec.build() as probe:
                     described[spec.name] = {"spec": spec.to_dict(), "describe": probe.describe()}
-            results.extend(run_prepared(prepared, spec.build, spec.name))
+            outcomes.extend(run_prepared(prepared, spec.build, spec.name))
+        results.extend(outcomes)
+        if on_variant:
+            on_variant(variant, outcomes)
         if progress:
             progress(f"[{index}/{len(chosen)}] {variant.id}")
     baseline = {

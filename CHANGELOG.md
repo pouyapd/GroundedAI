@@ -11,6 +11,13 @@
   and four planted-bug targets that validate the checks. Command: `docstress`.
 - **New:** a report explorer (`docstress ui`, `frontend/docstress.html`) with a heatmap and a
   stage-by-stage failure view, which also runs in the browser with Pyodide.
+- **New:** the DocStress interface was redesigned as a full application: overview with
+  intervals, suites, systems (HTTP connection check in the local app), runs with real
+  per-variant progress and stop, a failure explorer with filters and replay/shrink,
+  analytics (heatmap, comparisons, an optional 3D view), reports with JSON/CSV export,
+  settings, dark and light themes, and phone layouts. Runs are kept in the browser
+  (IndexedDB). The engine gained a progress hook and cancellation
+  (`docstress/execution.py`); the methodology and results are unchanged.
 - GroundedAI is frozen as the first reference target (`grounded`); its final state is kept in
   the tags `groundedai-final` and `groundedai-dev-final` and the branch `legacy/groundedai`.
   See `docs/docstress/README.md`.

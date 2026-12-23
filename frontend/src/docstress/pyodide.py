@@ -15,7 +15,7 @@ from docstress.browser import info_json, replay_json, run_json, shrink_json  # n
 
 
 def handle_run(request_json, progress):
-    return run_json(request_json, lambda done, total, last: progress(done, total, last))
+    return run_json(request_json, lambda state: progress(state))
 
 
 to_js(

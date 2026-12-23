@@ -15,7 +15,7 @@ interface PyodideInterface {
 
 interface Handlers {
   info(): string;
-  run(requestJson: string, progress: (done: number, total: number, last: string) => void): string;
+  run(requestJson: string, progress: (state: string) => void): string;
   replay(caseJson: string): string;
   shrink(caseJson: string): string;
 }
@@ -36,7 +36,7 @@ export type WorkerRequest =
 export type WorkerMessage =
   | { kind: "result"; id: number; result: string | true }
   | { kind: "failure"; id: number; error: string }
-  | { kind: "progress"; id: number; done: number; total: number; last?: string }
+  | { kind: "progress"; id: number; state: string }
   | { kind: "stage"; stage: string };
 
 const scope = self as unknown as DedicatedWorkerGlobalScope;
@@ -76,9 +76,7 @@ async function handle(request: WorkerRequest): Promise<string | true> {
     case "info":
       return api.info();
     case "run":
-      return api.run(request.request, (done, total, last) =>
-        post({ kind: "progress", id: request.id, done, total, last }),
-      );
+      return api.run(request.request, (state) => post({ kind: "progress", id: request.id, state }));
     case "replay":
       return api.replay(request.body);
     case "shrink":

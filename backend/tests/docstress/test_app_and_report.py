@@ -2,16 +2,22 @@
 
 from __future__ import annotations
 
+import threading
 import time
+from collections.abc import Iterator
+from typing import Any
 
+import pytest
 from fastapi.testclient import TestClient
 
-from docstress.app import create_app
+from docstress.app import create_app, probe_http_target
 from docstress.case import make_case, replay
 from docstress.edits import generate_variants
+from docstress.execution import RunCancelled, execute, plan_run
 from docstress.model import builtin_suite
 from docstress.report import build_report, case_from_report
 from docstress.runner import TargetSpec, run_suite
+from docstress.serve import make_server
 
 SUITE = builtin_suite("arden_hx200")
 
@@ -71,16 +77,113 @@ def test_browser_entry_points_round_trip_json() -> None:
     from docstress.browser import info_json, replay_json, run_json
 
     assert json.loads(info_json())["suites"]
-    seen: list[tuple[int, int]] = []
+    seen: list[dict[str, Any]] = []
     report = json.loads(
         run_json(
             json.dumps(
                 {"targets": ["naive"], "facts": ["clearance"], "families": ["boundary_shift"]}
             ),
-            lambda done, total, _: seen.append((done, total)),
+            lambda message: seen.append(json.loads(message)),
         )
     )
-    assert seen[-1][0] == seen[-1][1]
+    assert seen[0]["done"] == 0
+    assert seen[-1]["done"] == seen[-1]["total"]
+    # The live counts end where the report does.
+    overall = report["targets"]["naive"]["overall"]
+    assert seen[-1]["tally"]["naive"] == {"tests": overall["tests"], "failed": overall["failures"]}
     failing = next(r for r in report["results"] if not r["passed"])
     replayed = json.loads(replay_json(json.dumps(case_from_report(report, failing["key"]))))
     assert replayed["reproduced"]
+
+
+def _wait(client: TestClient, run_id: str) -> dict[str, Any]:
+    for _ in range(400):
+        status: dict[str, Any] = client.get(f"/api/runs/{run_id}").json()
+        if status["status"] != "running":
+            return status
+        time.sleep(0.05)
+    raise AssertionError("the run did not end")
+
+
+def test_reports_keep_the_original_page_text() -> None:
+    variants = [v for v in generate_variants(SUITE) if v.fact == "warranty"]
+    report = build_report(run_suite(SUITE, [TargetSpec("reference")], variants))
+    assert set(report["pages"]) == {"original"}  # the control never fails
+
+
+def test_catalog_describes_suites_and_targets() -> None:
+    from docstress.catalog import info
+
+    data = info()
+    suite = data["suites"][0]
+    assert suite["dataset"] == "synthetic"
+    assert sum(suite["variants"].values()) == len(generate_variants(SUITE))
+    assert suite["variants_by_fact"]["weight"]["value_change"] == 1
+    assert suite["source"]["id"] == "arden_hx200"
+    targets = {t["name"]: t for t in data["targets"]}
+    assert "browser" not in targets["http"]["runs_in"]
+    assert targets["reference-blind"]["stages"] == ["answer"]
+
+
+def test_a_run_can_be_cancelled() -> None:
+    plan = plan_run("arden_hx200", ["naive"], ["boundary_shift"], ["clearance"])
+    seen: list[int] = []
+    with pytest.raises(RunCancelled):
+        execute(plan, lambda state: seen.append(state.done), lambda: len(seen) >= 3)
+    assert seen[-1] < plan.total
+
+
+def test_plan_rejects_bad_requests() -> None:
+    with pytest.raises(ValueError, match="Unknown facts"):
+        plan_run("arden_hx200", ["naive"], facts=["nope"])
+    with pytest.raises(ValueError, match="needs the URL"):
+        plan_run("arden_hx200", ["http"])
+    with pytest.raises(ValueError, match="Unknown suite"):
+        plan_run("nope", ["naive"])
+
+
+@pytest.fixture
+def served_naive() -> Iterator[str]:
+    server = make_server("naive", port=0)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield f"http://127.0.0.1:{server.server_address[1]}"
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def test_api_checks_and_runs_an_http_target(served_naive: str) -> None:
+    client = TestClient(create_app())
+    checked = client.post("/api/targets/http/check", json={"url": served_naive}).json()
+    assert checked["reachable"]
+    assert checked["extracted"]
+    refused = client.post("/api/targets/http/check", json={"url": "http://u:p@127.0.0.1:1"})
+    assert refused.status_code == 422
+    assert "credentials" in refused.json()["detail"]
+    assert client.post("/api/targets/http/check", json={"url": "ftp://x"}).status_code == 422
+    assert not probe_http_target("http://127.0.0.1:9", timeout=1)["reachable"]
+    started = client.post(
+        "/api/runs",
+        json={
+            "targets": ["http"],
+            "http_url": served_naive,
+            "facts": ["weight"],
+            "families": ["value_change"],
+        },
+    )
+    assert started.status_code == 202, started.json()
+    status = _wait(client, started.json()["id"])
+    assert status["status"] == "finished", status
+    assert status["tally"]["http"]["tests"] == 2
+
+
+def test_api_cancels_a_run() -> None:
+    client = TestClient(create_app())
+    started = client.post("/api/runs", json={"targets": ["naive"], "facts": ["clearance"]})
+    run_id = started.json()["id"]
+    assert client.post(f"/api/runs/{run_id}/cancel").status_code == 200
+    status = _wait(client, run_id)
+    assert status["status"] in {"cancelled", "finished"}
+    assert client.post("/api/runs/nope/cancel").status_code == 404
