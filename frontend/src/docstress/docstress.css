@@ -2042,6 +2042,16 @@ button:disabled {
   background: var(--surface-3) !important;
 }
 
+.ds-matrix-na-key {
+  background: repeating-linear-gradient(45deg, transparent 0 3px, var(--border) 3px 4px) !important;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+/* Commands in running text: never break inside one ("--url" split into "-" and "-url"). */
+.ds-empty code {
+  white-space: nowrap;
+}
+
 .ds-tip {
   position: absolute;
   z-index: 50;
@@ -2788,7 +2798,7 @@ button:disabled {
 
 .ds-pages {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(560px, 100%), 640px));
   gap: 16px;
   margin-top: 12px;
 }
@@ -2816,7 +2826,7 @@ button:disabled {
 .ds-paper pre {
   margin: 0;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1.55;
   white-space: pre-wrap;
   word-break: break-word;

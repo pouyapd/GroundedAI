@@ -186,7 +186,7 @@ docstress run --target http --url http://127.0.0.1:8765 --out runs/http
 
 ## Interface
 
-![Overview: metrics of the sample run with 95% intervals](screenshots/overview-dark.png)
+![Overview: metrics of the sample run with 95% intervals](screenshots/overview.png)
 
 The interface runs the same engine as the command line, in two ways:
 
@@ -245,15 +245,20 @@ not expose a stage shows – for that stage, not 0.
 request. URLs with a user name or password in them are refused; put credentials in your own
 service, not in DocStress. The form keeps the URL for the browser session only
 (sessionStorage). The report and the case files record it as the target's configuration, so that
-a case can be replayed against the same system; check a report before you share it.
+a case can be replayed against the same system; check a report before you share it. Before
+the local app replays or shrinks such a case, it shows the URL and asks for confirmation.
 
 | | |
 |---|---|
-| ![Failure detail](screenshots/failure-detail-dark.png) | ![Analytics](screenshots/analytics-dark.png) |
-| ![Failure Explorer, light theme](screenshots/failure-explorer-light.png) | ![Reports, light theme](screenshots/reports-light.png) |
-| ![A finished run in the browser](screenshots/test-run-dark.png) | ![3D view of the heatmap](screenshots/landscape-3d.png) |
+| ![Failure detail after replay and shrink](screenshots/failure-detail.png) | ![Analytics](screenshots/analytics.png) |
+| ![Failure Explorer](screenshots/failures.png) | ![Fact by edit matrix](screenshots/failure-matrix.png) |
+| ![A run in progress in the browser](screenshots/execution.png) | ![Reports](screenshots/reports.png) |
+| ![Test suites](screenshots/suites.png) | ![AI systems](screenshots/systems.png) |
+| ![Overview, light theme](screenshots/overview-light.png) | |
 
-<img src="screenshots/mobile-analytics-dark.png" alt="Analytics on a phone" width="260">
+<img src="screenshots/mobile-overview.png" alt="Overview on a phone" width="240"> <img src="screenshots/mobile-failures.png" alt="Failure Explorer on a phone" width="240">
+
+The pictures are taken by `scripts/e2e_docstress.py --screenshots docs/docstress/screenshots`.
 
 ## Writing a suite
 

@@ -304,7 +304,7 @@ export function FailuresPage({ params }: { params: URLSearchParams }) {
                     return (
                       <tr key={record.id} className="ds-row-link" onClick={() => navigate(["failures", run.id, record.id], Object.fromEntries(params))}>
                         <td>
-                          <a href={href(["failures", run.id, record.id], Object.fromEntries(params))} className="ds-mono" onClick={(event) => event.stopPropagation()}>
+                          <a href={href(["failures", run.id, record.id], Object.fromEntries(params))} className="ds-mono ds-nowrap" onClick={(event) => event.stopPropagation()}>
                             {record.id}
                           </a>
                         </td>

@@ -318,7 +318,7 @@ function RunReport({ run, actions }: { run: RunEntry; actions: ReactNode }) {
                   {shown.map((f) => (
                     <tr key={f.row.key}>
                       <th scope="row">
-                        <a className="ds-link ds-mono" href={href(["failures", run.id, f.id])}>
+                        <a className="ds-link ds-mono ds-nowrap" href={href(["failures", run.id, f.id])}>
                           {f.id}
                         </a>
                       </th>

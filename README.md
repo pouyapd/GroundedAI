@@ -20,7 +20,7 @@
 
 <p align="center">
   <img src="docs/docstress/screenshots/overview.png" width="100%"
-       alt="The DocStress overview: pass rate, robustness, failure rate and flips with 95% intervals for one target, success per pipeline stage, recent runs and failures per edit family">
+       alt="The DocStress overview with the precomputed sample run of one synthetic suite: test cases, robustness, failure rate and regressions with 95% intervals, and success per pipeline stage">
 </p>
 
 ## What it does
@@ -157,11 +157,19 @@ More: [Limits](docs/docstress/README.md#limits) and [SUITES.md](docs/docstress/S
 
 | | |
 |---|---|
-| ![Failure detail: expected and actual answer, the stage where the failure starts, the source passage before and after the edit, replay and shrink](docs/docstress/screenshots/failure-detail.png) | ![Analytics: heatmap of edit family by stage, failures per stage, pass rate per edit family with intervals](docs/docstress/screenshots/analytics.png) |
-| ![Failure Explorer with filters and the list of failures](docs/docstress/screenshots/failures.png) | ![A run in progress in the browser](docs/docstress/screenshots/execution.png) |
-| ![Reports page in the light theme](docs/docstress/screenshots/reports.png) | ![The six test suites](docs/docstress/screenshots/suites.png) |
+All pictures are taken by the end-to-end check (`scripts/e2e_docstress.py --screenshots`) from
+the browser demo. They show the synthetic suites: the precomputed sample runs and a quick run made
+in the page during the check.
 
-<img src="docs/docstress/screenshots/mobile-overview.png" alt="The overview on a phone" width="240">
+| | |
+|---|---|
+| ![Failure detail after replay and shrink: expected and actual answer, the stage where the failure starts, the source passage before and after the edit, the rendered page, the retrieved passages and the reproducibility result](docs/docstress/screenshots/failure-detail.png) | ![Analytics: failure heatmap of edit family by stage, where failures start per target, target comparison with intervals, a growing edit, pass rate per edit family with intervals](docs/docstress/screenshots/analytics.png) |
+| ![Failure Explorer: filters and the list of failures](docs/docstress/screenshots/failures.png) | ![Failure Explorer: matrix of facts by edit for one target, coloured by the stage where each failure starts](docs/docstress/screenshots/failure-matrix.png) |
+| ![Test Runs: a quick run in progress in the browser, with counts per target](docs/docstress/screenshots/execution.png) | ![Reports: executive summary, paired comparisons, metrics with intervals, regressions with case downloads, methodology and limits; JSON, CSV and print exports](docs/docstress/screenshots/reports.png) |
+| ![Test Suites: the six synthetic suites](docs/docstress/screenshots/suites.png) | ![AI Systems: the built-in targets, controls, planted bugs and the HTTP protocol](docs/docstress/screenshots/systems.png) |
+| ![The overview in the light theme](docs/docstress/screenshots/overview-light.png) | |
+
+<img src="docs/docstress/screenshots/mobile-overview.png" alt="The overview on a phone" width="240"> <img src="docs/docstress/screenshots/mobile-failures.png" alt="The Failure Explorer on a phone" width="240">
 
 ## Architecture
 

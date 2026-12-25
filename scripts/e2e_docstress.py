@@ -238,7 +238,34 @@ def _shot(page: Any, shots: Path | None, name: str, full: bool = False) -> None:
         return
     page.evaluate("window.scrollTo(0, 0)")
     page.wait_for_timeout(300)
-    page.screenshot(path=str(shots / f"{name}.png"), full_page=full)
+    if not full:
+        _dismiss_notifications(page)
+        page.screenshot(path=str(shots / f"{name}.png"))
+        return
+    # A whole page: make the window as tall as the page, so the side bar (one screen high)
+    # reaches the bottom of the picture as it does on screen.
+    size = page.viewport_size
+    height = page.evaluate("document.documentElement.scrollHeight")
+    page.set_viewport_size({"width": size["width"], "height": max(height, size["height"])})
+    page.wait_for_timeout(300)
+    _dismiss_notifications(page)
+    page.screenshot(path=str(shots / f"{name}.png"))
+    page.set_viewport_size(size)
+    page.wait_for_timeout(200)
+
+
+def _dismiss_notifications(page: Any) -> None:
+    """Close notifications of earlier steps; in normal use they close after a few seconds."""
+    size = page.viewport_size
+    page.mouse.move(size["width"] - 4, size["height"] - 4)  # no hover highlight in the picture
+    for _ in range(3):
+        buttons = page.locator(".ds-toasts").get_by_role("button", name="Dismiss").all()
+        if not buttons:
+            return
+        for button in buttons:
+            with contextlib.suppress(Exception):
+                button.click(timeout=1000)
+        page.wait_for_timeout(400)
 
 
 def _download(page: Any, click: Any, work: Path) -> Path:
@@ -372,7 +399,8 @@ def journey(
     page.get_by_role("button", name="Run tests").click()
     if shots:
         with contextlib.suppress(Exception):
-            page.get_by_text(re.compile(r"\d+ of \d+ variants")).first.wait_for(
+            # Part-way through, so the progress bar and the counts show.
+            page.get_by_text(re.compile(r"\b([4-9]|1\d) of \d+ variants")).first.wait_for(
                 timeout=RUN_TIMEOUT_MS
             )
             _shot(page, shots, "execution")

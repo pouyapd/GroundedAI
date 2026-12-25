@@ -54,6 +54,9 @@ export function FactMatrix({ report, target, onOpen }: Props) {
         <li>
           <span className="ds-legend-key ds-legend-ring" aria-hidden="true" /> Flip: correct before the edit
         </li>
+        <li>
+          <span className="ds-legend-key ds-legend-rect ds-matrix-na-key" aria-hidden="true" /> Edit does not apply to this fact
+        </li>
       </ul>
       <div className="ds-scroll-x">
         <table className="ds-matrix" aria-label={`Outcomes of ${target}: facts by edit`}>
