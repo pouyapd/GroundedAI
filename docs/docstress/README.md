@@ -292,7 +292,14 @@ to add one: [SUITES.md](SUITES.md).
   without a number (names, procedures, yes/no) are not supported.
 * **The built-in systems do not use language models.** Testing an LLM-based pipeline needs the
   HTTP target and a test instance of that pipeline.
-* **Planted bugs validate the checks, not discovery power.**
+* **Planted bugs validate the checks, not discovery power.** The diagnostic evaluation
+  ([DIAGNOSTIC_EVALUATION.md](DIAGNOSTIC_EVALUATION.md)) measures precision, recall and stage
+  attribution on systems with injected defects; it too covers only the defect kinds DocStress
+  was built for.
+* **Strict answer form.** A correct value in another unit (800 kPa for 8 bar) or in words
+  ("eight bar") fails; an answer that names the outdated value, even as outdated, is
+  ambiguous; hedging between the right value and an unrelated one, and a citation of every page,
+  pass.
 
 ## Relation to GroundedAI
 

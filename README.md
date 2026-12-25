@@ -8,6 +8,7 @@
   <a href="https://pouyapd.github.io/GroundedAI/docstress/"><b>Try it in your browser</b></a> ·
   <a href="docs/docstress/README.md">Method</a> ·
   <a href="docs/docstress/BENCHMARK.md">Benchmark</a> ·
+  <a href="docs/docstress/DIAGNOSTIC_EVALUATION.md">Accuracy of DocStress</a> ·
   <a href="docs/docstress/SUITES.md">Test suites</a> ·
   <a href="CHANGELOG.md">Changelog</a>
 </p>
@@ -139,6 +140,19 @@ no language model). Full results: [BENCHMARK.md](docs/docstress/BENCHMARK.md).
   outdated edition is present, and refuses many paraphrased questions. The baseline loses values
   at page breaks and often answers with a heading.
 
+## How accurate DocStress is
+
+A separate evaluation measures DocStress itself, not the systems it tests: 25 systems with
+injected defects in every stage (alone and combined) and 11 clean systems, with a ground truth
+computed without DocStress's checks. On a held-out split (three new suites, frozen before
+development and run once) DocStress found all 2,875 defective outputs and raised no false alarm
+on 3,520 tests of clean systems (precision and recall 1.000), and named the right stage for
+2,706 of 2,707. The defects are of the kinds DocStress was built for, and the held-out split has
+only 27 facts. Five probes show where it is wrong: correct answers in another unit or in words
+fail, and hedged answers pass. Details: [DIAGNOSTIC_EVALUATION.md](docs/docstress/DIAGNOSTIC_EVALUATION.md).
+
+This is not the benchmark above (pass rates of two systems) and not the software tests.
+
 ## What is not supported
 
 * **Synthetic documents only, by one author.** Clean, single-column, text-based PDFs in English.
@@ -152,6 +166,8 @@ no language model). Full results: [BENCHMARK.md](docs/docstress/BENCHMARK.md).
 * **Stale indexes are not tested.** Each variant is indexed from scratch; outdated information is
   tested with an old edition placed next to the current one.
 * **Planted bugs validate DocStress's checks**, not how many unknown bugs it finds.
+* **Strict answer form.** A value must be written as a number with one of its unit's spellings;
+  a correct answer in another unit or in words is reported as failing.
 
 More: [Limits](docs/docstress/README.md#limits) and [SUITES.md](docs/docstress/SUITES.md#what-the-suites-do-not-cover).
 

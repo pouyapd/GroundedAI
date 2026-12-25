@@ -6,6 +6,23 @@
 
 First release of DocStress; notes for readers in `docs/docstress/RELEASE_NOTES.md`.
 
+### Diagnostic evaluation and fixes (2026-12-26)
+
+- **New:** a diagnostic evaluation of DocStress itself: systems with injected defects and clean
+  systems, a ground truth computed without DocStress's checks, a development split (the six
+  built-in suites) and a held-out split (three new suites) frozen by hash and run once. Held-out
+  result: precision and recall 1.000 (2,875 positives, no misses, no false alarms in 3,520 clean
+  tests), stage attribution 2,706 of 2,707. Five probes document known limits of the answer and
+  citation checks. Protocol in `evaluation/docstress-diagnostics/PROTOCOL.md`, results in
+  `docs/docstress/DIAGNOSTIC_EVALUATION.md`, script `scripts/docstress_diagnostics.py`.
+- **Fixed:** the retrieval check failed a passage that contained the fact when a page break fell
+  just before the value (the footer and the next page's header sit between the two parts of the
+  sentence). Each page part is now matched on its own. Benchmark stage counts corrected: 16
+  failures moved from retrieval to the answer or citation stage; pass rates unchanged.
+- **Changed:** the Pages workflow builds the GroundedAI demo at `/GroundedAI/` from the frozen
+  tag `groundedai-final`, so merging DocStress does not deploy the GroundedAI development code.
+  The DocStress demo is built from the branch and served under `/docstress/`.
+
 ### DocStress release preparation (2026-12-25)
 
 - **New:** five more built-in suites (staff handbook, cloud service terms, laboratory centrifuge,

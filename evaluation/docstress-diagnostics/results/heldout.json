@@ -1,0 +1,601 @@
+{
+ "counts": {
+  "clean_tests": 3520,
+  "clean_fp": 0,
+  "defective_tests": 8000,
+  "negatives": 5125,
+  "defective_fp": 0,
+  "tp": 2875,
+  "attr_n": 2707,
+  "attr_ok": 2706,
+  "cat_n": 2707,
+  "cat_ok": 2706,
+  "hidden_n": 168,
+  "hidden_ok": 168,
+  "fp": 0
+ },
+ "tests": 11520,
+ "facts": 27,
+ "suites": [
+  "brightwater_heat",
+  "lumen_si5",
+  "tessera_rail"
+ ],
+ "measures": {
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0,
+  "false_negative_rate": 0.0,
+  "false_positive_rate_clean": 0.0,
+  "false_positive_rate_defective": 0.0,
+  "stage_attribution": 0.9996305873660879,
+  "category": 0.9996305873660879,
+  "hidden_stages_honest": 1.0
+ },
+ "intervals_95": {
+  "precision": [
+   1.0,
+   1.0
+  ],
+  "recall": [
+   1.0,
+   1.0
+  ],
+  "f1": [
+   1.0,
+   1.0
+  ],
+  "false_negative_rate": [
+   0.0,
+   0.0
+  ],
+  "false_positive_rate_clean": [
+   0.0,
+   0.0
+  ],
+  "false_positive_rate_defective": [
+   0.0,
+   0.0
+  ],
+  "stage_attribution": [
+   0.9988847583643122,
+   1.0
+  ],
+  "category": [
+   0.9988847583643122,
+   1.0
+  ],
+  "hidden_stages_honest": [
+   1.0,
+   1.0
+  ]
+ },
+ "system_level": {
+  "defective_system_suite_pairs_with_positives": 74,
+  "detected_pairs": 74,
+  "clean_system_suite_pairs": 33,
+  "clean_pairs_flagged": 0
+ },
+ "by_stage": {
+  "extraction": {
+   "positives": 569,
+   "detected": 569,
+   "attributed": 419
+  },
+  "retrieval": {
+   "positives": 727,
+   "detected": 727,
+   "attributed": 708
+  },
+  "answer": {
+   "positives": 760,
+   "detected": 760,
+   "attributed": 760
+  },
+  "citation": {
+   "positives": 819,
+   "detected": 819,
+   "attributed": 819
+  }
+ },
+ "by_system": {
+  "ans-both-old-first": {
+   "kind": "defective",
+   "tests": 320,
+   "positives": 54,
+   "detected": 54,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 3,
+   "suites_flagged": 3,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "ans-neighbour-last": {
+   "kind": "defective",
+   "tests": 320,
+   "positives": 263,
+   "detected": 263,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 3,
+   "suites_flagged": 3,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "ans-refuse-long": {
+   "kind": "defective",
+   "tests": 320,
+   "positives": 71,
+   "detected": 71,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 3,
+   "suites_flagged": 3,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "ans-round-five": {
+   "kind": "defective",
+   "tests": 320,
+   "positives": 143,
+   "detected": 143,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 3,
+   "suites_flagged": 3,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "ans-stale-last": {
+   "kind": "defective",
+   "tests": 320,
+   "positives": 54,
+   "detected": 54,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 3,
+   "suites_flagged": 3,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "cit-last-page": {
+   "kind": "defective",
+   "tests": 320,
+   "positives": 83,
+   "detected": 83,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 3,
+   "suites_flagged": 3,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "cit-none-from2": {
+   "kind": "defective",
+   "tests": 320,
+   "positives": 41,
+   "detected": 41,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 3,
+   "suites_flagged": 3,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "cit-other-document-last": {
+   "kind": "defective",
+   "tests": 320,
+   "positives": 320,
+   "detected": 320,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 3,
+   "suites_flagged": 3,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "cit-passage-end": {
+   "kind": "defective",
+   "tests": 320,
+   "positives": 18,
+   "detected": 18,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 3,
+   "suites_flagged": 3,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "cit-previous-page": {
+   "kind": "defective",
+   "tests": 320,
+   "positives": 41,
+   "detected": 41,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 3,
+   "suites_flagged": 3,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "clean": {
+   "kind": "clean",
+   "tests": 320,
+   "positives": 0,
+   "detected": 0,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 0,
+   "suites_flagged": 0,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "clean-chunk-350": {
+   "kind": "clean",
+   "tests": 320,
+   "positives": 0,
+   "detected": 0,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 0,
+   "suites_flagged": 0,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "clean-chunk-800": {
+   "kind": "clean",
+   "tests": 320,
+   "positives": 0,
+   "detected": 0,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 0,
+   "suites_flagged": 0,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "clean-extra-citation": {
+   "kind": "clean",
+   "tests": 320,
+   "positives": 0,
+   "detected": 0,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 0,
+   "suites_flagged": 0,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "clean-markup": {
+   "kind": "clean",
+   "tests": 320,
+   "positives": 0,
+   "detected": 0,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 0,
+   "suites_flagged": 0,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "clean-phrasing": {
+   "kind": "clean",
+   "tests": 320,
+   "positives": 0,
+   "detected": 0,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 0,
+   "suites_flagged": 0,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "clean-top5": {
+   "kind": "clean",
+   "tests": 320,
+   "positives": 0,
+   "detected": 0,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 0,
+   "suites_flagged": 0,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "clean-unit-form": {
+   "kind": "clean",
+   "tests": 320,
+   "positives": 0,
+   "detected": 0,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 0,
+   "suites_flagged": 0,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "clean-whitespace": {
+   "kind": "clean",
+   "tests": 320,
+   "positives": 0,
+   "detected": 0,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 0,
+   "suites_flagged": 0,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "combo-digits-wrongdoc-lastpage": {
+   "kind": "defective",
+   "tests": 320,
+   "positives": 231,
+   "detected": 231,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 3,
+   "suites_flagged": 3,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "combo-pagepart-otherdoc": {
+   "kind": "defective",
+   "tests": 320,
+   "positives": 320,
+   "detected": 320,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 3,
+   "suites_flagged": 3,
+   "misattributed": 1,
+   "wrong_category": 1
+  },
+  "combo-pagetwo-both": {
+   "kind": "defective",
+   "tests": 320,
+   "positives": 91,
+   "detected": 91,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 3,
+   "suites_flagged": 3,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "combo-refuse-offset": {
+   "kind": "defective",
+   "tests": 320,
+   "positives": 93,
+   "detected": 93,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 3,
+   "suites_flagged": 3,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "combo-tables-stale": {
+   "kind": "defective",
+   "tests": 320,
+   "positives": 56,
+   "detected": 56,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 3,
+   "suites_flagged": 3,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "ext-digits-1-5": {
+   "kind": "defective",
+   "tests": 320,
+   "positives": 150,
+   "detected": 150,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 3,
+   "suites_flagged": 3,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "ext-page-end": {
+   "kind": "defective",
+   "tests": 320,
+   "positives": 21,
+   "detected": 21,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 3,
+   "suites_flagged": 3,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "ext-page-two": {
+   "kind": "defective",
+   "tests": 320,
+   "positives": 41,
+   "detected": 41,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 3,
+   "suites_flagged": 3,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "ext-table-rows-from2": {
+   "kind": "defective",
+   "tests": 320,
+   "positives": 2,
+   "detected": 2,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 2,
+   "suites_flagged": 2,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "hidden-ext-digits": {
+   "kind": "defective",
+   "tests": 320,
+   "positives": 150,
+   "detected": 150,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 3,
+   "suites_flagged": 3,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "hidden-ret-page-part": {
+   "kind": "defective",
+   "tests": 320,
+   "positives": 18,
+   "detected": 18,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 3,
+   "suites_flagged": 3,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "reference": {
+   "kind": "clean",
+   "tests": 320,
+   "positives": 0,
+   "detected": 0,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 0,
+   "suites_flagged": 0,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "reference-blind": {
+   "kind": "clean",
+   "tests": 320,
+   "positives": 0,
+   "detected": 0,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 0,
+   "suites_flagged": 0,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "ret-filter-mid-sentence": {
+   "kind": "defective",
+   "tests": 320,
+   "positives": 172,
+   "detected": 172,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 3,
+   "suites_flagged": 3,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "ret-page-last-part": {
+   "kind": "defective",
+   "tests": 320,
+   "positives": 18,
+   "detected": 18,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 3,
+   "suites_flagged": 3,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "ret-skip-two": {
+   "kind": "defective",
+   "tests": 320,
+   "positives": 320,
+   "detected": 320,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 3,
+   "suites_flagged": 3,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "ret-wrong-document-4": {
+   "kind": "defective",
+   "tests": 320,
+   "positives": 104,
+   "detected": 104,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 3,
+   "suites_flagged": 3,
+   "misattributed": 0,
+   "wrong_category": 0
+  }
+ },
+ "error_counts": {
+  "missed": 0,
+  "false_alarms": 0,
+  "misattributed": 1,
+  "wrong_category": 1,
+  "clean_not_equivalent": 0
+ },
+ "errors": {
+  "missed": [],
+  "false_alarms": [],
+  "misattributed": [
+   {
+    "suite": "brightwater_heat",
+    "fact": "notice_period",
+    "variant": "boundary_shift/notice_period/page_split_before_value",
+    "family": "boundary_shift",
+    "question": "q_notice_period",
+    "system": "combo-pagepart-otherdoc",
+    "kind": "defective",
+    "exposure": "full",
+    "families": [
+     "ret_page_part",
+     "cit_other_document"
+    ],
+    "positive": true,
+    "true_stage": "retrieval",
+    "expected_category": "retrieval:partial",
+    "clean_equivalent": null,
+    "failed": true,
+    "failed_stage": "citation",
+    "attribution": "exact",
+    "category": "citation:wrong",
+    "verdict": "correct",
+    "probe_applied": false
+   }
+  ],
+  "wrong_category": [
+   {
+    "suite": "brightwater_heat",
+    "fact": "notice_period",
+    "variant": "boundary_shift/notice_period/page_split_before_value",
+    "family": "boundary_shift",
+    "question": "q_notice_period",
+    "system": "combo-pagepart-otherdoc",
+    "kind": "defective",
+    "exposure": "full",
+    "families": [
+     "ret_page_part",
+     "cit_other_document"
+    ],
+    "positive": true,
+    "true_stage": "retrieval",
+    "expected_category": "retrieval:partial",
+    "clean_equivalent": null,
+    "failed": true,
+    "failed_stage": "citation",
+    "attribution": "exact",
+    "category": "citation:wrong",
+    "verdict": "correct",
+    "probe_applied": false
+   }
+  ],
+  "clean_not_equivalent": []
+ },
+ "split": "heldout",
+ "seconds": 37
+}
