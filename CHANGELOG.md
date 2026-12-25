@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## DocStress 0.1.0 (release candidate, 2026-12-25)
+
+First release of DocStress; notes for readers in `docs/docstress/RELEASE_NOTES.md`.
+
 ### DocStress release preparation (2026-12-25)
 
 - **New:** five more built-in suites (staff handbook, cloud service terms, laboratory centrifuge,
@@ -72,6 +76,8 @@
   sentence-transformers 6.3.0 and langchain-huggingface 1.3.0. The local ML path was not re-run.
 - **Security:** vite 8.3.4 → 8.3.7 (GHSA-p4f5-76q4-ffq7, development server), parse5 8.1.1 and
   semver 6.3.2 in the front end's build and test tools. `npm audit` reports nothing.
+
+## GroundedAI after 0.1.0 (October to December 2026, before DocStress)
 
 ### Dependencies and README (2026-12-15)
 

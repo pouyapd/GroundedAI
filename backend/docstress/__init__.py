@@ -7,4 +7,4 @@ an answer. When a target exposes its intermediate results, each failure is trace
 stage that lost the fact: extraction, retrieval, answer or citation.
 """
 
-__version__ = "0.1.0.dev0"
+__version__ = "0.1.0"

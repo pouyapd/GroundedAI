@@ -1,5 +1,5 @@
 {
- "docstress": "0.1.0.dev0",
+ "docstress": "0.1.0",
  "suites": [
   {
    "suite": "arden_hx200",

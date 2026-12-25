@@ -222,7 +222,7 @@ and local app) and the benchmark reproduction check. See [CONTRIBUTING.md](CONTR
 ## License and dependencies
 
 MIT, see [LICENSE](LICENSE). Third-party components and their licences:
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Changes: [CHANGELOG.md](CHANGELOG.md).
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Changes: [CHANGELOG.md](CHANGELOG.md); release notes of DocStress 0.1.0: [RELEASE_NOTES.md](docs/docstress/RELEASE_NOTES.md).
 
 ## Relation to GroundedAI
 
