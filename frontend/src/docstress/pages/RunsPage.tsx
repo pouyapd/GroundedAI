@@ -7,7 +7,7 @@ import { FAMILY_HINT, familyName, targetColor, targetLabel } from "../labels";
 import { EDIT_FAMILIES, isEvaluated } from "../metrics";
 import { href, navigate } from "../state/router";
 import { useWorkspace, type RunEntry } from "../state/workspace";
-import { Badge, Button, Card, EmptyState, IconButton, useNow } from "../ui/ui";
+import { Badge, Button, Card, EmptyState, IconButton, ScrollX, useNow } from "../ui/ui";
 import { PageHeader, SourceBadge, formatDuration, formatWhen, plannedTests, plannedVariants, quickRunFor } from "./shared";
 
 const DEFAULT_TARGETS = ["grounded", "naive", "reference"];
@@ -338,7 +338,7 @@ function RunHistory() {
       {rows.length === 0 ? (
         <EmptyState icon={Play} title="No runs yet" />
       ) : (
-        <div className="ds-scroll-x">
+        <ScrollX label="Run history table">
           <table className="ds-table">
             <thead>
               <tr>
@@ -404,7 +404,7 @@ function RunHistory() {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollX>
       )}
     </Card>
   );

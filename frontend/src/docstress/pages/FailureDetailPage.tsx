@@ -22,7 +22,7 @@ import { href, navigate } from "../state/router";
 import { useWorkspace } from "../state/workspace";
 import { originalPassage, pageContaining, wordDiff } from "../sourceText";
 import { caseFromReport, type StageStatus } from "../types";
-import { Badge, Button, Card, EmptyState, IconButton } from "../ui/ui";
+import { Badge, Button, Card, EmptyState, IconButton, useScrollRegion } from "../ui/ui";
 import { SeverityBadge, filteredFailures } from "./FailuresPage";
 import { PageHeader, SourceBadge } from "./shared";
 
@@ -276,14 +276,9 @@ export function FailureDetailPage({ runId, failureId, params }: { runId: string;
           modifiedPages ? (
             <div className="ds-pages">
               {location.pages.map((page) => (
-                <figure key={page} className="ds-paper">
-                  <figcaption>
-                    {location.filename} · page {page}
-                  </figcaption>
-                  <pre>
-                    {highlight(modifiedPages[page - 1] ?? "", location.fragments.filter(([p]) => p === page).map(([, text]) => ({ text, className: "ds-mark-fact" })))}
-                  </pre>
-                </figure>
+                <Paper key={page} caption={`${location.filename} · page ${page}`}>
+                  {highlight(modifiedPages[page - 1] ?? "", location.fragments.filter(([p]) => p === page).map(([, text]) => ({ text, className: "ds-mark-fact" })))}
+                </Paper>
               ))}
             </div>
           ) : (
@@ -291,12 +286,9 @@ export function FailureDetailPage({ runId, failureId, params }: { runId: string;
           )
         ) : originalPages && originalPage ? (
           <div className="ds-pages">
-            <figure className="ds-paper">
-              <figcaption>
-                {original?.filename} · page {originalPage}
-              </figcaption>
-              <pre>{highlight(originalPages[originalPage - 1] ?? "", original ? [{ text: original.sentence, className: "ds-mark-fact" }] : [])}</pre>
-            </figure>
+            <Paper caption={`${original?.filename ?? ""} · page ${originalPage}`}>
+              {highlight(originalPages[originalPage - 1] ?? "", original ? [{ text: original.sentence, className: "ds-mark-fact" }] : [])}
+            </Paper>
           </div>
         ) : (
           <p className="ds-muted">The original page text is not in this report (reports written before this version keep it only when the original documents had failures).</p>
@@ -376,7 +368,7 @@ export function FailureDetailPage({ runId, failureId, params }: { runId: string;
               </p>
             )}
             <div className="ds-code-row">
-              <code>{cli}</code>
+              <CodeLine text={cli} />
               <IconButton icon={Copy} label={copied ? "Copied" : "Copy command"} onClick={copyCli} />
             </div>
             <details className="ds-details">
@@ -394,5 +386,26 @@ export function FailureDetailPage({ runId, failureId, params }: { runId: string;
         </div>
       </div>
     </>
+  );
+}
+
+/** One rendered page; it scrolls when its text is longer than the page box. */
+function Paper({ caption, children }: { caption: string; children: ReactNode }) {
+  const [ref, props] = useScrollRegion<HTMLElement>(`Page text: ${caption}`);
+  return (
+    <figure ref={ref} className="ds-paper" {...props}>
+      <figcaption>{caption}</figcaption>
+      <pre>{children}</pre>
+    </figure>
+  );
+}
+
+/** A command on one line; it scrolls sideways when it is longer than the box. */
+function CodeLine({ text }: { text: string }) {
+  const [ref, props] = useScrollRegion<HTMLElement>("Command");
+  return (
+    <code ref={ref} {...props}>
+      {text}
+    </code>
   );
 }

@@ -19,7 +19,7 @@ import {
 import { href, navigate } from "../state/router";
 import { useWorkspace, type RunEntry } from "../state/workspace";
 import { STAGES, caseFromReport, type Rate, type Report, type Stage } from "../types";
-import { Button, Card, EmptyState, Pagination } from "../ui/ui";
+import { Button, Card, EmptyState, Pagination, ScrollX } from "../ui/ui";
 import { NoRun, PageHeader, SourceBadge, SyntheticBadge, formatDuration, formatWhen } from "./shared";
 
 function ci(rate: Rate): string {
@@ -193,7 +193,7 @@ function RunReport({ run, actions }: { run: RunEntry; actions: ReactNode }) {
       </Card>
 
       <Card title="Comparative metrics" subtitle="Rates with 95% Wilson intervals; failures counted at the stage where they start; – where a target does not expose a stage" pad={false}>
-        <div className="ds-scroll-x">
+        <ScrollX label="Comparative metrics table">
           <table className="ds-table">
             <thead>
               <tr>
@@ -238,7 +238,7 @@ function RunReport({ run, actions }: { run: RunEntry; actions: ReactNode }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollX>
       </Card>
 
       <div className="ds-grid ds-grid-2">
@@ -251,7 +251,7 @@ function RunReport({ run, actions }: { run: RunEntry; actions: ReactNode }) {
           />
         </Card>
         <Card title="Pass rate per edit family" subtitle="With 95% Wilson intervals" pad={false}>
-          <div className="ds-scroll-x">
+          <ScrollX label="Pass rate per edit family table">
             <table className="ds-table ds-table-compact">
               <thead>
                 <tr>
@@ -285,7 +285,7 @@ function RunReport({ run, actions }: { run: RunEntry; actions: ReactNode }) {
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollX>
         </Card>
       </div>
 
@@ -298,7 +298,7 @@ function RunReport({ run, actions }: { run: RunEntry; actions: ReactNode }) {
           <EmptyState icon={Repeat2} title="No regressions in this run" />
         ) : (
           <>
-            <div className="ds-scroll-x">
+            <ScrollX label="Regressions table">
               <table className="ds-table">
                 <thead>
                   <tr>
@@ -345,7 +345,7 @@ function RunReport({ run, actions }: { run: RunEntry; actions: ReactNode }) {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </ScrollX>
             {pages > 1 && (
               <div className="ds-card-foot ds-no-print">
                 <Pagination

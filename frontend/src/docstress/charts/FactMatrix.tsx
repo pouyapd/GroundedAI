@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { STAGE_LETTER, STAGE_NAME, settingName, stageColor } from "../labels";
 import { STAGES, columnOf, settingColumns, type Report, type ResultRow } from "../types";
 import { useTip } from "./common";
+import { ScrollX } from "../ui/ui";
 
 function describe(row: ResultRow): string {
   if (row.passed) return "passed";
@@ -58,7 +59,7 @@ export function FactMatrix({ report, target, onOpen }: Props) {
           <span className="ds-legend-key ds-legend-rect ds-matrix-na-key" aria-hidden="true" /> Edit does not apply to this fact
         </li>
       </ul>
-      <div className="ds-scroll-x">
+      <ScrollX label="Matrix of facts by edit">
         <table className="ds-matrix" aria-label={`Outcomes of ${target}: facts by edit`}>
           <thead>
             <tr>
@@ -81,7 +82,7 @@ export function FactMatrix({ report, target, onOpen }: Props) {
                   if (!row) {
                     return (
                       <td key={c.setting}>
-                        <span className="ds-matrix-cell ds-matrix-na" aria-label="does not apply" />
+                        <span className="ds-matrix-cell ds-matrix-na" role="img" aria-label="Edit does not apply to this fact" />
                       </td>
                     );
                   }
@@ -119,7 +120,7 @@ export function FactMatrix({ report, target, onOpen }: Props) {
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollX>
       {tipNode}
     </div>
   );

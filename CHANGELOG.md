@@ -32,6 +32,11 @@ First release of DocStress; notes for readers in `docs/docstress/RELEASE_NOTES.m
   0.9999999999999999). The local app did not serve the per-suite samples. Icon buttons in the run
   history had no distinct accessible names. The run lists of the Failure Explorer and the
   Overview mixed runs of other suites.
+- **Accessibility:** wide tables, page previews and commands scroll with the keyboard; the
+  "Skip to content" link no longer changes the page shown; text and chart labels meet WCAG AA
+  contrast in both themes; a part of the pipeline that was not reached is drawn dashed instead of
+  faded. `scripts/a11y_docstress.py` runs axe-core on every page (no violations found), and the
+  end-to-end check covers keyboard use.
 - **Security:** the local app (`docstress ui`) answers only requests addressed to 127.0.0.1 or
   localhost, refuses POST requests from other web sites, and forbids framing. Replaying or
   shrinking an HTTP case needs a confirmation of the URL it will call. `HttpTarget` itself now

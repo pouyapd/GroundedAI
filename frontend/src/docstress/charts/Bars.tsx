@@ -128,6 +128,7 @@ export function StageStack({ metrics }: { metrics: TargetMetrics[] }) {
                   <span
                     key={stage}
                     className="ds-stack-seg"
+                    role="img"
                     tabIndex={0}
                     style={{ width: `${(n / max) * 100}%`, background: stageColor(stage) }}
                     aria-label={`${targetLabel(m.target)}: ${n} failures start at ${STAGE_NAME[stage]}`}

@@ -77,10 +77,11 @@ export function StageHeatmap({ cells, measure, onOpen, caption }: Props) {
                       <button
                         type="button"
                         className={`ds-hm-cell${strength > 0.55 ? " ds-hm-strong" : ""}`}
+                        // At most 70% of the stage colour, so the cell text keeps 4.5:1 contrast in both themes.
                         style={{
                           background:
                             c.tests && c.failures
-                              ? `color-mix(in srgb, ${stageColor(stage)} ${Math.round(14 + strength * 76)}%, var(--surface))`
+                              ? `color-mix(in srgb, ${stageColor(stage)} ${Math.round(14 + strength * 56)}%, var(--surface))`
                               : undefined,
                         }}
                         disabled={!c.tests}

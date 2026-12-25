@@ -92,7 +92,15 @@ export function Shell({ section, crumbs, theme, resolvedTheme, onTheme, children
 
   return (
     <div className={`ds-app${collapsed ? " ds-collapsed" : ""}${mobileOpen ? " ds-mobile-open" : ""}`}>
-      <a className="ds-skip" href="#ds-main">
+      {/* The address holds the route (#/...), so the link moves focus without changing it. */}
+      <a
+        className="ds-skip"
+        href="#ds-main"
+        onClick={(event) => {
+          event.preventDefault();
+          document.getElementById("ds-main")?.focus();
+        }}
+      >
         Skip to content
       </a>
       <Sidebar section={section} collapsed={collapsed} onToggle={toggleCollapsed} onClose={() => setMobileOpen(false)} />
@@ -137,7 +145,7 @@ function Sidebar({ section, collapsed, onToggle, onClose }: { section: string; c
               <a href={href([item.id])} className="ds-nav-link" aria-current={active ? "page" : undefined} title={collapsed ? item.label : undefined}>
                 <item.icon size={17} aria-hidden="true" />
                 <span className="ds-nav-label">{item.label}</span>
-                {running && <span className="ds-nav-pulse" aria-label="running" />}
+                {running && <span className="ds-nav-pulse" role="img" aria-label="running" />}
               </a>
             </li>
           );

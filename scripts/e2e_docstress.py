@@ -628,6 +628,42 @@ def journey(
     page.wait_for_url(re.compile(r"#/failures\?.*family=.*stage="))
     checks.check("a heatmap cell opens its failures", _h1(page) == "Failure Explorer", page.url)
 
+    # ------------------------------------------------------------ keyboard
+    _go(page, base, "failures")
+    page.reload()  # a fresh page: focus starts at the top
+    page.wait_for_selector("main h1", timeout=STEP_TIMEOUT_MS)
+    page.keyboard.press("Tab")
+    checks.check(
+        "keyboard: the first Tab reaches 'Skip to content'",
+        page.evaluate("document.activeElement.textContent.trim()") == "Skip to content",
+    )
+    page.keyboard.press("Enter")
+    page.wait_for_timeout(300)
+    checks.check(
+        "keyboard: 'Skip to content' moves focus into the page and keeps the address",
+        page.evaluate("location.hash") == "#/failures"
+        and page.evaluate("!!document.activeElement.closest('main')"),
+        page.evaluate("location.hash + ' ' + document.activeElement.tagName"),
+    )
+    page.locator("body").click(position={"x": 5, "y": 5})
+    page.keyboard.press("/")
+    checks.check(
+        "keyboard: '/' focuses the failure search",
+        page.evaluate("document.activeElement.getAttribute('type')") == "search"
+        or "Search" in (page.evaluate("document.activeElement.placeholder") or ""),
+    )
+    _go(page, base, "analytics")
+    cell = page.locator(".ds-hm-cell:not(:disabled)").filter(has_text=re.compile(r"[1-9]")).first
+    cell.focus()
+    checks.check(
+        "keyboard: a heatmap cell shows its tooltip on focus", page.locator(".ds-tip").count() > 0
+    )
+    page.keyboard.press("Enter")
+    page.wait_for_url(re.compile(r"#/failures"), timeout=STEP_TIMEOUT_MS)
+    checks.check(
+        "keyboard: Enter on a heatmap cell opens its failures", _h1(page) == "Failure Explorer"
+    )
+
     # ------------------------------------------------------------ themes
     _go(page, base, "settings")
     page.get_by_role("button", name="Light", exact=True).click()

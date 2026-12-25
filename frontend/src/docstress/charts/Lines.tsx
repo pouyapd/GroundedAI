@@ -207,6 +207,7 @@ export function IntervalDots({
                   <span
                     key={target}
                     className="ds-interval"
+                    role="img"
                     tabIndex={0}
                     aria-label={`${row.label}, ${targetLabel(target)}: ${rateLabel(rate)}, ${ciLabel(rate)}`}
                     style={{ top: `calc(50% + ${offset}px)` }}

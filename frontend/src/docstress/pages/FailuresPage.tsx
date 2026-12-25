@@ -7,7 +7,7 @@ import { EDIT_FAMILIES, SEVERITIES, SEVERITY_TEXT, failuresOf, type FailureRecor
 import { href, navigate } from "../state/router";
 import { useWorkspace } from "../state/workspace";
 import { STAGES } from "../types";
-import { Badge, Card, EmptyState, Pagination, Segmented } from "../ui/ui";
+import { Badge, Card, EmptyState, Pagination, ScrollX, Segmented } from "../ui/ui";
 import { NoRun, PageHeader, SourceBadge, runOptionLabel } from "./shared";
 
 type SortKey = "id" | "target" | "family" | "stage" | "severity" | "fact";
@@ -285,7 +285,7 @@ export function FailuresPage({ params }: { params: URLSearchParams }) {
           </EmptyState>
         ) : (
           <>
-            <div className="ds-scroll-x">
+            <ScrollX label="List of failures">
               <table className="ds-table ds-table-hover">
                 <thead>
                   <tr>
@@ -336,7 +336,7 @@ export function FailuresPage({ params }: { params: URLSearchParams }) {
                   })}
                 </tbody>
               </table>
-            </div>
+            </ScrollX>
             <Pagination
               page={current}
               pages={pages}

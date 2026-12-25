@@ -234,6 +234,13 @@ refused, or flagged the conflict; low = right value, wrong page cited.
 Keyboard: `/` focuses the failure search, `j` / `k` move between failures in the detail view,
 `Esc` closes dialogs.
 
+Accessibility: every page can be used with the keyboard (a "Skip to content" link, visible
+focus, chart cells that show their values on focus and open on Enter), and tables wider than the
+screen scroll with the arrow keys. `scripts/a11y_docstress.py` runs axe-core on every page in both
+themes, on a desktop and a phone screen; it reported no WCAG 2.1 A or AA violations on
+2026-12-25. This is an automated check only; the interface has not been tested with a screen
+reader by hand.
+
 The suite and run shown are chosen in the top bar; on tablets and phones the same two selects sit
 at the top of each page. The choice survives a reload of the tab, and a link to a failure opens
 the run it belongs to. Opening a report file that is

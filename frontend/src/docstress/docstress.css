@@ -12,7 +12,8 @@
   --border-strong: #353a45;
   --text: #e9ebf0;
   --text-2: #a6adba;
-  --text-3: #7d8492;
+  --text-3: #868d9b; /* 4.6:1 or more on every dark surface */
+  --hm-ink: #ffffff; /* heatmap text on strong cells: 4.75:1 or more up to a 70% stage colour */
   --accent: #8b92ff;
   --accent-fill: #5b63e6;
   --accent-fill-hover: #6970f0;
@@ -20,7 +21,7 @@
   --on-accent: #ffffff;
   --good: #46c08b;
   --good-soft: rgb(70 192 139 / 0.14);
-  --bad: #f2716c;
+  --bad: #ff8b86;
   --bad-soft: rgb(242 113 108 / 0.14);
   --warn: #e8ad44;
   --warn-soft: rgb(232 173 68 / 0.14);
@@ -54,16 +55,17 @@
   --text: #14161b;
   --text-2: #535a68;
   --text-3: #626976; /* 4.6:1 or more on every light surface (WCAG AA for small text) */
+  --hm-ink: var(--text);
   --accent: #4d55d6;
   --accent-fill: #4d55d6;
   --accent-fill-hover: #4249c6;
   --accent-soft: rgb(77 85 214 / 0.1);
   --on-accent: #ffffff;
-  --good: #137a4b;
+  --good: #0e6b40;
   --good-soft: rgb(19 122 75 / 0.1);
-  --bad: #c3302b;
+  --bad: #b0241f;
   --bad-soft: rgb(195 48 43 / 0.09);
-  --warn: #935d00;
+  --warn: #875500;
   --warn-soft: rgb(196 132 0 / 0.13);
   --info: #1c62b5;
   --info-soft: rgb(28 98 181 / 0.09);
@@ -2206,7 +2208,7 @@ button:disabled {
 }
 
 .ds-hm-strong {
-  color: #0b0d12;
+  color: var(--hm-ink);
   border-color: transparent;
 }
 
@@ -2745,7 +2747,7 @@ button:disabled {
 }
 
 .ds-pipe-not_reached {
-  opacity: 0.7;
+  border-style: dashed;
 }
 
 .ds-pipe-first {
@@ -2818,7 +2820,7 @@ button:disabled {
 
 .ds-paper figcaption {
   font-size: 11px;
-  color: #6b707a;
+  color: #5c6169;
   margin-bottom: 10px;
   font-family: var(--font);
 }

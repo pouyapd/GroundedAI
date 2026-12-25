@@ -7,7 +7,7 @@ import { STAGE_NAME, targetColor, targetLabel } from "../labels";
 import { targetMetrics } from "../metrics";
 import { useWorkspace } from "../state/workspace";
 import { STAGES } from "../types";
-import { Badge, Button, Card, EmptyState, SkeletonCards } from "../ui/ui";
+import { Badge, Button, Card, EmptyState, ScrollX, SkeletonCards } from "../ui/ui";
 import { PageHeader } from "./shared";
 
 const GROUPS: { kind: TargetInfo["kind"][]; title: string; lead: string }[] = [
@@ -96,7 +96,7 @@ export function SystemsPage() {
         <div className="ds-grid ds-grid-2">
           <HttpConfig />
           <Card title="Protocol" subtitle="Implement these four calls on a test instance of your system">
-            <div className="ds-scroll-x">
+            <ScrollX label="Protocol table">
               <table className="ds-table ds-table-compact">
                 <thead>
                   <tr>
@@ -144,7 +144,7 @@ export function SystemsPage() {
                   </tr>
                 </tbody>
               </table>
-            </div>
+            </ScrollX>
             <p className="ds-note">
               Fields you leave out make their stage “not exposed”. <code>docstress serve --target naive</code> is a working example.
             </p>

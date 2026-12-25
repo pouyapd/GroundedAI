@@ -6,7 +6,7 @@ import { familyName } from "../labels";
 import { EDIT_FAMILIES } from "../metrics";
 import { href, navigate } from "../state/router";
 import { useWorkspace } from "../state/workspace";
-import { Badge, Card, EmptyState, SkeletonCards } from "../ui/ui";
+import { Badge, Card, EmptyState, ScrollX, SkeletonCards } from "../ui/ui";
 import { PageHeader, SyntheticBadge, formatWhen, plannedTests } from "./shared";
 
 function lastRun(runs: ReturnType<typeof useWorkspace>["runs"], suiteId: string) {
@@ -188,7 +188,7 @@ function SuiteDetail({ suiteId }: { suiteId: string }) {
         </div>
         <div className="ds-stack">
           <Card title="Facts" subtitle="Highlighted in the documents; the alternative is used by the value-change and stale-edition edits" pad={false}>
-            <div className="ds-scroll-x">
+            <ScrollX label="Facts table">
               <table className="ds-table ds-table-compact">
                 <thead>
                   <tr>
@@ -211,7 +211,7 @@ function SuiteDetail({ suiteId }: { suiteId: string }) {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </ScrollX>
           </Card>
           <Card title="Questions" subtitle="With the paraphrases the question-paraphrase edit uses">
             <ol className="ds-questions">

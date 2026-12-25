@@ -2,8 +2,10 @@ import { ChevronLeft, ChevronRight, X, type LucideIcon } from "lucide-react";
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
+  type RefObject,
   type ButtonHTMLAttributes,
   type HTMLAttributes,
   type ReactNode,
@@ -261,5 +263,37 @@ export function Logo({ size = 28 }: { size?: number }) {
       <path d="M12 17.5h13.5v6a1.5 1.5 0 0 1-1.5 1.5H13.5a1.5 1.5 0 0 1-1.5-1.5z" className="ds-logo-page" />
       <path d="M7 16h18" className="ds-logo-fault" />
     </svg>
+  );
+}
+
+/**
+ * Keyboard access to a box that scrolls: when its content is wider or taller than the box, it
+ * becomes a named, focusable region, so the arrow keys can scroll it. Boxes that fit add no tab stop.
+ */
+export function useScrollRegion<T extends HTMLElement>(label: string): [RefObject<T | null>, HTMLAttributes<HTMLElement>] {
+  const ref = useRef<T>(null);
+  const [scrolls, setScrolls] = useState(false);
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const check = () =>
+      setScrolls(element.scrollWidth > element.clientWidth + 1 || element.scrollHeight > element.clientHeight + 1);
+    check();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(check);
+    observer.observe(element);
+    for (const child of Array.from(element.children)) observer.observe(child);
+    return () => observer.disconnect();
+  }, []);
+  return [ref, scrolls ? { tabIndex: 0, role: "region", "aria-label": label } : {}];
+}
+
+/** A table or chart that scrolls sideways on narrow screens. */
+export function ScrollX({ label, children }: { label: string; children: ReactNode }) {
+  const [ref, props] = useScrollRegion<HTMLDivElement>(label);
+  return (
+    <div ref={ref} className="ds-scroll-x" {...props}>
+      {children}
+    </div>
   );
 }
