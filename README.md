@@ -75,6 +75,8 @@ account, no server. The page opens with a precomputed sample run for each suite,
 * The first run downloads the Python runtime: about 14.5 MB from the jsDelivr CDN (Pyodide 314.0.7)
   and 3.6 MB of Python packages from the site. The browser caches them. On a desktop in testing,
   the first quick run took about 40 seconds, later runs about 10.
+* The demo depends on jsDelivr for the runtime. If the site is blocked or unreachable, the sample
+  runs and opened reports still work, and a new run stops with an explanation.
 * No document, report or URL leaves the page. Runs are saved in the browser's own storage
   (IndexedDB), and report files you open stay in the page.
 * Testing your own system over HTTP needs the local app: Python in the browser cannot open network

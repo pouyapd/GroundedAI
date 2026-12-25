@@ -90,6 +90,10 @@ export class BrowserBackend implements Backend {
         this.emit(null);
       },
       (error: unknown) => {
+        // The browser remembers a failed module download for the life of the worker, so a
+        // retry (after the network is back) needs a new worker.
+        this.worker?.terminate();
+        this.worker = null;
         this.ready = null;
         this.emit(null);
         throw error;

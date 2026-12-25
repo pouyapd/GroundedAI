@@ -20,7 +20,8 @@ with credentials is refused before any request); a complete run on a generated s
 stopping a run; switching runs; reload restore; failure filters, search and the matrix;
 replay and shrink of a failure; report export (JSON, CSV, print) and import (valid,
 duplicate, invalid); analytics measures, target filter, heatmap tooltips and links;
-both themes; the phone layout of every page. It also records every network request: the
+both themes; the phone layout of every page; in the browser demo, a run without the Pyodide
+CDN (a clear error, then "Try again" once it is back). It also records every network request: the
 page may load its own files and, for the in-browser runtime, the Pyodide files from
 cdn.jsdelivr.net; nothing else, and nothing is sent with a method other than GET.
 
@@ -395,8 +396,24 @@ def journey(
     page.get_by_role("button", name="Quick preset").click()
     summary = page.get_by_text(re.compile(r"\d+ tests · \d+ edited variants")).first.inner_text()
     expected_tests = int(summary.split(" tests")[0])
+    if mode == "browser":
+        # First without the Pyodide CDN: the run must fail with an explanation, and "Try
+        # again" must work once the network is back (a failed download is not kept).
+        blocked = f"**/{CDN_HOST}/**"
+        page.route(blocked, lambda route: route.abort())
+        page.get_by_role("button", name="Run tests").click()
+        callout = page.locator(".ds-callout-bad")
+        callout.wait_for(timeout=STEP_TIMEOUT_MS)
+        checks.check(
+            "without the CDN, the run fails and says why",
+            "could not be downloaded from cdn.jsdelivr.net" in callout.inner_text(),
+        )
+        page.unroute(blocked)
     started = time.monotonic()
-    page.get_by_role("button", name="Run tests").click()
+    if mode == "browser":
+        page.get_by_role("button", name="Try again").click()
+    else:
+        page.get_by_role("button", name="Run tests").click()
     if shots:
         with contextlib.suppress(Exception):
             # Part-way through, so the progress bar and the counts show.

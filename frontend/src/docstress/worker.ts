@@ -51,12 +51,24 @@ async function start(runtimeUrl: string): Promise<Handlers> {
   const response = await fetch(`${runtimeUrl}manifest.json`, { cache: "no-cache" });
   if (!response.ok) throw new Error(`The demo runtime is missing (${response.status}).`);
   const manifest = (await response.json()) as Manifest;
-  const { loadPyodide } = (await import(/* @vite-ignore */ `${manifest.pyodide.index_url}pyodide.mjs`)) as {
-    loadPyodide: (options: { indexURL: string }) => Promise<PyodideInterface>;
-  };
-  const pyodide = await loadPyodide({ indexURL: manifest.pyodide.index_url });
-  post({ kind: "stage", stage: "Loading Python packages" });
-  await pyodide.loadPackage(manifest.packages, { messageCallback: () => undefined });
+  const host = new URL(manifest.pyodide.index_url).host;
+  const unreachable = (error: unknown) =>
+    new Error(
+      `The Python runtime could not be downloaded from ${host}. Check the internet connection, ` +
+        `or whether a blocker or network policy stops that site. The sample runs work without it. ` +
+        `(${error instanceof Error ? error.message : String(error)})`,
+    );
+  let pyodide: PyodideInterface;
+  try {
+    const { loadPyodide } = (await import(/* @vite-ignore */ `${manifest.pyodide.index_url}pyodide.mjs`)) as {
+      loadPyodide: (options: { indexURL: string }) => Promise<PyodideInterface>;
+    };
+    pyodide = await loadPyodide({ indexURL: manifest.pyodide.index_url });
+    post({ kind: "stage", stage: "Loading Python packages" });
+    await pyodide.loadPackage(manifest.packages, { messageCallback: () => undefined });
+  } catch (error) {
+    throw unreachable(error);
+  }
   post({ kind: "stage", stage: "Installing DocStress" });
   const wheelUrls = manifest.wheels.map((file) => new URL(`${runtimeUrl}wheels/${file}`, scope.location.href).href);
   pyodide.globals.set("wheel_urls", pyodide.toPy(wheelUrls));
@@ -66,7 +78,11 @@ async function start(runtimeUrl: string): Promise<Handlers> {
 
 async function handle(request: WorkerRequest): Promise<string | true> {
   if (request.kind === "init") {
-    handlers ??= start(request.runtimeUrl);
+    // A failed start (no network, for example) is forgotten, so "Try again" starts afresh.
+    handlers ??= start(request.runtimeUrl).catch((error: unknown) => {
+      handlers = null;
+      throw error;
+    });
     await handlers;
     return true;
   }
