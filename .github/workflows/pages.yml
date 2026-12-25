@@ -1,12 +1,15 @@
 name: Live demo (GitHub Pages)
 
 # Builds the two in-browser demos, in one site:
-#   /GroundedAI/            the GroundedAI demo (unchanged URL)
-#   /GroundedAI/docstress/  the DocStress demo
+#   /GroundedAI/            the GroundedAI demo, built from the frozen tag `groundedai-final`
+#                           (the code that demo has run since November 2026; unchanged URL)
+#   /GroundedAI/docstress/  the DocStress demo, built from this commit
+# GroundedAI's later development code (tag `groundedai-dev-final`) is in this branch as a
+# DocStress target only; it is never deployed as the GroundedAI demo.
 # Both run their Python package in the visitor's browser (Pyodide). The pinned wheels come from
-# frontend/browser-runtime.lock.json; the optional language model of the GroundedAI demo
-# (WebLLM) is downloaded by the visitor's browser, not here. The built site is checked in a
-# browser before it is deployed, and the deployed URLs afterwards.
+# each checkout's frontend/browser-runtime.lock.json; the optional language model of the
+# GroundedAI demo (WebLLM) is downloaded by the visitor's browser, not here. The built site is
+# checked in a browser before it is deployed, and the deployed URLs afterwards.
 # Enable it in the repository settings: Pages -> Source -> GitHub Actions.
 
 on:
@@ -38,6 +41,11 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
+      - name: Check out the frozen GroundedAI demo (tag groundedai-final)
+        uses: actions/checkout@v7
+        with:
+          ref: groundedai-final
+          path: legacy
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -45,32 +53,36 @@ jobs:
         with:
           node-version: "24"
           cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - name: Python runtime for the browser (pinned wheels, checked hashes)
-        run: python scripts/build_browser_runtime.py build
-      - name: Build the GroundedAI demo
-        working-directory: frontend
+          cache-dependency-path: |
+            frontend/package-lock.json
+            legacy/frontend/package-lock.json
+      - name: Build the GroundedAI demo from groundedai-final (its own pinned runtime)
+        working-directory: legacy
         run: |
+          python scripts/build_browser_runtime.py build
+          cd frontend
           npm ci --no-audit --no-fund
           npm run build:browser
-      - name: Build the DocStress demo into docstress/
+      - name: Build the DocStress demo and add it as docstress/
         run: |
+          python scripts/build_browser_runtime.py build
           pip install --no-deps -r backend/requirements/dev.txt
           pip install --no-deps -e backend
           python scripts/build_docstress_sample.py --quiet
           cd frontend
+          npm ci --no-audit --no-fund
           npm run build:docstress-browser
-          cp -r dist-docstress-browser dist/docstress
-          cp dist/docstress/docstress.html dist/docstress/index.html
+          cp -r dist-docstress-browser ../legacy/frontend/dist/docstress
+          cp ../legacy/frontend/dist/docstress/docstress.html ../legacy/frontend/dist/docstress/index.html
       - name: Check both built demos in Chromium
         run: |
           python -m pip install playwright==1.58.0
           python -m playwright install --with-deps chromium
-          python scripts/e2e_demo.py
+          python legacy/scripts/e2e_demo.py
           python scripts/e2e_docstress.py
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: frontend/dist
+          path: legacy/frontend/dist
 
   deploy:
     needs: build
@@ -93,6 +105,10 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          ref: groundedai-final
+          path: legacy
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -100,5 +116,5 @@ jobs:
         run: |
           python -m pip install playwright==1.58.0
           python -m playwright install --with-deps chromium
-          python scripts/e2e_demo.py --url "${{ needs.deploy.outputs.page_url }}"
+          python legacy/scripts/e2e_demo.py --url "${{ needs.deploy.outputs.page_url }}"
           python scripts/e2e_docstress.py --url "${{ needs.deploy.outputs.page_url }}docstress/"

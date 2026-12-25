@@ -61,10 +61,13 @@ GroundedAI helps a person find and inspect evidence. It does not replace profess
 | Comparison of two document editions | no | no | ✓ needs validation |
 | API keys per tenant, protection against cross-site requests | no | no | ✓ |
 
-The live demo and the API run the application code on `main`. The development branch is **not merged and not
-deployed**: in its one held-out test it missed two of eleven pre-registered release thresholds
-(see [Evaluation](#evaluation)). Below, **(development branch)** marks everything that exists only
-there.
+The live demo and the API run the released GroundedAI code, preserved in the tag
+`groundedai-final`: the Pages workflow builds the demo from that tag, and the API on Render is
+the deployment of that code. The later development code (tag `groundedai-dev-final`) is part of
+this repository's `backend/groundedai` because DocStress tests it as a target, but it is **not
+deployed as GroundedAI**: in its one held-out test it missed two of eleven pre-registered release
+thresholds (see [Evaluation](#evaluation)). Below, **(development branch)** marks everything that
+exists only in that code.
 
 ## Screenshots
 
