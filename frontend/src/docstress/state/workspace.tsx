@@ -227,7 +227,12 @@ export function WorkspaceProvider({ backend, samplesUrl, catalogUrl, initialRuns
     loadRuns().then((stored) => {
       if (!alive) return;
       const saved: RunEntry[] = stored.map((s) => ({ ...s, request: s.request as RunRequest | null, saved: true }));
-      setRuns((current) => [...current, ...saved.filter((r) => !current.some((c) => c.id === r.id))]);
+      // Saved runs come before the samples, whichever of the two finished loading first.
+      setRuns((current) => {
+        const added = saved.filter((r) => !current.some((c) => c.id === r.id));
+        const isSample = (r: RunEntry) => r.source === "sample";
+        return [...current.filter((r) => !isSample(r)), ...added, ...current.filter(isSample)];
+      });
       setStoredLoaded(true);
     });
     return () => {

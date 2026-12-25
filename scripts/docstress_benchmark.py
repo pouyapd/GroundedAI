@@ -205,6 +205,21 @@ def run(out: Path | None) -> dict[str, Any]:
     return summary
 
 
+def _differences(old: Any, new: Any, where: str = "") -> list[tuple[str, Any, Any]]:
+    """The paths at which two JSON values differ."""
+    if isinstance(old, dict) and isinstance(new, dict):
+        found: list[tuple[str, Any, Any]] = []
+        for key in sorted(set(old) | set(new), key=str):
+            found += _differences(old.get(key), new.get(key), f"{where}.{key}")
+        return found
+    if isinstance(old, list) and isinstance(new, list) and len(old) == len(new):
+        found = []
+        for i, (a, b) in enumerate(zip(old, new, strict=True)):
+            found += _differences(a, b, f"{where}[{i}]")
+        return found
+    return [] if old == new else [(where or ".", old, new)]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--out", type=Path, help="folder for the reports and benchmark.json")
@@ -220,7 +235,9 @@ def main() -> int:
         fresh = json.loads(text)
         fresh.pop("docstress", None)
         if saved != fresh:
-            print("The results differ from the saved summary.", file=sys.stderr)
+            print("The results differ from the saved summary:", file=sys.stderr)
+            for where, old, new in _differences(saved, fresh)[:20]:
+                print(f"  {where}: saved {old!r}, now {new!r}", file=sys.stderr)
             return 1
         print("Same results as the saved summary.", file=sys.stderr)
     if not args.out and not args.check:

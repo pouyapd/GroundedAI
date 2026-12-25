@@ -52,6 +52,8 @@ export function OverviewPage() {
     return [...failures].sort((a, b) => order.indexOf(a.severity) - order.indexOf(b.severity) || Number(b.row.flipped) - Number(a.row.flipped))[0] ?? null;
   }, [report]);
 
+  // The runs of the suite on screen, like the run select in the top bar.
+  const suiteRuns = useMemo(() => runs.filter((r) => r.report.suite.id === suiteId), [runs, suiteId]);
   // History: the dated runs (oldest first) that ran the same tests as the run shown, so rates are comparable.
   const history = useMemo(() => {
     const dated = runs
@@ -230,12 +232,12 @@ export function OverviewPage() {
           </div>
 
           <div className="ds-grid ds-grid-2">
-            <Card title="Recent test runs" subtitle="Saved in this browser; the sample ships with the page" actions={<a className="ds-link" href={href(["runs"])}>All runs</a>}>
-              {runs.length === 0 ? (
+            <Card title="Recent test runs" subtitle="Runs of this suite saved in this browser; the sample ships with the page" actions={<a className="ds-link" href={href(["runs"])}>All runs</a>}>
+              {suiteRuns.length === 0 ? (
                 <EmptyState icon={History} title="No runs yet" />
               ) : (
                 <ul className="ds-list">
-                  {runs.slice(0, 5).map((r) => {
+                  {suiteRuns.slice(0, 5).map((r) => {
                     const failures = r.report.results.filter((x) => !x.passed).length;
                     return (
                       <li key={r.id}>

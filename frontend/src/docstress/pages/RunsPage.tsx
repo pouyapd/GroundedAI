@@ -326,7 +326,9 @@ function RunHistory() {
       runs.map((r: RunEntry) => {
         const evaluated = Object.keys(r.report.targets).filter(isEvaluated);
         const failures = r.report.results.filter((x) => !x.passed).length;
-        return { r, evaluated, failures };
+        // Names the row in the labels of its icon buttons, which otherwise repeat on every row.
+        const name = r.source === "sample" ? `sample run of ${r.report.suite.title}` : r.label;
+        return { r, evaluated, failures, name };
       }),
     [runs],
   );
@@ -341,6 +343,7 @@ function RunHistory() {
             <thead>
               <tr>
                 <th scope="col">Run</th>
+                <th scope="col">Suite</th>
                 <th scope="col">Source</th>
                 <th scope="col">When</th>
                 <th scope="col">Targets</th>
@@ -359,7 +362,7 @@ function RunHistory() {
               </tr>
             </thead>
             <tbody>
-              {rows.map(({ r, evaluated, failures }) => (
+              {rows.map(({ r, evaluated, failures, name }) => (
                 <tr key={r.id} aria-current={ws.activeRun?.id === r.id ? "true" : undefined}>
                   <th scope="row">
                     <button type="button" className="ds-link-btn" onClick={() => ws.setActiveRun(r.id)}>
@@ -367,6 +370,7 @@ function RunHistory() {
                     </button>
                     {ws.activeRun?.id === r.id && <Badge tone="accent">shown</Badge>}
                   </th>
+                  <td>{r.report.suite.title}</td>
                   <td>
                     <SourceBadge run={r} />
                   </td>
@@ -383,17 +387,17 @@ function RunHistory() {
                   <td className="ds-num">{failures}</td>
                   <td className="ds-num">{formatDuration(r.durationMs)}</td>
                   <td className="ds-actions-cell">
-                    <a className="ds-icon-btn" href={href(["failures"], { run: r.id })} aria-label="Open failures" title="Open failures">
+                    <a className="ds-icon-btn" href={href(["failures"], { run: r.id })} aria-label={`Open failures: ${name}`} title="Open failures">
                       <ArrowRight size={16} aria-hidden="true" />
                     </a>
-                    <IconButton icon={Download} label="Download report (JSON)" onClick={() => download(`docstress-report-${r.id}.json`, r.report)} />
+                    <IconButton icon={Download} label={`Download report (JSON): ${name}`} title="Download report (JSON)" onClick={() => download(`docstress-report-${r.id}.json`, r.report)} />
                     {r.saved &&
                       (confirm === r.id ? (
                         <Button size="sm" variant="danger" onClick={() => ws.removeRun(r.id).then(() => setConfirm(null))}>
                           Delete
                         </Button>
                       ) : (
-                        <IconButton icon={Trash2} label="Delete this saved run" onClick={() => setConfirm(r.id)} />
+                        <IconButton icon={Trash2} label={`Delete saved run: ${name}`} title="Delete this saved run" onClick={() => setConfirm(r.id)} />
                       ))}
                   </td>
                 </tr>

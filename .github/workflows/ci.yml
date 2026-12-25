@@ -145,6 +145,43 @@ jobs:
           python -m playwright install --with-deps chromium
           python scripts/e2e_demo.py
 
+  docstress:
+    name: DocStress app, end to end, and benchmark
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements/dev.txt
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install (no model downloads)
+        working-directory: backend
+        run: |
+          pip install --no-deps -r requirements/dev.txt
+          pip install --no-deps -e .
+      - name: Benchmark reproduces the published numbers
+        run: python scripts/docstress_benchmark.py --out "$RUNNER_TEMP/docstress-benchmark" --check docs/docstress/benchmark.json
+      - name: Build the local app and the in-browser demo
+        run: |
+          python scripts/build_browser_runtime.py build
+          python scripts/build_docstress_sample.py --quiet
+          cd frontend
+          npm ci --no-audit --no-fund
+          npm run build:docstress
+          npm run build:docstress-browser
+      - name: End to end in Chromium (in-browser runtime, then the local app)
+        run: |
+          python -m pip install playwright==1.58.0
+          python -m playwright install --with-deps chromium
+          python scripts/e2e_docstress.py
+          python scripts/e2e_docstress.py --local
+
   security:
     name: Dependency audit
     runs-on: ubuntu-24.04
@@ -158,9 +195,17 @@ jobs:
           pip install pip-audit==2.10.1
           # Audits the pinned versions directly (nothing is installed). The CPU-only
           # torch wheel is not on PyPI and is reported as skipped.
-          pip-audit --no-deps --disable-pip -r backend/requirements/prod.txt
-          pip-audit --no-deps --disable-pip -r backend/requirements/ml.txt
-          pip-audit --no-deps --disable-pip -r backend/requirements/dev.txt
+          # GHSA-rr9w-vmjp-9cg9 (Pillow ImageMath integer division): no fixed release yet, and
+          # nothing here calls ImageMath (Pillow comes in through the optional OCR package).
+          # Remove the exception when Pillow publishes a fix; see docs/SECURITY.md.
+          IGNORE="--ignore-vuln GHSA-rr9w-vmjp-9cg9"
+          pip-audit --no-deps --disable-pip $IGNORE -r backend/requirements/prod.txt
+          pip-audit --no-deps --disable-pip $IGNORE -r backend/requirements/ml.txt
+          pip-audit --no-deps --disable-pip $IGNORE -r backend/requirements/dev.txt
+      - name: pip-audit (wheels redistributed by the in-browser demos)
+        run: |
+          python -c "import json; lock = json.load(open('frontend/browser-runtime.lock.json')); print('\n'.join(w['name'] + '==' + w['version'] for w in lock['wheels']))" > "$RUNNER_TEMP/browser-wheels.txt"
+          pip-audit --no-deps --disable-pip -r "$RUNNER_TEMP/browser-wheels.txt"
       - uses: actions/setup-node@v7
         with:
           node-version: "24"

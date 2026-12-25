@@ -6,9 +6,9 @@ the documents itself, so the correct answer after every edit is known in advance
 traced to the stage where it starts: extraction, retrieval, answer or citation. No language
 model judges the answers; every check is deterministic.
 
-Status: development version (`0.1.0.dev0`) on the `docstress/foundation` branch. One built-in
-document suite. The method and the tools work end to end; the evidence base is still small (see
-[Limits](#limits)).
+Six built-in synthetic suites (57 facts, 676 tests per target). The method and the tools work
+end to end; the evidence base is still small (see [Limits](#limits)). Results:
+[BENCHMARK.md](BENCHMARK.md). How the suites are built: [SUITES.md](SUITES.md).
 
 ## How it works
 
@@ -83,6 +83,9 @@ changes the verdict.
   rates count only questions the target answered correctly before the edit, so they measure
   what the edit broke rather than what was already broken.
 * Two targets are compared on the same tests with an exact McNemar test.
+* Tests of the same fact are correlated, so Wilson intervals over tests are too narrow.
+  `scripts/docstress_benchmark.py` also reports intervals from a bootstrap that resamples
+  facts. When several suites are compared, correct for multiple comparisons.
 
 ## Targets
 
@@ -116,8 +119,9 @@ built-in target over this protocol and is a working example to copy.
 ## Planted-bug validation
 
 `docstress validate` runs the four planted-bug targets and checks that each bug is found, at
-its own stage, in exactly the tests where it can show, with no misses and no false alarms. On
-`arden_hx200` (134 tests per target):
+its own stage, in exactly the tests where it can show, with no misses and no false alarms. It
+passes on all six built-in suites; the counts per suite are in [BENCHMARK.md](BENCHMARK.md).
+For `arden_hx200` (134 tests per target):
 
 | Planted target | Stage | Tests where the bug can show | Found at that stage |
 |---|---|---|---|
@@ -143,42 +147,22 @@ failure after a page break inside the service-interval sentence shrinks from 3 d
 
 ## Current results
 
-Suite `arden_hx200` (fictional compressor documentation: a three-page operating manual, a
-datasheet and a service bulletin; 11 facts, 123 edited variants, 134 tests per target). Pass
-rates with 95% intervals; flips as a share of tests that passed before the edit.
+All six suites against the naive baseline and the frozen GroundedAI system (676 tests each):
 
-| Edit family | naive: pass | naive: flips | grounded: pass | grounded: flips |
-|---|---|---|---|---|
-| original | 8/11 | | 9/11 | |
-| value_change | 8/11 | 0/8 | 9/11 | 0/9 |
-| boundary_shift | 38/59 | 15/46 (33%, 21-47%) | 41/59 | 10/51 (20%, 11-32%) |
-| unit_restate | 6/9 | 0/6 | 7/9 | 0/7 |
-| structure_change | 2/11 | 7/8 | 8/11 | 3/9 |
-| superseded_edition | 3/11 | 5/8 | 0/11 | 9/9 |
-| question_paraphrase | 9/22 | 8/16 | 12/22 | 6/18 |
-| **all** | **74/134** | | **86/134** | |
+| | naive | grounded |
+|---|---|---|
+| pass rate | 376/676 = 55.6% | 393/676 = 58.1% |
+| flips (passed before the edit, failed after) | 136/439 = 31.0% | 129/458 = 28.2% |
+| superseded edition: pass | 24/57 | 1/57 |
+| where failures start | retrieval 86, answer 185, citation 29 | retrieval 11, answer 271, citation 1 |
 
-Where failures start: naive retrieval 22, answer 27, citation 11; grounded retrieval 3,
-answer 44, citation 1. The reference control fails 0 of 134. naive against grounded:
-15 tests only naive passed, 27 only grounded passed, exact McNemar p = 0.088, so the suite
-does not separate the two systems.
-
-Failures found in GroundedAI, each checked by hand against its own output:
-
-* **Page break inside a sentence.** The passage with the value is retrieved, but the
-  extractive answer ends at the page footer: "...carried out by an authorised service partner
-  every Page 1 of 2." Stage: answer.
-* **Question-term guard.** After neutral text is added before the fact, the passage stating the
-  value is still retrieved, but an unrelated passage that contained the question word
-  "maximum" drops out of the top five, and the guard refuses (`terms_not_found`). Stage:
-  answer.
-* **Table rows.** "What is the net weight?" is answered with a prose sentence about the floor
-  carrying the unit's weight; the table row "Net weight 86 kg" is never chosen. Same for the
-  supply voltage.
-* **Superseded edition.** With the old edition next to the current one, GroundedAI states
-  both figures in all 9 cases it had answered correctly before, each time with a warning that
-  the sources disagree (verdict `ambiguous`, warning recorded). It does not use the
-  "superseded" marking to choose the current figure.
+The reference control passes 676 of 676. Paired over the same tests, 127 tests passed only for
+the baseline and 144 only for GroundedAI (exact McNemar p = 0.33); resampling facts, the
+difference lies between -8.8 and +12.8 percentage points. The benchmark does not separate the two
+systems overall. It does show specific weaknesses: GroundedAI states both figures when an outdated
+edition is present (with a warning), and refuses many paraphrased questions; the baseline loses
+values at page breaks and answers with headings. Details, per suite and per edit family, with
+the failures checked by hand: [BENCHMARK.md](BENCHMARK.md).
 
 ## Usage
 
@@ -188,10 +172,12 @@ pip install -e .                      # installs the `docstress` command
 
 docstress suites                      # list the built-in suites
 docstress run --target reference --target naive --target grounded --out runs/demo
+docstress run --suite kestrel_sla --target naive --out runs/kestrel     # another built-in suite
+docstress run --suite my_suite.json --target naive --out runs/mine      # your own suite
 docstress run --target naive --family boundary_shift --fact weight --out runs/weight
 docstress replay runs/demo/cases/<case>.json
 docstress shrink runs/demo/cases/<case>.json --out smaller.json
-docstress validate                    # planted-bug validation
+docstress validate --suite vela_centrifuge   # planted-bug validation
 docstress serve --target naive --port 8765          # a target over HTTP
 docstress run --target http --url http://127.0.0.1:8765 --out runs/http
 ```
@@ -218,26 +204,26 @@ cd ../backend && docstress ui                     # http://127.0.0.1:8770
 
 # browser build
 python scripts/build_browser_runtime.py build     # Pyodide runtime + wheels (pinned, hashed)
-python scripts/build_docstress_sample.py          # the sample report and suite catalog
+python scripts/build_docstress_sample.py          # one sample run per suite, and the suite catalog
 cd frontend && npm run build:docstress-browser    # -> frontend/dist-docstress-browser/
 ```
 
-Serve `dist-docstress-browser/` as static files. A full run of the three default targets
-(402 tests) took about a minute in a desktop browser in testing and gives the same report as the
-command line. Cases made in the browser replay byte-identically with `docstress replay`.
+Serve `dist-docstress-browser/` as static files. A full run of the three default targets on
+`arden_hx200` (402 tests) took about a minute in a desktop browser in testing and gives the same
+report as the command line. Cases made in the browser replay byte-identically with `docstress replay`.
 
-Every number on screen comes from a report: the precomputed sample run (labelled "Sample run ·
-precomputed"), a run you started, or a `report.json` you opened. The built-in suite is
-synthetic and is labelled so.
+Every number on screen comes from a report: the precomputed sample run of the suite shown
+(labelled "Sample run · precomputed"), a run you started, or a `report.json` you opened. The
+built-in suites are synthetic and are labelled so.
 
 | Section | What it does |
 |---|---|
 | Overview | Pass, robustness, failure rate, flips and per-stage success for one target, with 95% Wilson intervals; recent runs; best and weakest target; failures per stage and per edit family; a three-step start guide with a one-click quick run |
-| Test Suites | The suite, its documents, facts, questions and the number of variants per edit family; run it from there |
+| Test Suites | Every suite, its documents, facts, questions and the number of variants per edit family; run one from there |
 | AI Systems | The built-in targets (systems under test, controls, planted bugs) with the stages each exposes; in the local app, the URL of your HTTP system with a connection check |
 | Test Runs | Choose targets, edit families and facts; the plan shows the number of tests before you start. Progress is counted per variant as the engine finishes it; a run can be stopped. Finished runs are kept in this browser (IndexedDB) |
 | Failure Explorer | Every failure with search, filters (run, target, edit, stage, severity, flips only), sorting and pages, or a fact × edit matrix. A failure shows expected and actual, the stage where it starts, the source passage before and after the edit, the extracted page text, the retrieved passages and the citations. Download the case, replay it, or shrink it |
-| Analytics | Heatmap of edit family × stage (click a cell to see its failures), failures per stage per target, pass rate per edit family with intervals, pass rate as an edit grows, and an optional 3D view of the heatmap (drag, zoom, keyboard, 2D fallback) |
+| Analytics | Heatmap of edit family × stage (click a cell to see its failures), failures per stage per target, pass rate per edit family with intervals, and pass rate as an edit grows |
 | Reports | A summary written from the report, paired McNemar comparisons, a metrics table, regressions (flips) with their case files, methodology and limits. Export JSON or CSV, or print to PDF from the browser |
 | Settings | Dark, light or system theme; reduced motion; the Python runtime; delete saved runs |
 
@@ -246,11 +232,11 @@ critical = states an outdated value; high = wrong, garbled or an unflagged confl
 refused, or flagged the conflict; low = right value, wrong page cited.
 
 Keyboard: `/` focuses the failure search, `j` / `k` move between failures in the detail view,
-`Esc` closes dialogs. The 3D view turns with the arrow keys and zooms with `+` / `-`.
+`Esc` closes dialogs.
 
 The suite and run shown are chosen in the top bar; on tablets and phones the same two selects sit
 at the top of each page. The choice survives a reload of the tab, and a link to a failure opens
-the run it belongs to. On phones the failure landscape opens in 2D. Opening a report file that is
+the run it belongs to. Opening a report file that is
 already open (same content, any file name) selects it instead of adding a copy. Opened files are
 kept until the page is closed or reloaded; runs started in the page are kept in this browser. A target that does
 not expose a stage shows – for that stage, not 0.
@@ -272,26 +258,28 @@ a case can be replayed against the same system; check a report before you share 
 ## Writing a suite
 
 A suite is one JSON file: `facts` (id, document, label, value and alternative with a unit),
-`documents` (id, title, filename, blocks) and `questions` (id, fact, text, optional
-paraphrases). Validation refuses a suite in which a fact is placed more than once or in another
-document, an alternative equals its value, or a question names an unknown fact. See
-`backend/docstress/suites/arden_hx200.json`.
+`documents` (id, title, filename, blocks), `questions` (id, fact, text, paraphrases) and
+optional `filler` and `superseded_notice` text. Loading refuses a suite that could make the
+ground truth inexact: a fact placed twice, a value also written elsewhere, two facts that can
+read as the same value, digits in filler text, and more. The rules, the built-in suites and how
+to add one: [SUITES.md](SUITES.md).
 
 ## Limits
 
-* **One suite, eleven facts.** Intervals are wide, and the comparison between targets is not
-  significant. More suites, in other domains and layouts, are needed before claims about a
-  system in general.
-* **Fictional, generated documents.** The layouts are clean, single-column and text-based. Scans,
-  multi-column pages and complex tables are not covered yet.
+* **Six small synthetic suites, 57 facts.** Tests of one fact are correlated, intervals are
+  wide, and the overall comparison between the two built-in systems is not significant.
+* **Fictional, generated documents by one author.** The layouts are clean, single-column and
+  text-based. Scans, multi-column pages and complex tables are not covered.
 * **`value_change` on a fresh index finds nothing.** Each variant is indexed from scratch, so a
   changed figure only tests number handling. The stale-answer risk is covered by
   `superseded_edition` instead; an updated index (re-ingestion over an old one) is not tested.
 * **`structure_change` also changes wording.** A sentence turned into a table row loses its
   verbs, and a table row turned into a sentence gains words, so a failure can come from the
   new vocabulary as well as from the new structure.
-* **Single-figure facts.** Answers are checked for one value with a unit. Facts without a
-  number (names, procedures, yes/no) are not supported.
+* **Single-figure facts in English.** Answers are checked for one value with a unit. Facts
+  without a number (names, procedures, yes/no) are not supported.
+* **The built-in systems do not use language models.** Testing an LLM-based pipeline needs the
+  HTTP target and a test instance of that pipeline.
 * **Planted bugs validate the checks, not discovery power.**
 
 ## Relation to GroundedAI

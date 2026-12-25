@@ -218,6 +218,10 @@ def create_app(static_dir: Path | None = None) -> FastAPI:
 
     if static_dir is not None and (static_dir / "docstress.html").exists():
         app.mount("/assets", StaticFiles(directory=static_dir / "assets"), name="assets")
+        samples = static_dir / "docstress-samples"
+        if samples.is_dir():
+            # One precomputed sample run per suite, fetched when the suite is first shown.
+            app.mount("/docstress-samples", StaticFiles(directory=samples), name="samples")
 
         @app.get("/", include_in_schema=False)
         def index() -> FileResponse:

@@ -1,5 +1,5 @@
-import { Box, Grid3x3 } from "lucide-react";
-import { Component, Suspense, lazy, useMemo, useState, type ReactNode } from "react";
+import { Grid3x3 } from "lucide-react";
+import { useMemo, useState } from "react";
 
 import { MetricBars, StageStack, type MetricPanel } from "../charts/Bars";
 import { IntervalDots, LineChart } from "../charts/Lines";
@@ -9,20 +9,8 @@ import { EDIT_FAMILIES, familyPerformance, familyStageMatrix, fillerSeries, isEv
 import { navigate } from "../state/router";
 import { useWorkspace } from "../state/workspace";
 import type { Stage } from "../types";
-import { Card, EmptyState, Segmented, Skeleton } from "../ui/ui";
+import { Card, EmptyState, Segmented } from "../ui/ui";
 import { NoRun, PageHeader, SourceBadge, SyntheticBadge, formatWhen, samePlan } from "./shared";
-
-const Landscape3D = lazy(() => import("../charts/Landscape3D"));
-
-class ChartBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  render() {
-    return this.state.failed ? this.props.fallback : this.props.children;
-  }
-}
 
 const PANELS: MetricPanel[] = [
   {
@@ -66,10 +54,6 @@ export function AnalyticsPage() {
   const [picked, setPicked] = useState<string[] | null>(null);
   const targets = (picked ?? defaults).filter((t) => allTargets.includes(t));
   const [measure, setMeasure] = useState<"count" | "rate">("count");
-  // On a phone six edit-family names do not fit around a 3D floor: start with the 2D heatmap there.
-  const [view3d, setView3d] = useState<"3d" | "2d">(() =>
-    typeof window !== "undefined" && window.matchMedia?.("(max-width: 640px)").matches ? "2d" : "3d",
-  );
 
   const cells = useMemo(() => (report ? familyStageMatrix(report, targets) : []), [report, targets]);
   const metrics = useMemo(() => (report ? targets.map((t) => targetMetrics(report, t)) : []), [report, targets]);
@@ -165,32 +149,6 @@ export function AnalyticsPage() {
               <StageStack metrics={metrics} />
             </Card>
           </div>
-
-          <Card
-            title="Failure landscape"
-            subtitle="X: edit family · Y: pipeline stage · Z: failures. The same data as the heatmap, to see where failures pile up."
-            actions={
-              <Segmented
-                label="Landscape view"
-                value={view3d}
-                options={[
-                  { value: "3d", label: <><Box size={14} aria-hidden="true" /> 3D</> },
-                  { value: "2d", label: <><Grid3x3 size={14} aria-hidden="true" /> 2D</> },
-                ]}
-                onChange={setView3d}
-              />
-            }
-          >
-            {view3d === "2d" ? (
-              <StageHeatmap cells={cells} measure={measure} onOpen={open} caption={caption} />
-            ) : (
-              <ChartBoundary fallback={<StageHeatmap cells={cells} measure={measure} onOpen={open} caption={caption} />}>
-                <Suspense fallback={<Skeleton height={420} />}>
-                  <Landscape3D cells={cells} measure={measure} onOpen={open} caption={caption} />
-                </Suspense>
-              </ChartBoundary>
-            )}
-          </Card>
 
           <Card title="Target comparison" subtitle="The same tests for every target; bars carry their values, faint bands the 95% interval">
             <MetricBars metrics={metrics} panels={PANELS} />

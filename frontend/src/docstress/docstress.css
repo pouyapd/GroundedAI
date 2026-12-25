@@ -2466,42 +2466,6 @@ button:disabled {
   transform: scale(1.3);
 }
 
-/* 3D landscape */
-.ds-landscape {
-  user-select: none;
-}
-
-.ds-landscape-tools {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-bottom: 8px;
-}
-
-.ds-landscape-svg {
-  cursor: grab;
-  touch-action: none;
-}
-
-.ds-landscape-svg:active {
-  cursor: grabbing;
-}
-
-.ds-bar3d polygon {
-  stroke: var(--surface);
-  stroke-width: 0.75;
-  stroke-linejoin: round;
-  transition: filter var(--fast);
-}
-
-.ds-bar3d-empty polygon {
-  stroke: var(--border-strong);
-}
-
-.ds-bar3d-hover polygon {
-  filter: brightness(1.22);
-}
-
 /* Fact × edit matrix */
 .ds-matrix {
   border-collapse: separate;

@@ -2,6 +2,33 @@
 
 ## Unreleased
 
+### DocStress release preparation (2026-12-25)
+
+- **New:** five more built-in suites (staff handbook, cloud service terms, laboratory centrifuge,
+  e-bike, fire safety plan): six suites, 57 facts, 676 tests per target. Suites can set their own
+  filler text and superseded-edition notice. New units: seconds, days, weeks, GB, rpm, mL, Wh,
+  km, km/h.
+- **New:** stricter suite validation: a fact's value, alternative or restated form written
+  anywhere else in the documents, two facts that can read as the same value, labels too long for
+  the table layout, and digits in filler text are refused.
+- **New:** `scripts/docstress_benchmark.py` runs every suite against the controls, the baseline
+  and GroundedAI, with a fact-level bootstrap; results in `docs/docstress/BENCHMARK.md`, and CI
+  checks that they reproduce. How the suites are built: `docs/docstress/SUITES.md`.
+- **New:** methodology tests for every suite (controls, planted bugs, edit coverage,
+  deterministic rendering, replay and shrink, interval and McNemar values) and an end-to-end
+  browser check of the whole interface in both modes (`scripts/e2e_docstress.py`), run in CI.
+- **New:** the interface loads one precomputed sample run per suite when that suite is first
+  shown; the run shown always belongs to the suite selected.
+- **Changed:** the 3D view of the failure heatmap was removed: it showed the same numbers as the
+  heatmap and added no analysis.
+- **Changed:** the repository README now presents DocStress; the GroundedAI README moved to
+  `docs/GROUNDEDAI.md`. The Pages site adds the DocStress demo under `/docstress/`; the GroundedAI
+  demo keeps its URL.
+- **Fixed:** Wilson interval bounds at 0 and n events are exact (the upper bound was
+  0.9999999999999999). The local app did not serve the per-suite samples. Icon buttons in the run
+  history had no distinct accessible names. The run lists of the Failure Explorer and the
+  Overview mixed runs of other suites.
+
 ### DocStress (2026-12-23, branch `docstress/foundation`)
 
 - **New:** DocStress, a tester for document question answering systems, in `backend/docstress`:

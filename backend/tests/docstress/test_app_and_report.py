@@ -191,3 +191,22 @@ def test_api_cancels_a_run() -> None:
     status = _wait(client, run_id)
     assert status["status"] in {"cancelled", "finished"}
     assert client.post("/api/runs/nope/cancel").status_code == 404
+
+
+def test_ui_serves_the_page_its_files_and_the_suite_samples(tmp_path: Any) -> None:
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "assets" / "app.js").write_text("console.log(1)", encoding="utf-8")
+    page = "<!doctype html><title>DocStress</title>"
+    (tmp_path / "docstress.html").write_text(page, encoding="utf-8")
+    (tmp_path / "docstress-catalog.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "docstress-samples").mkdir()
+    (tmp_path / "docstress-samples" / "arden_hx200.json").write_text('{"x": 1}', encoding="utf-8")
+    (tmp_path.parent / "outside.json").write_text("{}", encoding="utf-8")
+    client = TestClient(create_app(tmp_path))
+    assert "DocStress" in client.get("/").text
+    assert client.get("/assets/app.js").status_code == 200
+    assert client.get("/docstress-catalog.json").status_code == 200
+    assert client.get("/docstress-samples/arden_hx200.json").json() == {"x": 1}
+    assert client.get("/docstress-samples/missing.json").status_code == 404
+    assert client.get("/docstress-samples/..%2F..%2Foutside.json").status_code == 404
+    assert client.get("/..%2Foutside.json").status_code == 404

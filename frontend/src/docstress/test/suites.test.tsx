@@ -2,6 +2,16 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+// Saved runs arrive only when a test releases them, after the sample has loaded.
+const storage = vi.hoisted(() => ({ release: null as null | ((runs: unknown[]) => void) }));
+vi.mock("../state/storage", async (original) => ({
+  ...(await original<typeof import("../state/storage")>()),
+  loadRuns: () =>
+    new Promise((resolve) => {
+      storage.release = resolve;
+    }),
+}));
+
 import { App } from "../App";
 import type { Info, SuiteInfo, SuiteSource } from "../backend";
 import { navigate } from "../state/router";
@@ -94,6 +104,15 @@ describe("several suites", () => {
     render(<App backend={null} samplesUrl="/samples/" catalogUrl="/catalog.json" />);
     await waitFor(() => expect(selects().suite.value).toBe("kestrel_sla"));
     await waitFor(() => expect(selects().run.value).toBe("sample-kestrel_sla"));
+  });
+
+  it("lists saved runs before the sample, even when they load after it", async () => {
+    await act(async () => navigate(["runs"]));
+    render(<App backend={null} samplesUrl="/samples/" catalogUrl="/catalog.json" />);
+    await waitFor(() => expect(selects().run.value).toBe("sample-arden_hx200"));
+    const saved = { id: "run-1", label: "Saved run", source: "browser", createdAt: "2026-12-01T10:00:00Z", durationMs: 1000, request: null, report: arden };
+    await act(async () => storage.release?.([saved]));
+    await waitFor(() => expect([...selects().run.options].map((o) => o.value)).toEqual(["run-1", "sample-arden_hx200"]));
   });
 
   it("keeps the suite after a reload", async () => {

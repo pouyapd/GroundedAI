@@ -1,14 +1,15 @@
-<h1 align="center">GroundedAI</h1>
+<h1 align="center">DocStress</h1>
 
 <p align="center">
-  <b>Ask your PDFs. Every statement in the answer comes with its exact quote, its page and the checks that ran on it, or GroundedAI refuses and says why.</b>
+  <b>Stress tests for document question answering systems. DocStress edits the documents in controlled ways, knows the right answer after every edit, and traces each failure to the stage where it starts.</b>
 </p>
 
 <p align="center">
-  <a href="https://pouyapd.github.io/GroundedAI/"><b>▶ Try the live demo</b></a> (in your browser, no account) ·
-  <a href="https://groundedai-api-jyza.onrender.com/docs">API docs</a> ·
-  <a href="docs/ARCHITECTURE.md">Architecture</a> ·
-  <a href="#evaluation">Evaluation</a>
+  <a href="https://pouyapd.github.io/GroundedAI/docstress/"><b>Try it in your browser</b></a> ·
+  <a href="docs/docstress/README.md">Method</a> ·
+  <a href="docs/docstress/BENCHMARK.md">Benchmark</a> ·
+  <a href="docs/docstress/SUITES.md">Test suites</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
 </p>
 
 <p align="center">
@@ -18,417 +19,202 @@
 </p>
 
 <p align="center">
-  <a href="https://pouyapd.github.io/GroundedAI/"><img src="docs/images/demo-hero.png" width="100%"
-     alt="The GroundedAI live demo: the answer 'A single adult ticket from Kessport to Mirrow costs 14 euros' with source label S1, a green 'All statements matched retrieved text' badge, and the claim check showing the exact sentence from page 2 of the Harbourline Ferries Passenger Guide"></a>
-  <br><sub>The live demo answering "How much does a single adult ticket to Mirrow cost?" about a sample PDF (15 December 2026).</sub>
+  <img src="docs/docstress/screenshots/overview.png" width="100%"
+       alt="The DocStress overview: pass rate, robustness, failure rate and flips with 95% intervals for one target, success per pipeline stage, recent runs and failures per edit family">
 </p>
 
-**The problem.** A RAG chatbot can give a fluent answer and cite a page that does not say it.
-In long regulatory, technical or policy documents that is hard to notice. GroundedAI treats each
-citation as a claim to check, not as decoration.
+## What it does
 
-**What it does differently**
+A RAG pipeline can answer correctly on the documents it was tuned on and then fail after a small
+change: a page break inside a sentence, a figure moved into a table, an old edition left next to
+the new one, a question asked in other words. These failures are easy to miss, because nobody
+knows the right answer for every document version.
 
-- **Evidence for each statement:** the exact sentence, the document and the page, not a list of sources at the end.
-- **Checks after generation:** invented citation labels are flagged, and every statement is matched against the text that was really retrieved.
-- **Refusals with a reason** when the documents do not contain the answer.
-- **Disagreements shown:** when two sources give different values, both appear side by side.
-- **Measured, including the failures:** results come with pre-registered thresholds, and the two that the unreleased development branch missed are [reported](#evaluation).
+DocStress produces that knowledge itself. It writes a set of documents as data, renders them to
+PDF, and applies controlled edits. Because it placed every fact itself, it knows after each edit
+which value is correct, which value is outdated, on which page the value is, and which sentence
+states it. It then asks the system under test and checks four stages:
 
-**Built with** Python, FastAPI, SQLAlchemy, PostgreSQL + pgvector or SQLite FTS5, hybrid retrieval
-(BM25 + vectors, reciprocal rank fusion), LangChain, React 19 + TypeScript, Docker and GitHub
-Actions. The live demo runs the same Python backend in the browser (Pyodide), with optional
-in-browser models (WebLLM, ONNX Runtime Web).
+| Stage | Question DocStress answers |
+|---|---|
+| extraction | Did the system get the fact's text out of the PDF? |
+| retrieval | Did the passages it used contain the fact's statement? |
+| answer | Did it state the expected value, and not an outdated one? |
+| citation | Did it cite the page that shows the value? |
 
-GroundedAI helps a person find and inspect evidence. It does not replace professional judgement.
-
-## What is available where
-
-| | [Live demo](https://pouyapd.github.io/GroundedAI/) | [Deployed API](https://groundedai-api-jyza.onrender.com/docs) | [Development branch](https://github.com/pouyapd/GroundedAI/tree/upgrade/evidence-quality-2026-12) |
-|---|:---:|:---:|:---:|
-| PDF upload, hybrid search, quotes with pages | ✓ | ✓ (API key) | ✓ |
-| Citation check, claim check, refusals, disagreement notes | ✓ | ✓ | ✓ |
-| Answers from a language model | optional, on your GPU | no | optional, local model |
-| Meaning check with an NLI model | optional | no | browser demo only |
-| Search by meaning and reranking (local ONNX models) | no | no | ✓ needs validation |
-| OCR for scanned pages | no | no | ✓ needs validation |
-| Comparison of two document editions | no | no | ✓ needs validation |
-| API keys per tenant, protection against cross-site requests | no | no | ✓ |
-
-The live demo and the API run the application code on `main`. The development branch is **not merged and not
-deployed**: in its one held-out test it missed two of eleven pre-registered release thresholds
-(see [Evaluation](#evaluation)). Below, **(development branch)** marks everything that exists only
-there.
-
-## Screenshots
-
-<p align="center">
-  <img src="docs/images/demo-checks-meaning.png" width="860"
-       alt="The live demo answering a question about a sample ferry guide: the answer with its source label, the statement's quote and page, the meaning check (NLI) result, and the table of checks that ran">
-</p>
-<p align="center"><sub><b>Live demo.</b> All checks opened, with the optional meaning check switched on. "Answer correctness: not assessed" is deliberate: a matching quote is not proof.</sub></p>
-
-<p align="center">
-  <img src="docs/images/dev-preview-answer.png" width="860"
-       alt="Development branch, full quality: a question about software classification answered across two editions of the MDCG 2019-11 guidance with two quoted sentences, each with its document, page 14 and an Open this page link, plus a note to check the answer because a question word does not appear in the passages">
-</p>
-<p align="center"><sub><b>Development preview, not in the live demo.</b> Full quality on two editions of public EU guidance (MDCG 2019-11); captured from the local application on 2026-12-14.</sub></p>
-
-<p align="center">
-  <img src="docs/images/dev-preview-compare.png" width="860"
-       alt="Development branch: the Compare page for MDCG 2019-11 (2019) and Rev.1 (2025) with counts of changed, added, removed and unchanged sentences, export buttons, and one change where 'shall also apply' became 'also applies', marked as a change of obligation wording, with page 4 and page 5">
-</p>
-<p align="center"><sub><b>Development preview, not in the live demo.</b> The Compare page: the summary and one listed change (two crops of the same page, joined at the dashed line).</sub></p>
+A failure is attributed to the first stage that failed. Stages a system does not expose are
+reported as unobservable, never guessed. No language model judges the answers; every check is
+deterministic, and every failure is saved as a case file that replays byte for byte.
 
 ## How it works
 
-**Indexing**
-
-```mermaid
-flowchart LR
-  U["Upload"] --> V["Validate"] --> X["Extract text<br/>per page, OCR*"] --> C["Chunk with<br/>page breaks"] --> I["Index<br/>BM25 + vectors"]
+```
+suite (JSON) ──► controlled edit ──► deterministic PDF rendering ──► system under test
+                                                                          │
+report + case files ◄── statistics ◄── four stage checks against the known answer
 ```
 
-**Answering**
+Six edit families: a changed value, a restated unit, a page break or added text before the fact,
+a sentence turned into a table row (or the reverse), an outdated edition next to the current one,
+and paraphrased questions. Pass and flip rates come with 95% Wilson intervals, and two systems are
+compared on the same tests with an exact McNemar test. Details: [Method](docs/docstress/README.md).
 
-```mermaid
-flowchart LR
-  Q["Question"] --> R["Hybrid retrieval<br/>rerank*"] --> P["Disagreement and<br/>injection flags"] --> G["Quote sentences<br/>or local LLM"] --> K["Check citations,<br/>claims, relevance"] --> A["Answer: quotes,<br/>pages, checks"]
+**Why this approach.** Hand-labelled test sets cover one version of the documents. Controlled edits
+test the same facts under many versions, so a drop in the pass rate points to one kind of change,
+and the stage attribution points to the part of the pipeline to fix. Planted-bug targets check
+that DocStress itself finds what it should: each planted bug is found at its own stage in every
+test where it can show, with no false alarms.
+
+## Try it in your browser
+
+**[pouyapd.github.io/GroundedAI/docstress](https://pouyapd.github.io/GroundedAI/docstress/)**: no
+account, no server. The page opens with a precomputed sample run for each suite, labelled
+"Sample run · precomputed". Runs you start run the same Python engine in the page, with Pyodide
+(WebAssembly).
+
+* The first run downloads the Python runtime: about 14.5 MB from the jsDelivr CDN (Pyodide 314.0.7)
+  and 3.6 MB of Python packages from the site. The browser caches them. On a desktop in testing,
+  the first quick run took about 40 seconds, later runs about 10.
+* No document, report or URL leaves the page. Runs are saved in the browser's own storage
+  (IndexedDB), and report files you open stay in the page.
+* Testing your own system over HTTP needs the local app: Python in the browser cannot open network
+  connections.
+
+## Run it locally
+
+Requires Python 3.12 or 3.13. The `docstress` command is installed by the `backend` package, which
+also contains GroundedAI, the first system DocStress was tested on.
+
+```bash
+git clone https://github.com/pouyapd/GroundedAI.git
+cd GroundedAI
+python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -e backend
+
+docstress suites                                        # the six built-in suites
+docstress run --target reference --target naive --target grounded --out runs/demo
+docstress replay runs/demo/cases/<case>.json            # same PDFs, same diagnosis?
+docstress shrink runs/demo/cases/<case>.json --out smaller.json
+docstress validate                                      # planted-bug validation
 ```
 
-<sub>* full quality, development branch</sub>
+`run` prints pass and flip rates per edit family and writes `report.json` and one case file per
+failure. All options: `docstress run --help`.
 
-1. **Upload.** Type, size, file header and page count are checked; damaged files are refused
-   with a reason.
-2. **Extract.** Each page's text is kept separately so that page numbers never move. Running
-   headers, page numbers and hyphenation at line ends are cleaned. Pages without a text layer are
-   read by OCR (development branch) or listed as not searched.
-3. **Chunk.** Passages of about 800 characters record the page breaks inside them, so a quote
-   can be traced to its page. In full quality a passage that cuts a list or a numbered procedure
-   is completed.
-4. **Retrieve.** BM25 and vector search are fused with Reciprocal Rank Fusion. In full quality
-   50 candidates are reranked by a cross-encoder.
-5. **Before answering.** Passages from two documents or two editions that state different values
-   for the same thing are paired. Instruction-like text inside a document is flagged and treated
-   as data.
-6. **Answer.** The default generator selects and quotes sentences from the passages; it is
-   deterministic and not a language model. A local model through Ollama or transformers, or
-   Qwen2.5-1.5B in the browser, can be used instead.
-7. **Check.** Citation labels are checked against the passages supplied; every statement is
-   matched to the retrieved text and gets a status, its exact quote and page; the answer is
-   refused when the passages do not address the question.
+**The app.** The same engine with a web interface (Node.js 24 to build it):
+
+```bash
+cd frontend && npm ci && npm run build:docstress && cd ..
+python scripts/build_docstress_sample.py               # optional: sample runs for each suite
+docstress ui                                            # http://127.0.0.1:8770
+```
+
+**Test your own system.** Wrap it in four JSON endpoints (`POST /reset`, `POST /documents`,
+`POST /ask`, optionally `GET /extracted`) on a test instance, then
+`docstress run --target http --url http://127.0.0.1:8765`. The protocol and a working example
+(`docstress serve --target naive`) are in the [Method](docs/docstress/README.md#http-protocol).
+DocStress clears the collection before every variant, so never point it at a production service.
+
+## What the benchmark shows
+
+Six fictional suites (57 facts, 676 tests per system), two small deterministic systems: an
+independent baseline (BM25, best sentence) and GroundedAI (hybrid retrieval, extractive answers,
+no language model). Full results: [BENCHMARK.md](docs/docstress/BENCHMARK.md).
+
+| | baseline | GroundedAI |
+|---|---|---|
+| tests passed | 376 / 676 (55.6%) | 393 / 676 (58.1%) |
+| flips: passed before the edit, failed after | 136 / 439 (31.0%) | 129 / 458 (28.2%) |
+| outdated edition present: passed | 24 / 57 | 1 / 57 |
+| where failures start | retrieval 86, answer 185, citation 29 | retrieval 11, answer 271, citation 1 |
+
+* The controls behave as designed on every suite: the reference control passes 676 of 676, and
+  every planted bug is found at its stage with no misses and no false alarms.
+* The benchmark does **not** show that one system is more accurate: paired over the same tests,
+  p = 0.33, and the fact-level bootstrap interval for the difference (-8.8 to +12.8 points)
+  contains zero.
+* It does show specific weaknesses. GroundedAI states both figures, with a warning, when an
+  outdated edition is present, and refuses many paraphrased questions. The baseline loses values
+  at page breaks and often answers with a heading.
+
+## What is not supported
+
+* **Synthetic documents only, by one author.** Clean, single-column, text-based PDFs in English.
+  No scans, multi-column layouts, images or complex tables. Results show how a system reacts to
+  controlled changes; they do not estimate accuracy on real document collections.
+* **One kind of question.** Every question asks for one figure with a unit. Names, dates,
+  procedures, yes/no and multi-fact questions are not checked.
+* **Small suites.** 57 facts; tests of one fact are correlated, so intervals are wide.
+* **No language-model systems tested yet.** The built-in systems are deterministic. An LLM-based
+  pipeline can be tested through the HTTP target; none is included.
+* **Stale indexes are not tested.** Each variant is indexed from scratch; outdated information is
+  tested with an old edition placed next to the current one.
+* **Planted bugs validate DocStress's checks**, not how many unknown bugs it finds.
+
+More: [Limits](docs/docstress/README.md#limits) and [SUITES.md](docs/docstress/SUITES.md#what-the-suites-do-not-cover).
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Failure detail: expected and actual answer, the stage where the failure starts, the source passage before and after the edit, replay and shrink](docs/docstress/screenshots/failure-detail.png) | ![Analytics: heatmap of edit family by stage, failures per stage, pass rate per edit family with intervals](docs/docstress/screenshots/analytics.png) |
+| ![Failure Explorer with filters and the list of failures](docs/docstress/screenshots/failures.png) | ![A run in progress in the browser](docs/docstress/screenshots/execution.png) |
+| ![Reports page in the light theme](docs/docstress/screenshots/reports.png) | ![The six test suites](docs/docstress/screenshots/suites.png) |
+
+<img src="docs/docstress/screenshots/mobile-overview.png" alt="The overview on a phone" width="240">
 
 ## Architecture
 
-```mermaid
-flowchart LR
-  UI["React 19 + TypeScript UI"] --> API["FastAPI /api/v1"]
-  CLI["CLI"] --> SVC
-  API --> SVC["Services: ingestion · QA · comparison* · evaluation · status"]
-  SVC --> RET["Retrieval: BM25 + vectors → RRF → cross-encoder rerank*"]
-  RET --> DB[("SQLite FTS5 + vectors  or  PostgreSQL + pgvector")]
-  SVC --> PRE["Before generation: disagreement check · injection flags"]
-  SVC --> GEN["Generators: extractive (default) · Ollama · transformers"]
-  SVC --> CHK["After generation: citation check · claim check · relevance and refusal"]
-  SVC --> ONNX["ONNX Runtime*: bge-small embeddings · MiniLM cross-encoder · RapidOCR"]
+```
+backend/docstress/      the engine (Python): suites, edits, PDF rendering, targets, oracle,
+                        statistics, reports, cases, replay, shrink, CLI, local web API
+backend/docstress/suites/   the six built-in suites (JSON)
+backend/groundedai/     GroundedAI, the frozen legacy system used as a reference target
+frontend/src/docstress/ the interface (React, TypeScript): the same views for the local app,
+                        the in-browser demo and opened report files
+scripts/                benchmark, sample runs, browser runtime, end-to-end checks
 ```
 
-<sub>* development branch</sub>
-
-* **One codebase, three ways to run it.** A local server (`groundedai serve`), a Docker image
-  with PostgreSQL + pgvector, and the browser demo, where the same Python package runs in a Web
-  Worker through Pyodide (WebAssembly) and the UI talks to it instead of a server.
-* **Persistence.** SQLAlchemy with Alembic migrations (five on the development branch); SQLite
-  FTS5 with an in-process vector search, or PostgreSQL with pgvector (HNSW, filtered scans).
-* **Generators behind one interface.** A missing model returns `503 model_unavailable`, never a
-  silent fallback to another generator.
-
-Design decisions: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-
-## Retrieval and answer verification
-
-Two qualities share the same pipeline and the same guarantees about quotes:
-
-| Stage | Light (public version and development branch) | Full quality (development branch) |
-|---|---|---|
-| PDF text | pypdf, text clean-up v2 | PDFium (reading order, type sizes to tell footnote markers from figures); OCR with RapidOCR (PP-OCRv5) for pages without text |
-| Passages | fixed size, ending at line breaks | end at sentences; a passage that cuts a list or numbered procedure is completed, also across page footnotes |
-| Search | BM25 + hashing vectors (word overlap) | BM25 + bge-small-en-v1.5 vectors; 50 candidates reranked by a cross-encoder (ms-marco-MiniLM-L-6-v2); each part of a multi-part question searched separately |
-| Answer selection | sentences with most shared words; lexical relevance check | every sentence of the passages scored against the question by the cross-encoder; lists quoted with their heading |
-| Refusal | a content word of the question is in no passage | no sentence reaches the score threshold, or a code asked about is in no passage |
-| Models | none | three ONNX models, about 250 MB, downloaded once with `groundedai models download`, pinned to a revision and a SHA-256 hash; no PyTorch needed |
-
-After generation, the same checks run in both qualities:
-
-* **Citation check.** A label such as `S2` when only `S1` was supplied is flagged as invented.
-* **Claim check.** Each statement is compared with every retrieved passage, not only the cited
-  one. The default check (`claims-v1`) is lexical: words, figures with units, dates and limit
-  words such as "at least". An opt-in `claims-v2` judges each statement on the few sentences that
-  carry it.
-* **Meaning check (public browser demo only, optional).** An NLI model (DeBERTa-v3-xsmall, int8
-  ONNX, run with ONNX Runtime Web) labels each statement entailed, contradicted or not entailed.
-  It is a second opinion, not proof, and it is not part of the server API.
-* **Relevance and refusal.** The answer is refused, with the missing words or the reason, when
-  the passages do not address the question.
-
-## Claim-to-source traceability
-
-* **Exact quotes.** A quote is always the document's own text, stored with character offsets. On
-  every development, validation and test set so far, 100% of quotes were found word for word on
-  the page given.
-* **Pages.** Chunks store their page breaks, so each quote has the page on which it starts.
-  "Open this page" opens the stored PDF at that page (development branch; the public demo shows
-  the page number).
-* **Evidence record (development branch).** A reviewer can mark each quote as confirmed,
-  rejected or needing review, add notes, and export the record as Markdown or JSON. The last 20
-  answers stay in the browser tab and reopen with their evidence.
-* **Statuses, not a score.** Each statement is shown as matched in the cited passage, matched in
-  another passage, partly matched or not matched, so the reader sees which part failed.
-
-## Document edition comparison (development branch)
-
-The **Compare** page and `POST /api/v1/documents/compare` align the sentences of two editions of
-a document and list changed, added and removed sentences with their page in each edition.
-
-* Each change names what to check: changed figures, units, signs, decimal points, limits,
-  intervals, conditions, obligation words (shall, should, may), negations, classes and
-  references.
-* Running headers, page numbers, contents pages and footnote markers are left out; cover labels,
-  footnote renumbering, abbreviations and section-number-only changes are listed apart.
-* Export as CSV or Markdown.
-* It compares sentences, not meaning, and does not judge whether a change matters.
-
-On the development pair (MDCG 2019-11, 2019 and Rev.1 2025) it found all 35 changes that the
-revision lists in its own history, on the right page. On the held-out pair it found all 4 listed
-changes, but 10 of its 37 reported changes were layout noise (threshold not met; see below).
+* The PDF writer is part of DocStress, so the same variant always gives byte-identical files.
+  The baseline target reads PDFs with pypdf.
+* The local app (`docstress ui`) is a FastAPI server that runs the engine and serves the interface.
+* The browser demo runs the same Python package in a Web Worker with Pyodide. Its wheels are
+  pinned with SHA-256 hashes in `frontend/browser-runtime.lock.json`.
 
 ## Security and privacy
 
-* **Local by default.** The server binds to `127.0.0.1`; models are never downloaded
-  implicitly. The browser demo keeps documents in the browser tab. Usage reporting of ONNX
-  Runtime and tracing in libraries are switched off (development branch).
-* **API keys.** The public version has one API key for the deployed service. The development
-  branch adds per-tenant member keys with document isolation in every route and in both search
-  back-ends, operator-only endpoints, and rate limits for failed keys.
-* **Browser attacks (development branch).** Without a key, cross-site writes from another web
-  page and DNS-rebinding requests with an unknown `Host` are refused. Database URLs in logs hide
-  passwords.
-* **Uploads.** Checked by content, size, page count and parse time; hostile PDFs (programs named
-  `.pdf`, deeply nested objects, cut files) are refused.
-* **Attack script (development branch).** `scripts/attack_check.py` starts its own servers and
-  carries out 32 attacks over HTTP (cross-tenant access through every route, operator functions
-  with a member key, cross-site requests, DNS rebinding, hostile uploads, SQL and search syntax,
-  key guessing, path traversal, races). 32 of 32 were stopped on the development laptop.
-* **Prompt injection is reduced, not prevented.** Instruction-like passages are flagged and never
-  count as evidence.
-* **Not there yet:** user accounts, per-document permissions, an audit log of reads, encryption
-  at rest and an external security review. Do not use a shared deployment for confidential
-  documents.
+* No telemetry, no accounts, no API keys. DocStress has no field for secrets, and HTTP target URLs
+  with a user name or password are refused before any request.
+* The browser demo sends nothing to a server: its only requests are its own files and the
+  Pyodide runtime from cdn.jsdelivr.net. The end-to-end check records every request to verify
+  this.
+* An HTTP target URL is kept for the browser session only. Reports and case files record it as
+  the target's configuration (so a case can be replayed); check a report before you share it.
+* Policy and reporting: [SECURITY.md](docs/SECURITY.md).
 
-Details: [docs/SECURITY.md](docs/SECURITY.md), [docs/PRIVACY.md](docs/PRIVACY.md).
-
-## Technology
-
-| Area | Used in this repository |
-|---|---|
-| Backend | Python 3.12 / 3.13, FastAPI, Pydantic, SQLAlchemy, Alembic, Uvicorn |
-| Retrieval | SQLite FTS5 (BM25), PostgreSQL + pgvector, Reciprocal Rank Fusion, LangChain (prompts, text splitting, model interfaces) |
-| Models | ONNX Runtime with bge-small-en-v1.5 and ms-marco-MiniLM-L-6-v2, RapidOCR (development branch); Ollama and transformers for optional local LLMs; sentence-transformers (optional) |
-| PDF | pypdfium2 (PDFium), pypdf |
-| Frontend | React 19, TypeScript, Vite |
-| In the browser | Pyodide (Python in WebAssembly), WebLLM with WebGPU (Qwen2.5-1.5B-Instruct), ONNX Runtime Web (NLI) |
-| Testing and delivery | pytest, Vitest, Playwright, ruff, mypy, pip-audit, npm audit, Docker, Docker Compose, GitHub Actions, GitHub Pages, Render + Neon (free tiers) |
-
-## Running it locally
-
-Requirements: Python 3.12 or 3.13, Node.js 22 or later, about 1 GB of disk without models.
+## Development
 
 ```bash
-git clone https://github.com/pouyapd/GroundedAI.git && cd GroundedAI
-git checkout upgrade/evidence-quality-2026-12   # optional: the development branch
-python -m venv .venv
-source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\Activate.ps1
-pip install --no-deps -r backend/requirements/dev.txt
-pip install --no-deps -e backend
-cp .env.example .env               # optional: every setting has a safe default
-groundedai serve                   # API on http://127.0.0.1:8000, OpenAPI docs at /docs
+pip install --no-deps -r backend/requirements/dev.txt && pip install --no-deps -e backend
+cd backend && pytest && ruff check groundedai docstress tests && mypy && cd ..
+cd frontend && npm ci && npm test && npm run lint && npm run typecheck && cd ..
+python scripts/docstress_benchmark.py --check docs/docstress/benchmark.json
+python scripts/e2e_docstress.py          # after the browser build; needs playwright
 ```
 
-In a second terminal: `cd frontend && npm ci && npm run dev`, then open http://localhost:5173.
-The SQLite database in `./data` is created and migrated at start-up.
+CI runs all of these on every pull request, including both end-to-end modes (in-browser runtime
+and local app) and the benchmark reproduction check. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Full quality (development branch).** Download the three local models once (about 250 MB) and
-restart the server; nothing is downloaded after that.
+## License and dependencies
 
-```bash
-groundedai models download
-groundedai models status           # ends with "quality in use: full (GROUNDEDAI_QUALITY=auto)"
-```
+MIT, see [LICENSE](LICENSE). Third-party components and their licences:
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Changes: [CHANGELOG.md](CHANGELOG.md).
 
-**Try it.** On **Documents**, upload `examples/harbourline-ferry-guide.pdf` and
-`examples/orchard-library-rules.pdf`, then ask "How much does a single adult ticket to Mirrow
-cost?" (14 euros, quoted from page 2).
+## Relation to GroundedAI
 
-**A local language model (optional).** `ollama pull qwen2.5:1.5b`, then set
-`GROUNDEDAI_GENERATION_PROVIDER=ollama`. If Ollama or the model is missing, questions return
-`503 model_unavailable` with the fix.
-
-**Docker Compose** with PostgreSQL + pgvector: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
-All settings use the `GROUNDEDAI_` prefix and are listed in [`.env.example`](.env.example).
-Common problems: [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
-
-## Live demo and deployed API (public version)
-
-* **[Browser demo](https://pouyapd.github.io/GroundedAI/).** The application's Python code runs
-  in your browser tab (Pyodide); no account and no server. Two synthetic sample PDFs are loaded,
-  and you can upload your own. It runs in light mode with the hashing embedder. Optional:
-  Qwen2.5-1.5B-Instruct on your GPU through WebLLM (about 880 MB, downloaded once) and the NLI
-  meaning check (about 111 MB). The first load takes about 15 to 60 s. Details:
-  [docs/ONLINE_DEMO.md](docs/ONLINE_DEMO.md).
-* **[Deployed API](https://groundedai-api-jyza.onrender.com/docs).** The Docker image on Render's
-  free tier with a free Neon PostgreSQL + pgvector database. Document and question endpoints
-  need an `X-API-Key` (available on request); `/docs`, `/health` and `/ready` are public. It runs
-  the extractive generator in light mode; it sleeps after 15 minutes without traffic, and the
-  first request then takes about a minute.
-
-Neither runs the development branch.
-
-## Evaluation
-
-GroundedAI is evaluated per behaviour (retrieval, correctness, precision, refusals, quote
-fidelity, edition changes), never as one score, because the fixes differ for each.
-
-**Method.**
-
-* Questions, key facts and expected behaviour are written before a run. Development and test
-  splits are separate; test sets are run once with settings frozen beforehand and the thresholds
-  pre-registered (`evaluation/PREREGISTRATION_V2.md`).
-* Reports record the commit, settings and hardware; regression gates
-  (`scripts/eval_gate.py`, 61 limits in light mode and 81 in full quality on the development
-  sets) stop changes that lower quality.
-* "Correct" means the answer contains every key fact. "Precision" is the share of shown answers
-  that are correct.
-
-**Held-out test, development branch, full quality** (2026-12-13; public MDCG and MHRA guidance
-not used in development; 60 questions written without access to GroundedAI; run once):
-
-| Pre-registered requirement | Threshold | Result |
-|---|---|---|
-| Quotes verbatim / on the page given | 1.0 / ≥ 0.98 | 1.0 / 1.0 (129 quotes) |
-| Answerable questions correct | ≥ 0.60 | 0.60 (26 of 43) |
-| False refusals | ≤ 0.25 | 0.05 (2 of 43) |
-| Unanswerable questions refused | ≥ 0.80 | 0.80 (8 of 10) |
-| Evidence among the top 5 passages | ≥ 0.80 | 0.82 |
-| Changes the revision lists itself, found on the right page | all | 4 of 4 |
-| **Shown answers that are correct (precision)** | ≥ 0.75 | **0.60 (26 of 43): not met** |
-| **Reported edition changes that are not layout noise** | ≥ 0.75 | **0.73 (27 of 37): not met** |
-
-**The release candidate failed two of its eleven pre-registered thresholds**, so the development
-branch is not released. Full table with intervals:
-[docs/EVIDENCE_QUALITY_2026-12.md](docs/EVIDENCE_QUALITY_2026-12.md). On 2026-12-14 the raw
-questions of this test set (and of the earlier MDR test set) were published with this branch by
-mistake for about 30 minutes, then removed from its history; both sets are retired and will not
-be used to validate any later version ([docs/HISTORY_REWRITE_2026-12.md](docs/HISTORY_REWRITE_2026-12.md)).
-
-**After the held-out run** (development data only; the test set was not used again): lists that
-continue across pages, long numbered procedures and edition-comparison noise were worked on.
-On a development challenge set of 18 list, procedure and wording questions, written by the
-author during this work, precision rose from 0.60 to 0.87 (13 of 15 shown answers); the other
-development sets kept or improved their results. The edition comparison reported no layout
-noise on the labelled development pair (108 of 108) and 0.96 on a second, unlabelled pair.
-These are development results, not independent validation and not a measure of accuracy on new
-documents. A new held-out test written by someone without access to the code is pre-registered
-in [`evaluation/PREREGISTRATION_V3.md`](evaluation/PREREGISTRATION_V3.md) and has not been run.
-
-**Earlier rounds (public version).** Real NIST publications (53 hand-written test questions, 108
-test claims): extractive answers 0.725 correct with the current defaults, qwen2.5:1.5b 0.775;
-the browser NLI check reached macro-F1 0.716 on the test claims against 0.388 for the lexical
-check. A LoRA fine-tune of Qwen2.5-1.5B on a free Colab T4 improved the citation format but
-lowered correctness on real documents (34 to 23 of 40), so it is not used. Details:
-[docs/RESEARCH_EVALUATION.md](docs/RESEARCH_EVALUATION.md),
-[docs/RELIABILITY_V3.md](docs/RELIABILITY_V3.md), [docs/FINETUNING.md](docs/FINETUNING.md),
-[docs/EVALUATION.md](docs/EVALUATION.md).
-
-## Known limitations
-
-* **A verbatim quote is not a correct answer.** In full quality about 4 in 10 shown answers on
-  the held-out test were wrong: a related sentence or only part of a list was quoted. Read the
-  quote and its page.
-* **Answers are copied sentences.** The default generator does not combine facts, convert units
-  or reason over tables.
-* **Wording unlike the document** is still a weak spot; the small cross-encoder matches words
-  more than meaning.
-* **Light mode** (the public demo and API) refuses many answerable questions worded differently
-  from the document.
-* **The server's claim check is lexical.** The NLI meaning check exists only in the browser
-  demo.
-* **The edition comparison lists sentences, not meaning**, and reports some re-cut sentences as
-  changes.
-* **OCR is checked, not perfect.** On scanned copies of two documents 16 of 29 questions were
-  answered correctly, against 22 of 29 on the originals.
-* **Small datasets, one author.** Most questions were written by the project author; no second
-  annotator and no customer or regulatory professional has assessed GroundedAI.
-* **Tenants, not users.** No user accounts, per-document permissions, read audit log or
-  encryption at rest.
-* **Answer time in full quality** is a few seconds per question on a laptop CPU (median 2.6 s
-  through the API in one measurement on mains power).
-
-Every limitation with its measurement: [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md).
-
-## Next priorities
-
-1. **A new held-out test** written by someone without access to GroundedAI, as pre-registered in
-   [`evaluation/PREREGISTRATION_V3.md`](evaluation/PREREGISTRATION_V3.md), run once.
-2. **Answer precision:** refuse or ask back when the best sentence answers only part of the
-   question, and handle questions worded unlike the document.
-3. **Merging and deploying the development branch** only if the new test passes; the free
-   cloud instance would stay in light mode.
-4. **The meaning check on the server**, with its own evaluation.
-5. **User accounts, permissions and an audit log** before any shared use with confidential
-   documents.
-
-## Testing
-
-```bash
-cd backend && ruff check groundedai tests && ruff format --check groundedai tests && mypy && pytest
-cd frontend && npm run lint && npm run typecheck && npm test && npm run build
-python scripts/eval_gate.py        # answer quality on the development sets against recorded limits
-python scripts/attack_check.py     # 32 attacks over HTTP (development branch)
-```
-
-The default suite is offline: SQLite, deterministic providers and a fake Ollama server; no
-model, key or network is needed.
-
-* **Development branch** (2026-12-14, development laptop, not yet run in CI): backend 924
-  passed and 12 skipped (the PostgreSQL tests, run separately); front end 142; ruff and mypy
-  clean; attack script 32 of 32; regression gates 61 of 61 (light) and 81 of 81 (full).
-* **Public version** (`main`, CI run
-  [43980548263](https://github.com/pouyapd/GroundedAI/actions/runs/43980548263)): all 8 jobs
-  passed; backend 596 passed on Python 3.12 and 3.13, 8 PostgreSQL + pgvector tests, 103
-  front-end tests, the online demo in a browser.
-
-Details: [docs/TESTING.md](docs/TESTING.md).
-
-## Repository layout
-
-```
-backend/groundedai/   api · core · ingestion · retrieval · generation · comparison · models
-                      services · evaluation · persistence (models, migrations, search) · security
-backend/tests/        unit · integration · api · e2e
-frontend/             React 19 + TypeScript UI
-evaluation/           datasets · gates · configs · reports · pre-registrations
-examples/             two small sample PDFs with known content
-scripts/              evaluation, browser checks, attack check, model download
-experiments/          research code (fine-tuning, claim verifier, ONNX); not used by the app
-docs/                 architecture, API, evaluation, security, privacy, deployment, testing
-```
-
-More: [CHANGELOG.md](CHANGELOG.md) · [docs/RELEASE_READINESS.md](docs/RELEASE_READINESS.md) ·
-[docs/API.md](docs/API.md) · [docs/MODELS.md](docs/MODELS.md)
-
-## Contributing and licence
-
-Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Please report security
-problems privately ([docs/SECURITY.md](docs/SECURITY.md)). MIT licence ([LICENSE](LICENSE));
-third-party packages and models keep their own licences
-([THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
+This repository started as GroundedAI, a question answering system over PDFs with checked
+citations. GroundedAI is frozen and serves as the first reference target of DocStress; its README
+is now [docs/GROUNDEDAI.md](docs/GROUNDEDAI.md), and its live demo stays at
+[pouyapd.github.io/GroundedAI](https://pouyapd.github.io/GroundedAI/). Its final state is
+preserved in the tags `groundedai-final` and `groundedai-dev-final` and the branch
+`legacy/groundedai`.

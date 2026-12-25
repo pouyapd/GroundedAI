@@ -172,7 +172,7 @@ export function FailuresPage({ params }: { params: URLSearchParams }) {
         <label className="ds-select">
           <span>Run</span>
           <select value={run.id} onChange={(event) => setParam("run", event.target.value)}>
-            {ws.runs.map((r) => (
+            {ws.runs.filter((r) => r.report.suite.id === run.report.suite.id).map((r) => (
               <option key={r.id} value={r.id}>
                 {runOptionLabel(r)}
               </option>

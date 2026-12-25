@@ -12,6 +12,8 @@ export default tseslint.config(
     plugins: { "react-hooks": reactHooks },
     rules: {
       ...reactHooks.configs.recommended.rules,
+      // A misspelt or missing local named like one of these silently reads the window property.
+      "no-restricted-globals": ["error", "name", "status", "event", "length", "parent", "top", "origin", "close", "open", "find", "print", "history", "location"],
     },
   },
 );

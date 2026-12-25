@@ -2,7 +2,7 @@ import { ArrowLeft, FileText, Layers, Play } from "lucide-react";
 import { Fragment } from "react";
 
 import type { SuiteInfo, SuiteSource } from "../backend";
-import { familyName, targetLabel } from "../labels";
+import { familyName } from "../labels";
 import { EDIT_FAMILIES } from "../metrics";
 import { href, navigate } from "../state/router";
 import { useWorkspace } from "../state/workspace";
@@ -52,7 +52,6 @@ function SuiteCard({ suite }: { suite: SuiteInfo }) {
   const last = lastRun(ws.runs, suite.id);
   const variants = Object.values(suite.variants).reduce((a, b) => a + b, 0);
   const tests = plannedTests(suite, { suite: suite.id, targets: ["x"] });
-  const targets = (ws.catalog?.targets ?? []).filter((t) => t.runs_in.includes(ws.mode === "viewer" ? "cli" : ws.mode));
   return (
     <Card as="article" title={suite.title} subtitle={suite.id} actions={<SyntheticBadge />}>
       <p className="ds-muted">{suite.description}</p>
@@ -83,10 +82,6 @@ function SuiteCard({ suite }: { suite: SuiteInfo }) {
             </Badge>
           ))}
         </span>
-      </div>
-      <div className="ds-kv">
-        <span>Runs on</span>
-        <span>{targets.map((t) => targetLabel(t.name)).join(", ")}</span>
       </div>
       <div className="ds-kv">
         <span>Dataset</span>

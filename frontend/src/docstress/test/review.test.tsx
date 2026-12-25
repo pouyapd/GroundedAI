@@ -4,8 +4,6 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
 import { App } from "../App";
-import Landscape3D from "../charts/Landscape3D";
-import { familyStageMatrix } from "../metrics";
 import { navigate } from "../state/router";
 import { reportFingerprint, sameReport } from "../state/reportIdentity";
 import type { RunEntry } from "../state/workspace";
@@ -104,44 +102,6 @@ describe("run selection on narrow screens", () => {
   });
 });
 
-describe("3D landscape layout", () => {
-  function numbers(points: string): number[][] {
-    return points
-      .trim()
-      .split(/\s+/)
-      .map((p) => p.split(",").map(Number));
-  }
-
-  it("keeps labels inside the drawing and the height axis left of every bar", async () => {
-    const cells = familyStageMatrix(report, ["naive", "reference"]);
-    const { container } = render(<Landscape3D cells={cells} measure="count" caption="Failures by family and stage" />);
-    const svg = container.querySelector("svg.ds-landscape-svg") as SVGSVGElement;
-    const width = Number(svg.getAttribute("width"));
-    const height = Number(svg.getAttribute("height"));
-
-    // Every label's estimated box (11px text) lies inside the drawing.
-    for (const text of svg.querySelectorAll("text")) {
-      const x = Number(text.getAttribute("x"));
-      const y = Number(text.getAttribute("y"));
-      const w = (text.textContent ?? "").length * 6.4;
-      const anchor = text.getAttribute("text-anchor");
-      const left = anchor === "middle" ? x - w / 2 : anchor === "end" ? x - w : x;
-      expect(left).toBeGreaterThanOrEqual(-1);
-      expect(left + w).toBeLessThanOrEqual(width + 1);
-      expect(y - 10).toBeGreaterThanOrEqual(-1);
-      expect(y + 3).toBeLessThanOrEqual(height + 1);
-    }
-
-    // The "0" tick sits left of every bar, and the tick labels are drawn after the bars.
-    const ticks = [...svg.querySelectorAll("text.ds-tick:not(.ds-tick-strong)")];
-    const zero = ticks.find((t) => t.textContent === "0")!;
-    const barXs = [...svg.querySelectorAll(".ds-bar3d polygon")].flatMap((p) => numbers(p.getAttribute("points")!).map(([x]) => x!));
-    expect(Number(zero.getAttribute("x"))).toBeLessThan(Math.min(...barXs));
-    const lastBar = [...svg.querySelectorAll(".ds-bar3d")].at(-1)!;
-    expect(lastBar.compareDocumentPosition(zero) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  });
-});
-
 describe("the selected run and the address agree", () => {
   const second: RunEntry = { ...entry, id: "second", label: "Second run", report: { ...report, results: report.results.slice(2) } };
   const selected = () => (screen.getByRole("combobox", { name: "Run shown" }) as HTMLSelectElement).value;
@@ -208,14 +168,5 @@ describe("stages a target does not expose", () => {
     const table = (await screen.findByText("Comparative metrics")).closest("section")!;
     const row = within(table).getByRole("rowheader", { name: /Reference/ }).closest("tr")!;
     expect(within(row).getByText(/not exposed/)).toBeInTheDocument();
-  });
-});
-
-describe("3D height axis", () => {
-  it("never repeats a tick value", () => {
-    const cells = familyStageMatrix(report, ["naive"]).map((c, i) => ({ ...c, failures: i === 0 ? 1 : 0 }));
-    const { container } = render(<Landscape3D cells={cells} measure="count" caption="One failure" />);
-    const ticks = [...container.querySelectorAll("text.ds-tick:not(.ds-tick-strong)")].map((t) => t.textContent);
-    expect(ticks).toEqual(["0", "1"]);
   });
 });
