@@ -1,0 +1,44 @@
+{
+  "split": "dev",
+  "note": "Systems for development of the diagnostic evaluation. Run on the six built-in suites only.",
+  "systems": [
+    {"id": "clean", "kind": "clean", "components": []},
+    {"id": "clean-chunk-250", "kind": "clean", "base": {"chunk": 250, "overlap": 50}, "components": []},
+    {"id": "clean-chunk-1000", "kind": "clean", "base": {"chunk": 1000, "overlap": 150}, "components": []},
+    {"id": "clean-top8", "kind": "clean", "base": {"k": 8}, "components": []},
+    {"id": "clean-phrasing", "kind": "clean", "components": [{"family": "ok_phrasing", "params": {"template": "According to the documents, it is {value}."}}]},
+    {"id": "clean-markup", "kind": "clean", "components": [{"family": "ok_phrasing", "params": {"template": "**{value}**"}}]},
+    {"id": "clean-unit-form", "kind": "clean", "components": [{"family": "ok_unit_form", "params": {"form": "restated"}}]},
+    {"id": "clean-extra-citation", "kind": "clean", "components": [{"family": "ok_extra_citation", "params": {"add": "first_page_of_other_document"}}]},
+    {"id": "clean-whitespace", "kind": "clean", "components": [{"family": "ok_whitespace", "params": {"mode": "single_spaces"}}]},
+    {"id": "reference", "kind": "clean", "builtin": "reference"},
+    {"id": "reference-blind", "kind": "clean", "builtin": "reference-blind"},
+
+    {"id": "ext-table-rows", "kind": "defective", "components": [{"family": "ext_drop_lines", "params": {"rule": "table", "pages": "all"}}]},
+    {"id": "ext-page-start", "kind": "defective", "components": [{"family": "ext_drop_lines", "params": {"rule": "first_line", "pages": "from2"}}]},
+    {"id": "ext-digits-0", "kind": "defective", "components": [{"family": "ext_digit_swap", "params": {"swaps": [["0", "O"]]}}]},
+    {"id": "ext-last-page", "kind": "defective", "components": [{"family": "ext_drop_page", "params": {"page": "last"}}]},
+    {"id": "ret-page-first-part", "kind": "defective", "components": [{"family": "ret_page_part", "params": {"keep": "first"}}]},
+    {"id": "ret-wrong-document", "kind": "defective", "components": [{"family": "ret_wrong_document", "params": {"min_shared_words": 6}}]},
+    {"id": "ret-skip-top", "kind": "defective", "components": [{"family": "ret_skip_top", "params": {"skip": 1}}]},
+    {"id": "ret-filter-tables", "kind": "defective", "components": [{"family": "ret_filter", "params": {"drop_if": "table_line"}}]},
+    {"id": "ans-stale", "kind": "defective", "components": [{"family": "ans_stale", "params": {"pick": "first"}}]},
+    {"id": "ans-neighbour-first", "kind": "defective", "components": [{"family": "ans_neighbour_number", "params": {"pick": "first"}}]},
+    {"id": "ans-round-integer", "kind": "defective", "components": [{"family": "ans_rounding", "params": {"mode": "integer"}}]},
+    {"id": "ans-refuse-tables", "kind": "defective", "components": [{"family": "ans_refuse", "params": {"when": "table_row"}}]},
+    {"id": "ans-both-values", "kind": "defective", "components": [{"family": "ans_both_values", "params": {"order": "new_first"}}]},
+    {"id": "cit-first-page", "kind": "defective", "components": [{"family": "cit_fixed_page", "params": {"page": "first"}}]},
+    {"id": "cit-next-page", "kind": "defective", "components": [{"family": "cit_offset", "params": {"offset": 1}}]},
+    {"id": "cit-passage-start", "kind": "defective", "components": [{"family": "cit_passage_page", "params": {"which": "first"}}]},
+    {"id": "cit-other-document", "kind": "defective", "components": [{"family": "cit_other_document", "params": {"pick": "first"}}]},
+    {"id": "cit-none-tables", "kind": "defective", "components": [{"family": "cit_none", "params": {"when": "table_row"}}]},
+
+    {"id": "combo-digits-citation", "kind": "defective", "components": [{"family": "ext_digit_swap", "params": {"swaps": [["0", "O"]]}}, {"family": "cit_fixed_page", "params": {"page": "first"}}]},
+    {"id": "combo-skip-rounding", "kind": "defective", "components": [{"family": "ret_skip_top", "params": {"skip": 1}}, {"family": "ans_rounding", "params": {"mode": "integer"}}]},
+    {"id": "combo-neighbour-offset", "kind": "defective", "components": [{"family": "ans_neighbour_number", "params": {"pick": "first"}}, {"family": "cit_offset", "params": {"offset": 1}}]},
+    {"id": "combo-pagestart-wrongdoc", "kind": "defective", "components": [{"family": "ext_drop_lines", "params": {"rule": "first_line", "pages": "from2"}}, {"family": "ret_wrong_document", "params": {"min_shared_words": 6}}]},
+
+    {"id": "hidden-ext-table-rows", "kind": "defective", "exposure": "answer_and_citations", "components": [{"family": "ext_drop_lines", "params": {"rule": "table", "pages": "all"}}]},
+    {"id": "hidden-ret-skip-top", "kind": "defective", "exposure": "answer_and_citations", "components": [{"family": "ret_skip_top", "params": {"skip": 1}}]}
+  ]
+}

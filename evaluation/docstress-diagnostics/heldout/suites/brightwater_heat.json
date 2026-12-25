@@ -1,0 +1,82 @@
+{
+  "id": "brightwater_heat",
+  "title": "Brightwater heat network customer documents",
+  "description": "A fictional district heating supplier: long customer terms written as continuous prose, a price and service sheet in tables, and a short letter that changes the winter supply temperature. Several periods (days, weeks, months, hours) and two percentages are told apart only by what they apply to.",
+  "filler": [
+    "Words in bold type are defined in the glossary at the end of these terms.",
+    "The customer may ask for these terms in large print at no cost.",
+    "Brightwater keeps a record of every request made through the customer portal.",
+    "These terms are governed by the law of the country in which the property lies.",
+    "A reference to a person includes that person's successors and permitted assigns.",
+    "The headings in these terms are for ease of reading only."
+  ],
+  "superseded_notice": "This edition has been superseded by a later edition and is kept for reference only. Do not rely on it for the current supply conditions.",
+  "facts": [
+    {"id": "winter_supply_temp", "document": "letter", "label": "Winter supply temperature", "value": {"number": 75, "unit": "C"}, "alternative": {"number": 70, "unit": "C"}},
+    {"id": "max_return_temp", "document": "terms", "label": "Highest return temperature", "value": {"number": 45, "unit": "C"}, "alternative": {"number": 50, "unit": "C"}},
+    {"id": "payment_due", "document": "terms", "label": "Time to pay an invoice", "value": {"number": 21, "unit": "day"}, "alternative": {"number": 14, "unit": "day"}},
+    {"id": "notice_period", "document": "terms", "label": "Notice period to end the contract", "value": {"number": 3, "unit": "month"}, "alternative": {"number": 6, "unit": "month"}},
+    {"id": "outage_threshold", "document": "terms", "label": "Interruption before a credit is due", "value": {"number": 12, "unit": "h"}, "alternative": {"number": 24, "unit": "h"}},
+    {"id": "network_pressure", "document": "terms", "label": "Highest pressure in the network", "value": {"number": 6, "unit": "bar"}, "alternative": {"number": 10, "unit": "bar"}},
+    {"id": "late_interest", "document": "prices", "label": "Interest on late payment", "value": {"number": 8, "unit": "%"}, "alternative": {"number": 9, "unit": "%"}},
+    {"id": "outage_credit", "document": "prices", "label": "Credit for a long interruption", "value": {"number": 15, "unit": "%"}, "alternative": {"number": 20, "unit": "%"}},
+    {"id": "meter_interval", "document": "prices", "label": "Remote meter reading interval", "value": {"number": 4, "unit": "week"}, "alternative": {"number": 2, "unit": "week"}}
+  ],
+  "documents": [
+    {
+      "id": "terms",
+      "title": "Brightwater Heat Network Customer Terms",
+      "filename": "brightwater_customer_terms.pdf",
+      "blocks": [
+        {"kind": "heading", "text": "1 What these terms cover"},
+        {"kind": "paragraph", "text": "These terms apply to every customer who receives heat and hot water from the Brightwater heat network. They describe what Brightwater supplies, what the customer must do to keep the heating system in good order, how bills are paid, what happens when the supply is interrupted and how either side can end the contract. The price and service sheet forms part of these terms."},
+        {"kind": "heading", "text": "2 The supply of heat"},
+        {"kind": "paragraph", "text": "Brightwater delivers hot water through the network to the heat interface unit in the customer's property and takes the cooled water back. The supply temperature changes with the season and is announced by letter. The water in the network is kept under pressure so that it can reach every floor of tall buildings; the highest pressure in the network is {fact:network_pressure}, and every heat interface unit is tested well above that pressure before it is installed."},
+        {"kind": "paragraph", "text": "To keep the network efficient, the water that leaves the customer's heat interface unit must be cool enough. The return temperature may not exceed {fact:max_return_temp} on a daily average. If it does, Brightwater will first advise the customer and may later ask the customer to have the radiators balanced by a heating engineer."},
+        {"kind": "heading", "text": "3 Bills and payment"},
+        {"kind": "paragraph", "text": "Brightwater sends a bill every quarter, based on the meter readings, and the customer can see each bill in the customer portal. The customer must pay each invoice within {fact:payment_due} of the date on the invoice, either by direct debit or by bank transfer. Customers who find it hard to pay should contact Brightwater early, because a payment plan can usually be agreed."},
+        {"kind": "paragraph", "text": "If an invoice is paid late, Brightwater may charge interest at the rate given in the price and service sheet from the day after the due date until payment. A reminder is always sent before interest is charged."},
+        {"kind": "heading", "text": "4 Interruptions"},
+        {"kind": "paragraph", "text": "Brightwater plans maintenance for the warmer months and announces planned work at least a week in advance. Unplanned interruptions are repaired as fast as possible, day and night. When the supply to a property is interrupted for longer than {fact:outage_threshold} without notice, the customer receives a credit on the next bill; the size of the credit is given in the price and service sheet."},
+        {"kind": "paragraph", "text": "No credit is due when the interruption was caused by the customer, by work that the customer asked for, or by events outside Brightwater's control such as severe flooding."},
+        {"kind": "heading", "text": "5 Ending the contract"},
+        {"kind": "paragraph", "text": "The customer may end the contract by giving Brightwater {fact:notice_period} of notice in writing, for example when moving out of the property. Brightwater may end the contract only in the cases set out in the law, and never during the winter months for a household customer. A final bill is sent after the last meter reading."}
+      ]
+    },
+    {
+      "id": "prices",
+      "title": "Brightwater Heat Network Price and Service Sheet",
+      "filename": "brightwater_price_sheet.pdf",
+      "blocks": [
+        {"kind": "heading", "text": "Charges"},
+        {"kind": "table", "rows": [["Standing charge", "see the current tariff"], ["Energy charge", "per kilowatt hour used"], ["Interest on late payment", "{fact:late_interest}"]]},
+        {"kind": "paragraph", "text": "The interest rate is a yearly rate and is charged on the unpaid amount only. Brightwater does not charge interest on an amount that the customer disputes in good faith."},
+        {"kind": "heading", "text": "Service"},
+        {"kind": "table", "rows": [["Credit for a long interruption", "{fact:outage_credit}"], ["Remote meter reading interval", "{fact:meter_interval}"], ["Emergency line", "open day and night"]]},
+        {"kind": "paragraph", "text": "The credit for a long interruption is a share of the standing charge for the quarter in which the interruption happened."}
+      ]
+    },
+    {
+      "id": "letter",
+      "title": "Brightwater Notice of Change to the Winter Supply Temperature",
+      "filename": "brightwater_notice_supply_temperature.pdf",
+      "blocks": [
+        {"kind": "heading", "text": "Dear customer"},
+        {"kind": "paragraph", "text": "We are writing to tell you about a change to the temperature of the water we supply during the winter. The change helps older buildings on the network stay warm on the coldest days."},
+        {"kind": "heading", "text": "What changes"},
+        {"kind": "paragraph", "text": "From the first day of November, the supply temperature during the winter months will be {fact:winter_supply_temp} at the entry to your property. In spring and autumn it will stay lower, as before. You do not need to change anything in your home, but you may notice that your radiators warm up a little faster."}
+      ]
+    }
+  ],
+  "questions": [
+    {"id": "q_winter_supply_temp", "fact": "winter_supply_temp", "text": "What will the supply temperature be during the winter months?", "paraphrases": ["How hot is the water Brightwater supplies in winter?", "At what temperature does the heat network deliver water to my property in winter?"]},
+    {"id": "q_max_return_temp", "fact": "max_return_temp", "text": "What is the highest return temperature allowed on a daily average?", "paraphrases": ["How warm may the water leaving the heat interface unit be?", "What daily average return temperature must not be exceeded?"]},
+    {"id": "q_payment_due", "fact": "payment_due", "text": "Within how many days must a Brightwater invoice be paid?", "paraphrases": ["How long does a customer have to pay a heating bill?", "By when after the invoice date is payment due?"]},
+    {"id": "q_notice_period", "fact": "notice_period", "text": "How much notice must a customer give to end the contract?", "paraphrases": ["What notice period applies when a customer cancels the heat supply contract?", "How far in advance must I tell Brightwater that I am leaving?"]},
+    {"id": "q_outage_threshold", "fact": "outage_threshold", "text": "How long must an unplanned interruption last before the customer receives a credit?", "paraphrases": ["After how long without heat is a customer compensated?", "What length of outage entitles the customer to a credit on the bill?"]},
+    {"id": "q_network_pressure", "fact": "network_pressure", "text": "What is the highest pressure in the Brightwater network?", "paraphrases": ["How high can the water pressure in the heat network be?", "What maximum pressure does the network operate at?"]},
+    {"id": "q_late_interest", "fact": "late_interest", "text": "What interest rate is charged on late payment?", "paraphrases": ["How much interest does Brightwater charge when a bill is paid late?", "What is the yearly interest on overdue amounts?"]},
+    {"id": "q_outage_credit", "fact": "outage_credit", "text": "How large is the credit for a long interruption?", "paraphrases": ["What share of the standing charge is credited after a long outage?", "How much compensation is given for a long loss of supply?"]},
+    {"id": "q_meter_interval", "fact": "meter_interval", "text": "How often is the meter read remotely?", "paraphrases": ["What is the interval between remote meter readings?", "At what interval does Brightwater read the heat meter from a distance?"]}
+  ]
+}

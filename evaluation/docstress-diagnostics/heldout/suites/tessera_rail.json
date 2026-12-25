@@ -1,0 +1,84 @@
+{
+  "id": "tessera_rail",
+  "title": "Tessera Rail passenger documents",
+  "description": "A fictional regional rail operator: conditions of carriage in long prose with numbered sections, a luggage and bicycles guide that mixes tables and text, and a notice that changes the delay compensation rules. Several durations and distances are told apart only by what they apply to.",
+  "filler": [
+    "These conditions are available at every staffed station and on the Tessera website.",
+    "Staff may ask to see a ticket at any time during the journey.",
+    "Passengers should follow the instructions of the train crew.",
+    "Tessera may change timetables to allow for engineering work.",
+    "Lost property is kept at the main station of each line.",
+    "Smoking is not allowed on trains or on station platforms."
+  ],
+  "superseded_notice": "This edition has been superseded by a later edition and is kept for reference only. Do not use it to plan a journey or to make a claim.",
+  "facts": [
+    {"id": "delay_threshold", "document": "notice", "label": "Delay that gives compensation", "value": {"number": 60, "unit": "min"}, "alternative": {"number": 30, "unit": "min"}},
+    {"id": "compensation_share", "document": "notice", "label": "Compensation for a long delay", "value": {"number": 25, "unit": "%"}, "alternative": {"number": 50, "unit": "%"}},
+    {"id": "claim_window", "document": "conditions", "label": "Time to claim compensation", "value": {"number": 28, "unit": "day"}, "alternative": {"number": 14, "unit": "day"}},
+    {"id": "break_distance", "document": "conditions", "label": "Journey length that allows a break", "value": {"number": 100, "unit": "km"}, "alternative": {"number": 150, "unit": "km"}},
+    {"id": "door_closing", "document": "conditions", "label": "Doors close before departure", "value": {"number": 3, "unit": "min"}, "alternative": {"number": 2, "unit": "min"}},
+    {"id": "luggage_weight", "document": "guide", "label": "Weight of one large bag", "value": {"number": 30, "unit": "kg"}, "alternative": {"number": 25, "unit": "kg"}},
+    {"id": "case_length", "document": "guide", "label": "Longest side of a large bag", "value": {"number": 850, "unit": "mm"}, "alternative": {"number": 900, "unit": "mm"}},
+    {"id": "bike_booking", "document": "guide", "label": "Booking time for a bicycle place", "value": {"number": 24, "unit": "h"}, "alternative": {"number": 48, "unit": "h"}},
+    {"id": "ramp_load", "document": "guide", "label": "Safe load of the boarding ramp", "value": {"number": 350, "unit": "kg"}, "alternative": {"number": 300, "unit": "kg"}}
+  ],
+  "documents": [
+    {
+      "id": "conditions",
+      "title": "Tessera Rail Conditions of Carriage",
+      "filename": "tessera_conditions_of_carriage.pdf",
+      "blocks": [
+        {"kind": "heading", "text": "1 Scope"},
+        {"kind": "paragraph", "text": "These conditions apply to every journey on trains run by Tessera Rail, and to the use of its stations. By buying a ticket or boarding a train, the passenger accepts these conditions. Other operators' trains have their own conditions, even when a through ticket is sold by Tessera."},
+        {"kind": "heading", "text": "2 Tickets"},
+        {"kind": "paragraph", "text": "A ticket is valid for the journey, the class and the date shown on it. Passengers must buy a ticket before boarding, except at stations without a ticket machine or a ticket office, where a ticket can be bought from the conductor without a surcharge."},
+        {"kind": "paragraph", "text": "On a single ticket for a journey of more than {fact:break_distance}, the passenger may break the journey once at any station on the route and continue on a later train on the same day. Shorter journeys must be made without a break."},
+        {"kind": "heading", "text": "3 Boarding"},
+        {"kind": "paragraph", "text": "Passengers should be on the platform in good time. To keep trains on schedule, the doors close {fact:door_closing} before the departure time shown in the timetable, and staff will not open them again. Passengers who need help to board should ask for it when booking or at the information desk of the station."},
+        {"kind": "heading", "text": "4 Delays and compensation"},
+        {"kind": "paragraph", "text": "Tessera tries to run every train on time. When a train arrives late at the passenger's destination, the passenger may be entitled to compensation according to the rules in the latest notice on delay compensation. Compensation is paid as a voucher or, if the passenger prefers, to a bank account."},
+        {"kind": "paragraph", "text": "A claim must be made within {fact:claim_window} of the journey, online or at a staffed station, together with the ticket or a photograph of it. Claims made later are refused unless the passenger was prevented from claiming by illness or a similar reason."},
+        {"kind": "heading", "text": "5 Conduct on board"},
+        {"kind": "paragraph", "text": "Passengers must keep the doors and the aisles free, must not put their feet on the seats and must keep pets on a lead or in a carrier. The train crew may ask a passenger who disturbs others or endangers safety to leave the train at the next station."}
+      ]
+    },
+    {
+      "id": "guide",
+      "title": "Tessera Rail Luggage and Bicycles Guide",
+      "filename": "tessera_luggage_bicycles.pdf",
+      "blocks": [
+        {"kind": "heading", "text": "Luggage"},
+        {"kind": "paragraph", "text": "Each passenger may take two large bags and one small bag free of charge. Large bags go on the racks at the end of the coach or under the seats, never in the aisle."},
+        {"kind": "table", "rows": [["Weight of one large bag", "{fact:luggage_weight}"], ["Longest side of a large bag", "{fact:case_length}"], ["Small bags", "must fit on the passenger's lap"]]},
+        {"kind": "heading", "text": "Bicycles"},
+        {"kind": "paragraph", "text": "Bicycles travel in the multi-purpose area of the train, which has room for six bicycles. A bicycle place must be booked at least {fact:bike_booking} before departure, online or at a ticket office. Folded bicycles count as luggage and do not need a booking."},
+        {"kind": "heading", "text": "Wheelchairs and mobility scooters"},
+        {"kind": "paragraph", "text": "Staff place a boarding ramp at the door for passengers who use a wheelchair or a mobility scooter. The weight of the passenger and the chair together must stay within the safe load of the ramp."},
+        {"kind": "table", "rows": [["Safe load of the boarding ramp", "{fact:ramp_load}"], ["Width of the ramp", "wide enough for most chairs"], ["Booking", "recommended, not required"]]}
+      ]
+    },
+    {
+      "id": "notice",
+      "title": "Tessera Rail Notice: new delay compensation rules",
+      "filename": "tessera_notice_delay_compensation.pdf",
+      "blocks": [
+        {"kind": "heading", "text": "What is new"},
+        {"kind": "paragraph", "text": "From the start of the new timetable, the compensation for delayed journeys changes. The new rules apply to all tickets, including season tickets, and replace the rules in earlier notices."},
+        {"kind": "heading", "text": "The new rules"},
+        {"kind": "table", "rows": [["Delay that gives compensation", "{fact:delay_threshold}"], ["Compensation for a long delay", "{fact:compensation_share}"], ["How it is paid", "voucher or bank transfer"]]},
+        {"kind": "paragraph", "text": "The compensation is a share of the price of the single ticket, or of the daily value of a season ticket. Shorter delays are not compensated, but passengers can always ask for help from staff."}
+      ]
+    }
+  ],
+  "questions": [
+    {"id": "q_delay_threshold", "fact": "delay_threshold", "text": "How late must a train be before the passenger is entitled to compensation?", "paraphrases": ["What length of delay gives a right to compensation under the new rules?", "From what delay on does Tessera pay compensation?"]},
+    {"id": "q_compensation_share", "fact": "compensation_share", "text": "How much compensation is paid for a long delay?", "paraphrases": ["What share of the ticket price is refunded when a train is very late?", "How large is the compensation for a delayed journey?"]},
+    {"id": "q_claim_window", "fact": "claim_window", "text": "Within how many days of the journey must a compensation claim be made?", "paraphrases": ["How long do passengers have to claim compensation for a delay?", "What is the deadline for a delay claim after travelling?"]},
+    {"id": "q_break_distance", "fact": "break_distance", "text": "How long must a journey be for the passenger to be allowed to break it once?", "paraphrases": ["On which journeys may a single ticket holder stop off on the way?", "What journey length allows a break on a single ticket?"]},
+    {"id": "q_door_closing", "fact": "door_closing", "text": "How long before departure do the train doors close?", "paraphrases": ["When are the doors shut before a Tessera train leaves?", "How early do the doors close ahead of the timetabled departure?"]},
+    {"id": "q_luggage_weight", "fact": "luggage_weight", "text": "How heavy may one large bag be?", "paraphrases": ["What is the weight limit for a large bag on Tessera trains?", "What may a large suitcase weigh at most?"]},
+    {"id": "q_case_length", "fact": "case_length", "text": "How long may the longest side of a large bag be?", "paraphrases": ["What is the maximum length of a large suitcase?", "What size limit applies to the longest side of a big bag?"]},
+    {"id": "q_bike_booking", "fact": "bike_booking", "text": "How far in advance must a bicycle place be booked?", "paraphrases": ["When must I reserve a place for my bicycle before the train leaves?", "What is the booking deadline for taking a bicycle on the train?"]},
+    {"id": "q_ramp_load", "fact": "ramp_load", "text": "What is the safe load of the boarding ramp?", "paraphrases": ["How much weight can the wheelchair ramp carry?", "What load may the boarding ramp take at most?"]}
+  ]
+}

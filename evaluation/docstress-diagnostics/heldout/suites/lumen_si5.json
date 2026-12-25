@@ -1,0 +1,87 @@
+{
+  "id": "lumen_si5",
+  "title": "Lumen SI-5 solar inverter documentation",
+  "description": "A fictional grid-connected solar inverter: an installation and operating manual, a datasheet that is almost all tables, and an installer bulletin that changes one clearance. Several figures of the same kind (two temperatures, two voltages) are told apart only by their label.",
+  "filler": [
+    "Keep this manual near the inverter for the whole of its service life.",
+    "Only qualified electricians may install or open the inverter.",
+    "The figures in this manual show the standard version of the inverter.",
+    "Follow the local wiring rules in addition to these instructions.",
+    "Ask the supplier if any part of these instructions is unclear.",
+    "Switch off both the solar and the grid side before any work on the wiring."
+  ],
+  "superseded_notice": "This edition has been superseded by a later edition and is kept for reference only. Do not use it to install, operate or service the inverter.",
+  "facts": [
+    {"id": "clearance_above", "document": "bulletin", "label": "Free space above the inverter", "value": {"number": 300, "unit": "mm"}, "alternative": {"number": 400, "unit": "mm"}},
+    {"id": "max_dc_voltage", "document": "datasheet", "label": "Maximum input voltage", "value": {"number": 600, "unit": "V"}, "alternative": {"number": 580, "unit": "V"}},
+    {"id": "rated_power", "document": "datasheet", "label": "Rated output power", "value": {"number": 5000, "unit": "W"}, "alternative": {"number": 4600, "unit": "W"}},
+    {"id": "peak_efficiency", "document": "datasheet", "label": "Peak efficiency", "value": {"number": 97.6, "unit": "%"}, "alternative": {"number": 97.1, "unit": "%"}},
+    {"id": "inverter_weight", "document": "datasheet", "label": "Weight of the inverter", "value": {"number": 21.5, "unit": "kg"}, "alternative": {"number": 23, "unit": "kg"}},
+    {"id": "noise_level", "document": "datasheet", "label": "Noise level at one metre", "value": {"number": 35, "unit": "dB(A)"}, "alternative": {"number": 38, "unit": "dB(A)"}},
+    {"id": "max_ambient", "document": "manual", "label": "Maximum ambient temperature", "value": {"number": 50, "unit": "C"}, "alternative": {"number": 45, "unit": "C"}},
+    {"id": "startup_delay", "document": "manual", "label": "Start-up delay after grid return", "value": {"number": 90, "unit": "s"}, "alternative": {"number": 60, "unit": "s"}},
+    {"id": "firmware_interval", "document": "manual", "label": "Firmware check interval", "value": {"number": 6, "unit": "month"}, "alternative": {"number": 12, "unit": "month"}}
+  ],
+  "documents": [
+    {
+      "id": "manual",
+      "title": "Lumen SI-5 Installation and Operating Manual",
+      "filename": "lumen_si5_installation_manual.pdf",
+      "blocks": [
+        {"kind": "heading", "text": "1 About this manual"},
+        {"kind": "paragraph", "text": "This manual describes how to mount, connect, start and look after the Lumen SI-5 inverter. The inverter converts the direct current of a solar array into alternating current for the home and the public grid. Read the whole manual before you start, and keep it with the installation records."},
+        {"kind": "heading", "text": "2 Choosing the place of installation"},
+        {"kind": "paragraph", "text": "Mount the inverter on a solid, vertical wall that does not burn, out of direct sunlight and protected from rain. A garage, a utility room or a covered outside wall is usually suitable. Do not mount it in a living room or a bedroom, because the fan can be heard at full load."},
+        {"kind": "paragraph", "text": "The inverter can work at an ambient temperature of up to {fact:max_ambient} without damage. Above about forty degrees it reduces its output step by step to protect the electronics, so a cool place gives more energy over the year than a hot attic."},
+        {"kind": "paragraph", "text": "Leave space around the housing so that warm air can rise and fresh air can enter from below. The required free space above the housing is given in the installer bulletin, and the space at each side is given in the datasheet."},
+        {"kind": "heading", "text": "3 Electrical connection"},
+        {"kind": "paragraph", "text": "Connect the solar strings to the input terminals at the bottom of the housing, positive and negative to the marked terminals. Check the polarity with a meter before you close the isolator. Connect the grid cable to the output terminal block and the earth conductor to the marked earth point."},
+        {"kind": "paragraph", "text": "The open-circuit voltage of each string must stay below the maximum input voltage in the datasheet on the coldest day of the year, because the voltage of the panels rises as they get colder. Use the string calculator of the supplier if you are not sure."},
+        {"kind": "heading", "text": "4 Starting the inverter"},
+        {"kind": "paragraph", "text": "Close the solar isolator first and then the circuit breaker of the grid connection. The display shows the start-up checks. When the grid returns after a power cut, the inverter waits {fact:startup_delay} before it feeds power into the grid again, so that the grid can settle; this waiting time is set by the grid code and cannot be shortened."},
+        {"kind": "paragraph", "text": "During the first day of operation, look at the display a few times and compare the output with the expected output for the weather. A much lower output can point to a wiring fault or to shading of part of the array."},
+        {"kind": "heading", "text": "5 Care and software"},
+        {"kind": "paragraph", "text": "Clean the air openings with a dry brush when they collect dust or leaves. Do not use water or solvents on the housing. Check the cable glands for damage once a year."},
+        {"kind": "paragraph", "text": "Look for new firmware every {fact:firmware_interval} in the Lumen app and install it when the app offers an update. Updates improve the control of the output and add support for new batteries and meters. The inverter keeps working during the update and restarts by itself when it is finished."},
+        {"kind": "heading", "text": "6 Faults"},
+        {"kind": "paragraph", "text": "If the display shows a fault, note the code and the time, then switch the inverter off and on again with the isolator and the breaker. If the fault returns, contact your installer and give the code. Do not open the housing yourself."}
+      ]
+    },
+    {
+      "id": "datasheet",
+      "title": "Lumen SI-5 Datasheet",
+      "filename": "lumen_si5_datasheet.pdf",
+      "blocks": [
+        {"kind": "heading", "text": "Input from the solar array"},
+        {"kind": "table", "rows": [["Maximum input voltage", "{fact:max_dc_voltage}"], ["Number of independent inputs", "two"], ["Connectors", "push-in solar connectors"]]},
+        {"kind": "heading", "text": "Output to the grid"},
+        {"kind": "table", "rows": [["Rated output power", "{fact:rated_power}"], ["Grid connection", "single phase"], ["Peak efficiency", "{fact:peak_efficiency}"]]},
+        {"kind": "paragraph", "text": "The rated output power is reached at an ambient temperature of up to forty degrees. The European weighted efficiency is slightly lower than the peak efficiency, because the inverter often runs at part load."},
+        {"kind": "heading", "text": "Housing"},
+        {"kind": "table", "rows": [["Weight of the inverter", "{fact:inverter_weight}"], ["Noise level at one metre", "{fact:noise_level}"], ["Free space at each side", "two hundred millimetres"], ["Cooling", "fan with speed control"]]}
+      ]
+    },
+    {
+      "id": "bulletin",
+      "title": "Lumen Installer Bulletin: free space above the SI-5",
+      "filename": "lumen_bulletin_clearance.pdf",
+      "blocks": [
+        {"kind": "heading", "text": "Reason for this bulletin"},
+        {"kind": "paragraph", "text": "Field reports show that some inverters mounted directly under a shelf or a ceiling reduce their output on warm days, because the warm air cannot leave the housing quickly enough."},
+        {"kind": "heading", "text": "New requirement"},
+        {"kind": "paragraph", "text": "Leave at least {fact:clearance_above} of free space above the housing of every SI-5 inverter. Shelves, cable trays and ceilings count as obstacles. Inverters installed before this bulletin do not need to be moved unless they show reduced output in summer."}
+      ]
+    }
+  ],
+  "questions": [
+    {"id": "q_clearance_above", "fact": "clearance_above", "text": "How much free space must be left above the Lumen SI-5 inverter?", "paraphrases": ["What clearance is required above the housing of the SI-5?", "How far must a shelf or ceiling be from the top of the inverter?"]},
+    {"id": "q_max_dc_voltage", "fact": "max_dc_voltage", "text": "What is the maximum input voltage of the Lumen SI-5?", "paraphrases": ["What is the highest voltage a solar string may apply to the SI-5?", "Up to which voltage can the inverter's solar input be used?"]},
+    {"id": "q_rated_power", "fact": "rated_power", "text": "What is the rated output power of the Lumen SI-5?", "paraphrases": ["How much power can the SI-5 deliver to the grid continuously?", "What output is the SI-5 inverter rated for?"]},
+    {"id": "q_peak_efficiency", "fact": "peak_efficiency", "text": "What is the peak efficiency of the Lumen SI-5?", "paraphrases": ["What is the highest conversion efficiency of the SI-5 inverter?", "At best, how efficient is the SI-5?"]},
+    {"id": "q_inverter_weight", "fact": "inverter_weight", "text": "How much does the Lumen SI-5 inverter weigh?", "paraphrases": ["What is the weight of the SI-5 inverter?", "How heavy is the SI-5 housing with its electronics?"]},
+    {"id": "q_noise_level", "fact": "noise_level", "text": "How loud is the Lumen SI-5 at a distance of one metre?", "paraphrases": ["What noise level does the SI-5 produce one metre away?", "How much noise does the inverter make at one metre?"]},
+    {"id": "q_max_ambient", "fact": "max_ambient", "text": "Up to what ambient temperature can the Lumen SI-5 work without damage?", "paraphrases": ["What is the highest room temperature the SI-5 tolerates?", "How hot may the surroundings of the inverter get?"]},
+    {"id": "q_startup_delay", "fact": "startup_delay", "text": "How long does the Lumen SI-5 wait after a power cut before it feeds power into the grid again?", "paraphrases": ["What is the start-up delay of the SI-5 when the grid comes back?", "After the grid returns, how long until the inverter exports power again?"]},
+    {"id": "q_firmware_interval", "fact": "firmware_interval", "text": "How often should the owner look for new firmware for the Lumen SI-5?", "paraphrases": ["At what interval should the SI-5 firmware be checked for updates?", "How frequently should I check the app for inverter updates?"]}
+  ]
+}

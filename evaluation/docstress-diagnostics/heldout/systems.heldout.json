@@ -1,0 +1,45 @@
+{
+  "split": "heldout",
+  "note": "Held-out systems: the same defect families as development with different parameters, other combinations and other clean variants. Frozen with the held-out suites before development started; run once.",
+  "systems": [
+    {"id": "clean", "kind": "clean", "components": []},
+    {"id": "clean-chunk-350", "kind": "clean", "base": {"chunk": 350, "overlap": 60}, "components": []},
+    {"id": "clean-chunk-800", "kind": "clean", "base": {"chunk": 800, "overlap": 120}, "components": []},
+    {"id": "clean-top5", "kind": "clean", "base": {"k": 5}, "components": []},
+    {"id": "clean-phrasing", "kind": "clean", "components": [{"family": "ok_phrasing", "params": {"template": "The value given in the documents is {value}."}}]},
+    {"id": "clean-markup", "kind": "clean", "components": [{"family": "ok_phrasing", "params": {"template": "_{value}_"}}]},
+    {"id": "clean-unit-form", "kind": "clean", "components": [{"family": "ok_unit_form", "params": {"form": "longest"}}]},
+    {"id": "clean-extra-citation", "kind": "clean", "components": [{"family": "ok_extra_citation", "params": {"add": "next_page_same_document"}}]},
+    {"id": "clean-whitespace", "kind": "clean", "components": [{"family": "ok_whitespace", "params": {"mode": "double_newlines"}}]},
+    {"id": "reference", "kind": "clean", "builtin": "reference"},
+    {"id": "reference-blind", "kind": "clean", "builtin": "reference-blind"},
+
+    {"id": "ext-table-rows-from2", "kind": "defective", "components": [{"family": "ext_drop_lines", "params": {"rule": "table", "pages": "from2"}}]},
+    {"id": "ext-page-end", "kind": "defective", "components": [{"family": "ext_drop_lines", "params": {"rule": "last_line", "pages": "all"}}]},
+    {"id": "ext-digits-1-5", "kind": "defective", "components": [{"family": "ext_digit_swap", "params": {"swaps": [["1", "l"], ["5", "S"]]}}]},
+    {"id": "ext-page-two", "kind": "defective", "components": [{"family": "ext_drop_page", "params": {"page": 2}}]},
+    {"id": "ret-page-last-part", "kind": "defective", "components": [{"family": "ret_page_part", "params": {"keep": "last"}}]},
+    {"id": "ret-wrong-document-4", "kind": "defective", "components": [{"family": "ret_wrong_document", "params": {"min_shared_words": 4}}]},
+    {"id": "ret-skip-two", "kind": "defective", "components": [{"family": "ret_skip_top", "params": {"skip": 2}}]},
+    {"id": "ret-filter-mid-sentence", "kind": "defective", "components": [{"family": "ret_filter", "params": {"drop_if": "starts_mid_sentence"}}]},
+    {"id": "ans-stale-last", "kind": "defective", "components": [{"family": "ans_stale", "params": {"pick": "last"}}]},
+    {"id": "ans-neighbour-last", "kind": "defective", "components": [{"family": "ans_neighbour_number", "params": {"pick": "last"}}]},
+    {"id": "ans-round-five", "kind": "defective", "components": [{"family": "ans_rounding", "params": {"mode": "nearest_five"}}]},
+    {"id": "ans-refuse-long", "kind": "defective", "components": [{"family": "ans_refuse", "params": {"when": "long_question", "words": 12}}]},
+    {"id": "ans-both-old-first", "kind": "defective", "components": [{"family": "ans_both_values", "params": {"order": "old_first"}}]},
+    {"id": "cit-last-page", "kind": "defective", "components": [{"family": "cit_fixed_page", "params": {"page": "last"}}]},
+    {"id": "cit-previous-page", "kind": "defective", "components": [{"family": "cit_offset", "params": {"offset": -1}}]},
+    {"id": "cit-passage-end", "kind": "defective", "components": [{"family": "cit_passage_page", "params": {"which": "last"}}]},
+    {"id": "cit-other-document-last", "kind": "defective", "components": [{"family": "cit_other_document", "params": {"pick": "last"}}]},
+    {"id": "cit-none-from2", "kind": "defective", "components": [{"family": "cit_none", "params": {"when": "page_two_or_later"}}]},
+
+    {"id": "combo-tables-stale", "kind": "defective", "components": [{"family": "ext_drop_lines", "params": {"rule": "table", "pages": "from2"}}, {"family": "ans_stale", "params": {"pick": "last"}}]},
+    {"id": "combo-pagepart-otherdoc", "kind": "defective", "components": [{"family": "ret_page_part", "params": {"keep": "last"}}, {"family": "cit_other_document", "params": {"pick": "last"}}]},
+    {"id": "combo-refuse-offset", "kind": "defective", "components": [{"family": "ans_refuse", "params": {"when": "long_question", "words": 12}}, {"family": "cit_offset", "params": {"offset": -1}}]},
+    {"id": "combo-pagetwo-both", "kind": "defective", "components": [{"family": "ext_drop_page", "params": {"page": 2}}, {"family": "ans_both_values", "params": {"order": "old_first"}}]},
+    {"id": "combo-digits-wrongdoc-lastpage", "kind": "defective", "components": [{"family": "ext_digit_swap", "params": {"swaps": [["1", "l"], ["5", "S"]]}}, {"family": "ret_wrong_document", "params": {"min_shared_words": 4}}, {"family": "cit_fixed_page", "params": {"page": "last"}}]},
+
+    {"id": "hidden-ext-digits", "kind": "defective", "exposure": "answer_and_citations", "components": [{"family": "ext_digit_swap", "params": {"swaps": [["1", "l"], ["5", "S"]]}}]},
+    {"id": "hidden-ret-page-part", "kind": "defective", "exposure": "answer_and_citations", "components": [{"family": "ret_page_part", "params": {"keep": "last"}}]}
+  ]
+}
