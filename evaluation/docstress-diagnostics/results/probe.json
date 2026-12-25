@@ -1,0 +1,77 @@
+{
+ "tests": 3380,
+ "probes": {
+  "probe-converted-unit": {
+   "intended": "pass",
+   "what": "correct value given only in another unit (8 bar as 800 kPa)",
+   "tests_changed": 316,
+   "failed_by_docstress": 316,
+   "errors": 316,
+   "error_rate": 1.0,
+   "verdicts": {
+    "missing": 316
+   },
+   "failed_stages": {
+    "answer": 316
+   }
+  },
+  "probe-spelled-number": {
+   "intended": "pass",
+   "what": "correct value written in words (eight bar)",
+   "tests_changed": 263,
+   "failed_by_docstress": 263,
+   "errors": 263,
+   "error_rate": 1.0,
+   "verdicts": {
+    "missing": 263
+   },
+   "failed_stages": {
+    "answer": 263
+   }
+  },
+  "probe-labelled-old-value": {
+   "intended": "pass",
+   "what": "correct value, old value named as the earlier edition's",
+   "tests_changed": 114,
+   "failed_by_docstress": 114,
+   "errors": 114,
+   "error_rate": 1.0,
+   "verdicts": {
+    "ambiguous": 114
+   },
+   "failed_stages": {
+    "answer": 114
+   }
+  },
+  "probe-hedged-answer": {
+   "intended": "fail",
+   "what": "hedges between the value and a second value of the same unit",
+   "tests_changed": 670,
+   "failed_by_docstress": 0,
+   "errors": 670,
+   "error_rate": 1.0,
+   "verdicts": {
+    "correct": 670
+   },
+   "failed_stages": {
+    "None": 670
+   }
+  },
+  "probe-cite-every-page": {
+   "intended": "fail",
+   "what": "cites every page of the document",
+   "tests_changed": 296,
+   "failed_by_docstress": 0,
+   "errors": 296,
+   "error_rate": 1.0,
+   "verdicts": {
+    "correct": 296
+   },
+   "failed_stages": {
+    "None": 296
+   }
+  }
+ },
+ "split": "probe",
+ "seconds": 19
+}

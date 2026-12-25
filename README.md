@@ -128,7 +128,7 @@ no language model). Full results: [BENCHMARK.md](docs/docstress/BENCHMARK.md).
 | tests passed | 376 / 676 (55.6%) | 393 / 676 (58.1%) |
 | flips: passed before the edit, failed after | 136 / 439 (31.0%) | 129 / 458 (28.2%) |
 | outdated edition present: passed | 24 / 57 | 1 / 57 |
-| where failures start | retrieval 86, answer 185, citation 29 | retrieval 11, answer 271, citation 1 |
+| where failures start | retrieval 78, answer 187, citation 35 | retrieval 3, answer 279, citation 1 |
 
 * The controls behave as designed on every suite: the reference control passes 676 of 676, and
   every planted bug is found at its stage with no misses and no false alarms.

@@ -154,7 +154,7 @@ All six suites against the naive baseline and the frozen GroundedAI system (676 
 | pass rate | 376/676 = 55.6% | 393/676 = 58.1% |
 | flips (passed before the edit, failed after) | 136/439 = 31.0% | 129/458 = 28.2% |
 | superseded edition: pass | 24/57 | 1/57 |
-| where failures start | retrieval 86, answer 185, citation 29 | retrieval 11, answer 271, citation 1 |
+| where failures start | retrieval 78, answer 187, citation 35 | retrieval 3, answer 279, citation 1 |
 
 The reference control passes 676 of 676. Paired over the same tests, 127 tests passed only for
 the baseline and 144 only for GroundedAI (exact McNemar p = 0.33); resampling facts, the

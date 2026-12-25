@@ -97,9 +97,18 @@ after the edit.
 | superseded_edition | 24/57 (42%) | 16 | 1/57 (2%) | 41 |
 | question_paraphrase | 57/114 (50%) | 31 | 54/114 (47%) | 36 |
 
-Where failures start (all six suites): naive retrieval 86, answer 185, citation 29; grounded
-retrieval 11, answer 271, citation 1. No failure started at extraction: both systems extracted
+Where failures start (all six suites): naive retrieval 78, answer 187, citation 35; grounded
+retrieval 3, answer 279, citation 1. No failure started at extraction: both systems extracted
 the text of every fact from the generated PDFs.
+
+These stage counts were corrected on 2026-12-26 (earlier: naive retrieval 86, answer 185,
+citation 29; grounded retrieval 11, answer 271). The diagnostic evaluation
+([DIAGNOSTIC_EVALUATION.md](DIAGNOSTIC_EVALUATION.md)) found that the retrieval check failed a
+passage that did contain the fact when a page break fell just before the value: the page footer
+and the next page's header sit between the two parts of the sentence, and the short part with
+the value was too short to count. Such parts are now matched on their own. Pass rates, flips
+and every comparison are unchanged; 16 failures moved from retrieval to the answer or citation
+stage.
 
 ## What the failures are
 

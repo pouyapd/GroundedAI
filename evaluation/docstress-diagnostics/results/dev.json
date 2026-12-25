@@ -1,0 +1,542 @@
+{
+ "counts": {
+  "clean_tests": 7436,
+  "clean_fp": 0,
+  "defective_tests": 16224,
+  "negatives": 9962,
+  "defective_fp": 0,
+  "tp": 6262,
+  "attr_n": 5629,
+  "attr_ok": 5629,
+  "cat_n": 5629,
+  "cat_ok": 5629,
+  "hidden_n": 633,
+  "hidden_ok": 633,
+  "fp": 0
+ },
+ "tests": 23660,
+ "facts": 57,
+ "suites": [
+  "arden_hx200",
+  "harbor_ebike",
+  "kestrel_sla",
+  "northwind_handbook",
+  "orchard_fire_safety",
+  "vela_centrifuge"
+ ],
+ "measures": {
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0,
+  "false_negative_rate": 0.0,
+  "false_positive_rate_clean": 0.0,
+  "false_positive_rate_defective": 0.0,
+  "stage_attribution": 1.0,
+  "category": 1.0,
+  "hidden_stages_honest": 1.0
+ },
+ "intervals_95": {
+  "precision": [
+   1.0,
+   1.0
+  ],
+  "recall": [
+   1.0,
+   1.0
+  ],
+  "f1": [
+   1.0,
+   1.0
+  ],
+  "false_negative_rate": [
+   0.0,
+   0.0
+  ],
+  "false_positive_rate_clean": [
+   0.0,
+   0.0
+  ],
+  "false_positive_rate_defective": [
+   0.0,
+   0.0
+  ],
+  "stage_attribution": [
+   1.0,
+   1.0
+  ],
+  "category": [
+   1.0,
+   1.0
+  ],
+  "hidden_stages_honest": [
+   1.0,
+   1.0
+  ]
+ },
+ "system_level": {
+  "defective_system_suite_pairs_with_positives": 141,
+  "detected_pairs": 141,
+  "clean_system_suite_pairs": 66,
+  "clean_pairs_flagged": 0
+ },
+ "by_stage": {
+  "extraction": {
+   "positives": 1549,
+   "detected": 1549,
+   "attributed": 1327
+  },
+  "retrieval": {
+   "positives": 1632,
+   "detected": 1632,
+   "attributed": 1221
+  },
+  "answer": {
+   "positives": 1635,
+   "detected": 1635,
+   "attributed": 1635
+  },
+  "citation": {
+   "positives": 1446,
+   "detected": 1446,
+   "attributed": 1446
+  }
+ },
+ "by_system": {
+  "ans-both-values": {
+   "kind": "defective",
+   "tests": 676,
+   "positives": 114,
+   "detected": 114,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 6,
+   "suites_flagged": 6,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "ans-neighbour-first": {
+   "kind": "defective",
+   "tests": 676,
+   "positives": 580,
+   "detected": 580,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 6,
+   "suites_flagged": 6,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "ans-refuse-tables": {
+   "kind": "defective",
+   "tests": 676,
+   "positives": 222,
+   "detected": 222,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 6,
+   "suites_flagged": 6,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "ans-round-integer": {
+   "kind": "defective",
+   "tests": 676,
+   "positives": 23,
+   "detected": 23,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 3,
+   "suites_flagged": 3,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "ans-stale": {
+   "kind": "defective",
+   "tests": 676,
+   "positives": 114,
+   "detected": 114,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 6,
+   "suites_flagged": 6,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "cit-first-page": {
+   "kind": "defective",
+   "tests": 676,
+   "positives": 123,
+   "detected": 123,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 6,
+   "suites_flagged": 6,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "cit-next-page": {
+   "kind": "defective",
+   "tests": 676,
+   "positives": 258,
+   "detected": 258,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 6,
+   "suites_flagged": 6,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "cit-none-tables": {
+   "kind": "defective",
+   "tests": 676,
+   "positives": 222,
+   "detected": 222,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 6,
+   "suites_flagged": 6,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "cit-other-document": {
+   "kind": "defective",
+   "tests": 676,
+   "positives": 676,
+   "detected": 676,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 6,
+   "suites_flagged": 6,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "cit-passage-start": {
+   "kind": "defective",
+   "tests": 676,
+   "positives": 49,
+   "detected": 49,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 6,
+   "suites_flagged": 6,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "clean": {
+   "kind": "clean",
+   "tests": 676,
+   "positives": 0,
+   "detected": 0,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 0,
+   "suites_flagged": 0,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "clean-chunk-1000": {
+   "kind": "clean",
+   "tests": 676,
+   "positives": 0,
+   "detected": 0,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 0,
+   "suites_flagged": 0,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "clean-chunk-250": {
+   "kind": "clean",
+   "tests": 676,
+   "positives": 0,
+   "detected": 0,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 0,
+   "suites_flagged": 0,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "clean-extra-citation": {
+   "kind": "clean",
+   "tests": 676,
+   "positives": 0,
+   "detected": 0,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 0,
+   "suites_flagged": 0,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "clean-markup": {
+   "kind": "clean",
+   "tests": 676,
+   "positives": 0,
+   "detected": 0,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 0,
+   "suites_flagged": 0,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "clean-phrasing": {
+   "kind": "clean",
+   "tests": 676,
+   "positives": 0,
+   "detected": 0,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 0,
+   "suites_flagged": 0,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "clean-top8": {
+   "kind": "clean",
+   "tests": 676,
+   "positives": 0,
+   "detected": 0,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 0,
+   "suites_flagged": 0,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "clean-unit-form": {
+   "kind": "clean",
+   "tests": 676,
+   "positives": 0,
+   "detected": 0,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 0,
+   "suites_flagged": 0,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "clean-whitespace": {
+   "kind": "clean",
+   "tests": 676,
+   "positives": 0,
+   "detected": 0,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 0,
+   "suites_flagged": 0,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "combo-digits-citation": {
+   "kind": "defective",
+   "tests": 676,
+   "positives": 373,
+   "detected": 373,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 6,
+   "suites_flagged": 6,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "combo-neighbour-offset": {
+   "kind": "defective",
+   "tests": 676,
+   "positives": 621,
+   "detected": 621,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 6,
+   "suites_flagged": 6,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "combo-pagestart-wrongdoc": {
+   "kind": "defective",
+   "tests": 676,
+   "positives": 100,
+   "detected": 100,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 6,
+   "suites_flagged": 6,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "combo-skip-rounding": {
+   "kind": "defective",
+   "tests": 676,
+   "positives": 417,
+   "detected": 417,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 6,
+   "suites_flagged": 6,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "ext-digits-0": {
+   "kind": "defective",
+   "tests": 676,
+   "positives": 293,
+   "detected": 293,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 6,
+   "suites_flagged": 6,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "ext-last-page": {
+   "kind": "defective",
+   "tests": 676,
+   "positives": 420,
+   "detected": 420,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 6,
+   "suites_flagged": 6,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "ext-page-start": {
+   "kind": "defective",
+   "tests": 676,
+   "positives": 47,
+   "detected": 47,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 6,
+   "suites_flagged": 6,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "ext-table-rows": {
+   "kind": "defective",
+   "tests": 676,
+   "positives": 222,
+   "detected": 222,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 6,
+   "suites_flagged": 6,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "hidden-ext-table-rows": {
+   "kind": "defective",
+   "tests": 676,
+   "positives": 222,
+   "detected": 222,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 6,
+   "suites_flagged": 6,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "hidden-ret-skip-top": {
+   "kind": "defective",
+   "tests": 676,
+   "positives": 411,
+   "detected": 411,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 6,
+   "suites_flagged": 6,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "reference": {
+   "kind": "clean",
+   "tests": 676,
+   "positives": 0,
+   "detected": 0,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 0,
+   "suites_flagged": 0,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "reference-blind": {
+   "kind": "clean",
+   "tests": 676,
+   "positives": 0,
+   "detected": 0,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 0,
+   "suites_flagged": 0,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "ret-filter-tables": {
+   "kind": "defective",
+   "tests": 676,
+   "positives": 242,
+   "detected": 242,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 6,
+   "suites_flagged": 6,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "ret-page-first-part": {
+   "kind": "defective",
+   "tests": 676,
+   "positives": 45,
+   "detected": 45,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 6,
+   "suites_flagged": 6,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "ret-skip-top": {
+   "kind": "defective",
+   "tests": 676,
+   "positives": 411,
+   "detected": 411,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 6,
+   "suites_flagged": 6,
+   "misattributed": 0,
+   "wrong_category": 0
+  },
+  "ret-wrong-document": {
+   "kind": "defective",
+   "tests": 676,
+   "positives": 57,
+   "detected": 57,
+   "missed": 0,
+   "false_alarms": 0,
+   "suites_with_positives": 6,
+   "suites_flagged": 6,
+   "misattributed": 0,
+   "wrong_category": 0
+  }
+ },
+ "error_counts": {
+  "missed": 0,
+  "false_alarms": 0,
+  "misattributed": 0,
+  "wrong_category": 0,
+  "clean_not_equivalent": 0
+ },
+ "errors": {
+  "missed": [],
+  "false_alarms": [],
+  "misattributed": [],
+  "wrong_category": [],
+  "clean_not_equivalent": []
+ },
+ "split": "dev",
+ "seconds": 90
+}

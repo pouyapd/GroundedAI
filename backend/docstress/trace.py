@@ -97,15 +97,37 @@ def _extraction(expectation: Expectation, extracted: dict[str, list[str]] | None
     return StageResult("extraction", "pass")
 
 
-def sentence_coverage(sentence: str, passages: list[str]) -> list[bool]:
+def _pieces(sentence: str, fragments: tuple[str, ...]) -> list[tuple[int, str]]:
+    """The parts of ``sentence`` laid out on different pages, with their offsets in it."""
+    pieces, position = [], 0
+    for fragment in fragments:
+        found = sentence.find(fragment, position)
+        if not fragment or found < 0:
+            return [(0, sentence)]
+        pieces.append((found, fragment))
+        position = found + len(fragment)
+    return pieces or [(0, sentence)]
+
+
+def sentence_coverage(
+    sentence: str, passages: list[str], fragments: tuple[str, ...] = ()
+) -> list[bool]:
     """Which characters of ``sentence`` appear in the passages, as runs of at least
-    ``MIN_MATCH`` characters (whitespace-insensitive). Scattered shared words do not count."""
+    ``MIN_MATCH`` characters (whitespace-insensitive). Scattered shared words do not count.
+
+    A sentence split by a page break is matched page part by page part (``fragments``):
+    between the parts, an extracted text has the page footer and the next page's header, so a
+    short part such as "40 °C." never forms a long run with the words before it. A part shorter
+    than ``MIN_MATCH`` counts only when it appears whole."""
     covered = [False] * len(sentence)
-    for text in passages:
-        matcher = SequenceMatcher(None, sentence, normalise(text), autojunk=False)
-        for block in matcher.get_matching_blocks():
-            if block.size >= MIN_MATCH:
-                covered[block.a : block.a + block.size] = [True] * block.size
+    for offset, piece in _pieces(sentence, fragments):
+        minimum = min(MIN_MATCH, len(piece))
+        for text in passages:
+            matcher = SequenceMatcher(None, piece, normalise(text), autojunk=False)
+            for block in matcher.get_matching_blocks():
+                if block.size and block.size >= minimum:
+                    start = offset + block.a
+                    covered[start : start + block.size] = [True] * block.size
     return covered
 
 
@@ -122,7 +144,8 @@ def _retrieval(expectation: Expectation, observation: Observation) -> StageResul
     # the value ("... so that the cooling air can circulate") is not needed to answer.
     # It is aligned as a whole sentence, so the value is matched together with its context.
     end = value_spans[0][1] if value_spans else len(sentence)
-    covered = sentence_coverage(sentence, own)
+    fragments = tuple(normalise(text) for _, text in location.fragments)
+    covered = sentence_coverage(sentence, own, fragments if len(fragments) > 1 else ())
     share = sum(covered[:end]) / end if end else 1.0
     value_covered = any(all(covered[a:b]) for a, b in value_spans)
     if value_covered and share >= RETRIEVAL_COVERAGE:

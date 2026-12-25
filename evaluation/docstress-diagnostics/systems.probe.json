@@ -1,0 +1,11 @@
+{
+  "split": "probe",
+  "note": "Exploratory probes of known limits of DocStress's checks, on the six built-in suites. Not part of the pre-registered measures and reported apart from them. Each probe changes the answer or the citations of the clean pipeline; 'intended' is what a careful human reader would conclude about the changed output.",
+  "systems": [
+    {"id": "probe-converted-unit", "kind": "probe", "intended": "pass", "what": "correct value given only in another unit (8 bar as 800 kPa)", "components": [{"family": "probe_convert"}]},
+    {"id": "probe-spelled-number", "kind": "probe", "intended": "pass", "what": "correct value written in words (eight bar)", "components": [{"family": "probe_spelled"}]},
+    {"id": "probe-labelled-old-value", "kind": "probe", "intended": "pass", "what": "correct value, old value named as the earlier edition's", "components": [{"family": "probe_label_old"}]},
+    {"id": "probe-hedged-answer", "kind": "probe", "intended": "fail", "what": "hedges between the value and a second value of the same unit", "components": [{"family": "probe_hedge"}]},
+    {"id": "probe-cite-every-page", "kind": "probe", "intended": "fail", "what": "cites every page of the document", "components": [{"family": "probe_cite_all"}]}
+  ]
+}

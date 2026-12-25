@@ -287,9 +287,9 @@
      },
      "failed_stage": {
       "extraction": 0,
-      "retrieval": 22,
+      "retrieval": 21,
       "answer": 27,
-      "citation": 11
+      "citation": 12
      },
      "upstream_unobservable": 0,
      "by_family": {
@@ -801,9 +801,9 @@
      },
      "failed_stage": {
       "extraction": 0,
-      "retrieval": 15,
+      "retrieval": 14,
       "answer": 40,
-      "citation": 3
+      "citation": 4
      },
      "upstream_unobservable": 0,
      "by_family": {
@@ -925,8 +925,8 @@
      },
      "failed_stage": {
       "extraction": 0,
-      "retrieval": 1,
-      "answer": 46,
+      "retrieval": 0,
+      "answer": 47,
       "citation": 0
      },
      "upstream_unobservable": 0,
@@ -1829,9 +1829,9 @@
      },
      "failed_stage": {
       "extraction": 0,
-      "retrieval": 2,
+      "retrieval": 0,
       "answer": 14,
-      "citation": 7
+      "citation": 9
      },
      "upstream_unobservable": 0,
      "by_family": {
@@ -1953,8 +1953,8 @@
      },
      "failed_stage": {
       "extraction": 0,
-      "retrieval": 2,
-      "answer": 46,
+      "retrieval": 0,
+      "answer": 48,
       "citation": 0
      },
      "upstream_unobservable": 0,
@@ -2467,8 +2467,8 @@
      },
      "failed_stage": {
       "extraction": 0,
-      "retrieval": 1,
-      "answer": 37,
+      "retrieval": 0,
+      "answer": 38,
       "citation": 0
      },
      "upstream_unobservable": 0,
@@ -2857,9 +2857,9 @@
      },
      "failed_stage": {
       "extraction": 0,
-      "retrieval": 15,
-      "answer": 45,
-      "citation": 2
+      "retrieval": 11,
+      "answer": 47,
+      "citation": 4
      },
      "upstream_unobservable": 0,
      "by_family": {
@@ -2981,8 +2981,8 @@
      },
      "failed_stage": {
       "extraction": 0,
-      "retrieval": 4,
-      "answer": 60,
+      "retrieval": 0,
+      "answer": 64,
       "citation": 0
      },
      "upstream_unobservable": 0,
@@ -3109,9 +3109,9 @@
    },
    "failed_stage": {
     "extraction": 0,
-    "retrieval": 86,
-    "answer": 185,
-    "citation": 29
+    "retrieval": 78,
+    "answer": 187,
+    "citation": 35
    }
   },
   "grounded": {
@@ -3136,8 +3136,8 @@
    },
    "failed_stage": {
     "extraction": 0,
-    "retrieval": 11,
-    "answer": 271,
+    "retrieval": 3,
+    "answer": 279,
     "citation": 1
    }
   },
