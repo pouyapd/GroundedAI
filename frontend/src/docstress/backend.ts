@@ -104,8 +104,9 @@ export interface Backend {
   info(): Promise<Info>;
   run(request: RunRequest, progress: OnProgress): Promise<Report>;
   cancel(): Promise<void>;
-  replay(caseJson: Record<string, unknown>): Promise<ReplayResult>;
-  shrink(caseJson: Record<string, unknown>): Promise<ShrinkResult>;
+  /** `allowUrl`: the URL of an HTTP case, shown to the user and confirmed before the call. */
+  replay(caseJson: Record<string, unknown>, allowUrl?: string): Promise<ReplayResult>;
+  shrink(caseJson: Record<string, unknown>, allowUrl?: string): Promise<ShrinkResult>;
   checkHttp(url: string): Promise<HttpCheckResult>;
 }
 
@@ -121,6 +122,14 @@ async function json<T>(response: Response): Promise<T> {
     throw new Error(detail);
   }
   return (await response.json()) as T;
+}
+
+const allowQuery = (url?: string) => (url ? `?allow_url=${encodeURIComponent(url)}` : "");
+
+/** The URL an HTTP case replays against, or null for built-in targets. */
+export function caseHttpUrl(caseJson: Record<string, unknown>): string | null {
+  const spec = (caseJson.target as { spec?: { name?: string; options?: { url?: unknown } } } | undefined)?.spec;
+  return spec?.name === "http" && typeof spec.options?.url === "string" ? spec.options.url : null;
 }
 
 const post = (body: unknown): RequestInit => ({
@@ -171,12 +180,12 @@ export class LocalBackend implements Backend {
     if (this.current) await fetch(`${this.base}/api/runs/${this.current}/cancel`, { method: "POST" });
   }
 
-  async replay(caseJson: Record<string, unknown>): Promise<ReplayResult> {
-    return json<ReplayResult>(await fetch(`${this.base}/api/replay`, post(caseJson)));
+  async replay(caseJson: Record<string, unknown>, allowUrl?: string): Promise<ReplayResult> {
+    return json<ReplayResult>(await fetch(`${this.base}/api/replay${allowQuery(allowUrl)}`, post(caseJson)));
   }
 
-  async shrink(caseJson: Record<string, unknown>): Promise<ShrinkResult> {
-    return json<ShrinkResult>(await fetch(`${this.base}/api/shrink`, post(caseJson)));
+  async shrink(caseJson: Record<string, unknown>, allowUrl?: string): Promise<ShrinkResult> {
+    return json<ShrinkResult>(await fetch(`${this.base}/api/shrink${allowQuery(allowUrl)}`, post(caseJson)));
   }
 
   async checkHttp(url: string): Promise<HttpCheckResult> {

@@ -28,6 +28,11 @@
   0.9999999999999999). The local app did not serve the per-suite samples. Icon buttons in the run
   history had no distinct accessible names. The run lists of the Failure Explorer and the
   Overview mixed runs of other suites.
+- **Security:** the local app (`docstress ui`) answers only requests addressed to 127.0.0.1 or
+  localhost, refuses POST requests from other web sites, and forbids framing. Replaying or
+  shrinking an HTTP case needs a confirmation of the URL it will call. `HttpTarget` itself now
+  refuses URLs with credentials or without a host. opentelemetry-api in the browser lock was
+  updated to 1.45.2. Details: `docs/SECURITY.md`.
 
 ### DocStress (2026-12-23, branch `docstress/foundation`)
 

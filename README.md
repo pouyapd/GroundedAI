@@ -190,6 +190,10 @@ scripts/                benchmark, sample runs, browser runtime, end-to-end chec
   this.
 * An HTTP target URL is kept for the browser session only. Reports and case files record it as
   the target's configuration (so a case can be replayed); check a report before you share it.
+* Replaying a case from a file against an HTTP target needs your confirmation of its URL, so a
+  file from someone else cannot make DocStress send documents to an address you did not approve.
+* The local app listens on 127.0.0.1 and refuses requests from other web sites and requests
+  addressed to any other host name (DNS rebinding).
 * Policy and reporting: [SECURITY.md](docs/SECURITY.md).
 
 ## Development

@@ -21,6 +21,34 @@ function dropLegacyPublicFiles(outDir: string): Plugin {
   };
 }
 
+// Content-Security-Policy of the built page (not the dev server, whose React preamble is inline).
+// Scripts come only from the page itself and from the pinned Pyodide release on jsDelivr; fetch
+// stays open to http(s) because an HTTP target can be any test instance the user names.
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'",
+  "worker-src 'self'",
+  "connect-src 'self' https: http:",
+  "img-src 'self' data: blob:",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self' data:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'none'",
+].join("; ");
+
+function contentSecurityPolicy(): Plugin {
+  return {
+    name: "docstress-content-security-policy",
+    apply: "build",
+    transformIndexHtml: (html) =>
+      html.replace(
+        "<meta charset=\"UTF-8\" />",
+        `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${CSP}" />`,
+      ),
+  };
+}
+
 // The DocStress UI: a separate entry (docstress.html) and output folder, so the legacy
 // GroundedAI app and its live demo are not touched by it. The browser build (Python in the page)
 // has its own folder, so it never replaces the one `docstress ui` serves.
@@ -29,7 +57,7 @@ export default defineConfig(({ mode }) => {
     mode === "docstress-browser" ? "dist-docstress-browser" : "dist-docstress";
   return {
     base: "./",
-    plugins: [react(), dropLegacyPublicFiles(outDir)],
+    plugins: [react(), contentSecurityPolicy(), dropLegacyPublicFiles(outDir)],
     server: {
       port: 5174,
       proxy: { "/api": "http://127.0.0.1:8770" },

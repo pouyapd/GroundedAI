@@ -6,6 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 
 import {
   RunCancelledError,
+  caseHttpUrl,
   readCatalog,
   readReport,
   type Backend,
@@ -147,6 +148,20 @@ const SELECTED_SUITE_KEY = "docstress.suite";
 export const DEFAULT_SUITE = "arden_hx200";
 
 /** The id of a suite's precomputed sample run. */
+/**
+ * An HTTP case calls /reset on its system and uploads documents there, and a report can come from
+ * someone else. Show the URL and ask first. Returns the confirmed URL, undefined for built-in
+ * targets, or false when the user declines.
+ */
+function confirmHttpCase(caseJson: Record<string, unknown>): string | undefined | false {
+  const url = caseHttpUrl(caseJson);
+  if (!url) return undefined;
+  const ok = window.confirm(
+    `This failure comes from an HTTP system. Replaying it calls /reset on ${url} and uploads the test documents there.\n\nContinue only if this is your own test instance.`,
+  );
+  return ok ? url : false;
+}
+
 export function sampleRunId(suiteId: string): string {
   return `sample-${suiteId}`;
 }
@@ -473,9 +488,12 @@ export function WorkspaceProvider({ backend, samplesUrl, catalogUrl, initialRuns
       const run = runs.find((r) => r.id === runId);
       if (!backend || !run) return;
       const id = `${runId}::${key}`;
+      const caseJson = caseFromReport(run.report, key);
+      const allowUrl = confirmHttpCase(caseJson);
+      if (allowUrl === false) return;
       setReplays((map) => ({ ...map, [id]: "running" }));
       try {
-        const result = await backend.replay(caseFromReport(run.report, key));
+        const result = await backend.replay(caseJson, allowUrl);
         setReplays((map) => ({ ...map, [id]: result }));
         notify(
           result.reproduced
@@ -496,9 +514,12 @@ export function WorkspaceProvider({ backend, samplesUrl, catalogUrl, initialRuns
       const run = runs.find((r) => r.id === runId);
       if (!backend || !run) return null;
       const id = `${runId}::${key}`;
+      const caseJson = caseFromReport(run.report, key);
+      const allowUrl = confirmHttpCase(caseJson);
+      if (allowUrl === false) return null;
       setShrinks((map) => ({ ...map, [id]: "running" }));
       try {
-        const result = await backend.shrink(caseFromReport(run.report, key));
+        const result = await backend.shrink(caseJson, allowUrl);
         setShrinks((map) => ({ ...map, [id]: result }));
         return result;
       } catch (error) {

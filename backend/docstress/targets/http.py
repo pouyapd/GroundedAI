@@ -19,6 +19,7 @@ from __future__ import annotations
 import base64
 import json
 import urllib.error
+import urllib.parse
 import urllib.request
 from collections.abc import Sequence
 from typing import Any
@@ -27,13 +28,28 @@ from docstress.render import RenderedDocument
 from docstress.targets.base import Observation, Target
 
 
+def check_url(url: str) -> str:
+    """The base URL of an HTTP target, or ValueError with a message for the user.
+
+    Every path that builds the target goes through this check: runs, replays and shrinking of
+    case files, the command line and the local app.
+    """
+    parsed = urllib.parse.urlsplit(url.strip())
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        raise ValueError("Enter a full URL that starts with http:// or https://")
+    if parsed.username or parsed.password:
+        raise ValueError(
+            "Do not put credentials in the URL: DocStress sends no secrets. "
+            "Put an authenticating proxy in front of a test instance instead."
+        )
+    return url.strip().rstrip("/")
+
+
 class HttpTarget(Target):
     name = "http"
 
     def __init__(self, url: str, timeout: float = 60.0) -> None:
-        if not url.startswith(("http://", "https://")):
-            raise ValueError("url must start with http:// or https://")
-        self.url = url.rstrip("/")
+        self.url = check_url(url)
         self.timeout = timeout
 
     def describe(self) -> dict[str, Any]:

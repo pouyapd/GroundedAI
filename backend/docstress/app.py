@@ -28,6 +28,8 @@ from docstress import __version__
 from docstress.case import replay
 from docstress.catalog import info
 from docstress.execution import Plan, Progress, RunCancelled, execute, plan_run
+from docstress.guard import LocalOnlyMiddleware
+from docstress.targets.http import check_url
 
 
 class RunRequest(BaseModel):
@@ -71,15 +73,26 @@ def _execute(run: _Run) -> None:
 
 def check_http_url(url: str) -> str:
     """The URL a user typed for the HTTP target, or ValueError with a message for them."""
-    parsed = urllib.parse.urlsplit(url.strip())
-    if parsed.scheme not in ("http", "https") or not parsed.hostname:
-        raise ValueError("Enter a full URL that starts with http:// or https://")
-    if parsed.username or parsed.password:
-        raise ValueError(
-            "Do not put credentials in the URL: DocStress sends no secrets. "
-            "Put an authenticating proxy in front of a test instance instead."
+    return check_url(url)
+
+
+def _confirmed_case(case: dict[str, Any], allow_url: str | None) -> None:
+    """Refuse to replay an HTTP case unless the request names the URL it will contact.
+
+    A case or report file can come from someone else. Replaying an HTTP case resets that system
+    and uploads documents to it, so the interface shows the URL and asks first, and sends it
+    back here as ``allow_url``.
+    """
+    spec = case.get("target", {}).get("spec", {})
+    if spec.get("name") != "http":
+        return
+    url = check_url(str(spec.get("options", {}).get("url", "")))
+    if allow_url is None or check_url(allow_url) != url:
+        raise HTTPException(
+            403,
+            f"This case replays against {url}: it calls /reset there and uploads documents. "
+            "Confirm that this is your own test instance to replay it.",
         )
-    return url.strip().rstrip("/")
 
 
 def probe_http_target(url: str, timeout: float = 5.0) -> dict[str, Any]:
@@ -138,6 +151,7 @@ def _connection_problem(reason: object, timeout: float) -> str:
 
 def create_app(static_dir: Path | None = None) -> FastAPI:
     app = FastAPI(title="DocStress", version=__version__, docs_url="/api/docs")
+    app.add_middleware(LocalOnlyMiddleware)
     runs: dict[str, _Run] = {}
     lock = threading.Lock()
 
@@ -190,8 +204,9 @@ def create_app(static_dir: Path | None = None) -> FastAPI:
         return run.report
 
     @app.post("/api/replay")
-    def replay_case(case: dict[str, Any]) -> dict[str, Any]:
+    def replay_case(case: dict[str, Any], allow_url: str | None = None) -> dict[str, Any]:
         try:
+            _confirmed_case(case, allow_url)
             result = replay(case)
         except (KeyError, ValueError) as error:
             raise HTTPException(422, f"Not a valid case: {error}") from error
@@ -203,10 +218,11 @@ def create_app(static_dir: Path | None = None) -> FastAPI:
         }
 
     @app.post("/api/shrink")
-    def shrink_case(case: dict[str, Any]) -> dict[str, Any]:
+    def shrink_case(case: dict[str, Any], allow_url: str | None = None) -> dict[str, Any]:
         from docstress.shrink import shrink
 
         try:
+            _confirmed_case(case, allow_url)
             result = shrink(case)
         except (KeyError, ValueError, RuntimeError) as error:
             raise HTTPException(422, str(error)) from error

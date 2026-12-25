@@ -48,7 +48,7 @@ export const NAV: NavItem[] = [
   { id: "settings", label: "Settings", icon: Settings },
 ];
 
-const DOCS_URL = "https://github.com/pouyapd/GroundedAI/blob/docstress/foundation/docs/docstress/README.md";
+const DOCS_URL = "https://github.com/pouyapd/GroundedAI/blob/main/docs/docstress/README.md";
 
 function readCollapsed(): boolean {
   try {
