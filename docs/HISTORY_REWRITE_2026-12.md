@@ -18,6 +18,12 @@ settings and the environment fields are unchanged, and a `per_question_removed` 
 * `evaluation/reports/evidence-quality-2026-12/regdocs-test-v2.json` (60 records removed)
 * `evaluation/reports/hardening-2026-12/mdr-test-v1-final.json` (37 records removed)
 
+On 2026-12-25, before DocStress was merged into `main`, the remaining files of both retired sets
+(their READMEs, manifests and `SPEC.md`, and the aggregate reports `regdocs-test-v2.json`,
+`editions-test-v2.json` and `mdr-test-v1-final.json`) were removed from the working tree: no
+current code or test needs them. They stay unchanged in the tag `groundedai-dev-final`; the
+per-question records were not restored, and the sets are not run again.
+
 The material was public for about 30 minutes (GitHub activity log: branch created 17:25:55 UTC,
 history replaced 17:55:31 UTC). It is evaluation material, not credentials or personal data. No
 other branch, tag or release contained it, and `main` was never changed. No pull request had been

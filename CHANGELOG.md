@@ -37,6 +37,10 @@ First release of DocStress; notes for readers in `docs/docstress/RELEASE_NOTES.m
   contrast in both themes; a part of the pipeline that was not reached is drawn dashed instead of
   faded. `scripts/a11y_docstress.py` runs axe-core on every page (no violations found), and the
   end-to-end check covers keyboard use.
+- **Removed:** the remaining files of the two retired GroundedAI held-out sets
+  (`groundedai-regdocs-test-v2`, `groundedai-mdr-test-v1`: READMEs, manifests, the question
+  specification and three aggregate reports). Nothing current used them; they stay unchanged in
+  the tag `groundedai-dev-final`. `fetch_regulatory_corpus.py` no longer downloads their PDFs.
 - **Security:** the local app (`docstress ui`) answers only requests addressed to 127.0.0.1 or
   localhost, refuses POST requests from other web sites, and forbids framing. Replaying or
   shrinking an HTTP case needs a confirmation of the URL it will call. `HttpTarget` itself now

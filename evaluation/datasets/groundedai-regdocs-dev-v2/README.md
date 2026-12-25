@@ -22,7 +22,8 @@ by the change table of Rev.1 (`official`). `EDITIONS.md` explains how the list w
 ## How the questions were made
 
 - Written on 2026-12-07/08 by a separate AI-assisted writing session that received only the
-  specification (`../groundedai-regdocs-test-v2/SPEC.md`) and the extracted text of the
+  specification ([`SPEC.md`](https://github.com/pouyapd/GroundedAI/blob/groundedai-dev-final/evaluation/datasets/groundedai-regdocs-test-v2/SPEC.md), archived in the
+  tag `groundedai-dev-final`) and the extracted text of the
   documents. It had no access to GroundedAI's code, settings, datasets or results.
 - Every quote was copied from the extracted text; `scripts/check_dataset_evidence.py` confirms
   that each quote is on its recorded page with text clean-up v1 and v2.
