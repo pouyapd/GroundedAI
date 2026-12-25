@@ -17,14 +17,14 @@ import { WorkspaceProvider, useWorkspace, type RunEntry } from "./state/workspac
 
 interface Props {
   backend: Backend | null;
-  sampleUrl?: string;
+  samplesUrl?: string;
   catalogUrl?: string;
   initialRuns?: RunEntry[];
 }
 
-export function App({ backend, sampleUrl, catalogUrl, initialRuns }: Props) {
+export function App({ backend, samplesUrl, catalogUrl, initialRuns }: Props) {
   return (
-    <WorkspaceProvider backend={backend} sampleUrl={sampleUrl} catalogUrl={catalogUrl} initialRuns={initialRuns}>
+    <WorkspaceProvider backend={backend} samplesUrl={samplesUrl} catalogUrl={catalogUrl} initialRuns={initialRuns}>
       <Routes />
     </WorkspaceProvider>
   );
@@ -42,16 +42,21 @@ function Routes() {
   // A run named in the address (failure list ?run=, failure detail path) becomes the selected run, once per address.
   const urlRun = section === "failures" ? (path[1] && path[2] ? path[1] : params.get("run")) : null;
   const adopted = useRef<string | null>(null);
-  const { getRun, activeRun, setActiveRun } = ws;
+  const { getRun, activeRun, setActiveRun, suiteId } = ws;
   useEffect(() => {
     if (!urlRun) {
       adopted.current = null;
       return;
     }
-    if (urlRun === adopted.current || !getRun(urlRun)) return;
+    if (urlRun === adopted.current) return;
+    if (!getRun(urlRun)) {
+      // A sample of another suite is fetched once its suite is selected; adopt it when it arrives.
+      if (urlRun.startsWith("sample-") && suiteId !== urlRun.slice("sample-".length)) setActiveRun(urlRun);
+      return;
+    }
     adopted.current = urlRun;
     if (activeRun?.id !== urlRun) setActiveRun(urlRun);
-  }, [urlRun, getRun, activeRun, setActiveRun]);
+  }, [urlRun, getRun, activeRun, setActiveRun, suiteId]);
   const crumbs: { label: string; to?: string }[] = [{ label: navItem.label, to: href([section]) }];
 
   let page;
@@ -66,7 +71,7 @@ function Routes() {
       page = <SystemsPage />;
       break;
     case "runs":
-      page = <RunsPage />;
+      page = <RunsPage key={ws.suiteId} />;
       break;
     case "failures":
       if (path[1] && path[2]) {

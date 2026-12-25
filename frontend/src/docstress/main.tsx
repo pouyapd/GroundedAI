@@ -40,12 +40,13 @@ async function chooseBackend(): Promise<Backend | null> {
   return detectLocal();
 }
 
-const sample = (import.meta.env.VITE_DOCSTRESS_SAMPLE as string | undefined) ?? "./sample-report.json";
+// One precomputed sample report per built-in suite (scripts/build_docstress_sample.py).
+const samples = (import.meta.env.VITE_DOCSTRESS_SAMPLES as string | undefined) ?? "./docstress-samples/";
 
 chooseBackend().then((backend) =>
   createRoot(root).render(
     <StrictMode>
-      <App backend={backend} sampleUrl={sample} catalogUrl="./docstress-catalog.json" />
+      <App backend={backend} samplesUrl={samples} catalogUrl="./docstress-catalog.json" />
     </StrictMode>,
   ),
 );

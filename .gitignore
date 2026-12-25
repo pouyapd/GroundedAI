@@ -99,8 +99,9 @@ evaluation/datasets/groundedai-mdr-test-v1/questions.jsonl
 
 # DocStress run output
 docstress-run/
+docstress-benchmark/
 backend/runs/
 frontend/dist-docstress/
 frontend/dist-docstress-browser/
-frontend/public/sample-report.json
+frontend/public/docstress-samples/
 frontend/public/docstress-catalog.json

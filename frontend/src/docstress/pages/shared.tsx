@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import type { RunRequest, SuiteInfo } from "../backend";
 import { href } from "../state/router";
 import type { RunEntry } from "../state/workspace";
+import type { Report } from "../types";
 import { Badge, EmptyState } from "../ui/ui";
 
 /** The one-click demo run: fast, and it shows the two most telling edit families. */
@@ -13,6 +14,20 @@ export const QUICK_RUN: RunRequest = {
   families: ["boundary_shift", "superseded_edition"],
   facts: ["service_interval", "max_ambient", "weight"],
 };
+
+/** The quick run for a suite: page breaks and stale editions on three of its facts. */
+export function quickRunFor(suite: SuiteInfo | undefined): RunRequest {
+  if (!suite || suite.id === QUICK_RUN.suite) return QUICK_RUN;
+  const asked = [...new Set(suite.source.questions.map((q) => q.fact))];
+  return { ...QUICK_RUN, suite: suite.id, facts: asked.slice(0, 3) };
+}
+
+/** Runs that ran the same tests (same suite, same variants), so their rates can be compared. */
+export function samePlan(a: Report, b: Report): boolean {
+  if (a.suite.id !== b.suite.id || a.variants.length !== b.variants.length) return false;
+  const ids = new Set(a.variants.map((v) => v.id));
+  return b.variants.every((v) => ids.has(v.id));
+}
 
 /** Variants a request would generate (from the catalog's counts), plus the original. */
 export function plannedVariants(suite: SuiteInfo | undefined, families: string[], facts: string[]): number | null {

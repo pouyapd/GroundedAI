@@ -11,7 +11,7 @@ import { href, navigate } from "../state/router";
 import { useWorkspace } from "../state/workspace";
 import type { Rate } from "../types";
 import { Badge, Button, Card, EmptyState, Hint, Segmented, SkeletonCards } from "../ui/ui";
-import { NoRun, PageHeader, QUICK_RUN, SourceBadge, SyntheticBadge, formatWhen, plannedTests } from "./shared";
+import { NoRun, PageHeader, SourceBadge, SyntheticBadge, formatWhen, plannedTests, quickRunFor, samePlan } from "./shared";
 
 function Metric({ label, value, detail, hint, tone }: { label: string; value: string; detail?: string; hint: string; tone?: "good" | "bad" }) {
   return (
@@ -31,7 +31,7 @@ function rateDetail(rate: Rate): string {
 }
 
 export function OverviewPage() {
-  const { activeRun, runs, runsLoading, backend, catalog, startRun, execution, setActiveRun } = useWorkspace();
+  const { activeRun, runs, runsLoading, backend, catalog, startRun, execution, setActiveRun, suiteId } = useWorkspace();
   const [welcome, setWelcome] = useState(() => !readFlag("docstress.welcomeDismissed"));
   const report = activeRun?.report ?? null;
   const evaluated = useMemo(() => (report ? Object.keys(report.targets).filter(isEvaluated) : []), [report]);
@@ -40,8 +40,9 @@ export function OverviewPage() {
   const metrics = useMemo(() => (report && focus ? targetMetrics(report, focus) : null), [report, focus]);
   const allMetrics = useMemo(() => (report ? evaluated.map((t) => targetMetrics(report, t)) : []), [report, evaluated]);
   const ranked = useMemo(() => (report ? rankTargets(report) : []), [report]);
-  const suite = catalog?.suites.find((s) => s.id === QUICK_RUN.suite);
-  const quickTests = plannedTests(suite, QUICK_RUN);
+  const suite = catalog?.suites.find((s) => s.id === suiteId);
+  const quick = quickRunFor(suite);
+  const quickTests = plannedTests(suite, quick);
   const busy = execution.status === "running" || execution.status === "starting";
 
   const showcase = useMemo(() => {
@@ -51,9 +52,11 @@ export function OverviewPage() {
     return [...failures].sort((a, b) => order.indexOf(a.severity) - order.indexOf(b.severity) || Number(b.row.flipped) - Number(a.row.flipped))[0] ?? null;
   }, [report]);
 
-  // History: every run (oldest first) that tested this target.
+  // History: the dated runs (oldest first) that ran the same tests as the run shown, so rates are comparable.
   const history = useMemo(() => {
-    const dated = runs.filter((r) => r.createdAt).sort((a, b) => (a.createdAt ?? "").localeCompare(b.createdAt ?? ""));
+    const dated = runs
+      .filter((r) => r.createdAt && report && samePlan(r.report, report))
+      .sort((a, b) => (a.createdAt ?? "").localeCompare(b.createdAt ?? ""));
     const targets = [...new Set(dated.flatMap((r) => Object.keys(r.report.targets).filter(isEvaluated)))];
     return {
       labels: dated.map((r) => formatWhen(r.createdAt)),
@@ -66,7 +69,7 @@ export function OverviewPage() {
         }),
       })),
     };
-  }, [runs]);
+  }, [runs, report]);
 
   function dismissWelcome() {
     writeFlag("docstress.welcomeDismissed", true);
@@ -75,7 +78,7 @@ export function OverviewPage() {
 
   async function quickRun() {
     navigate(["runs"]);
-    await startRun(QUICK_RUN);
+    await startRun(quick);
   }
 
   if (runsLoading && !report) {
@@ -124,7 +127,11 @@ export function OverviewPage() {
               <span className="ds-step-num">1</span>
               <div>
                 <strong>Explore the sample run</strong>
-                <p>402 tests of GroundedAI, a naive baseline and a control, measured with the same engine.</p>
+                <p>
+                  {report
+                    ? `${report.results.length} tests of ${Object.keys(report.targets).map(targetLabel).join(", ")} on ${report.suite.title}, measured with the same engine.`
+                    : "Precomputed results of the built-in targets on this suite."}
+                </p>
                 <a className="ds-link" href={href(["analytics"])}>
                   Open the failure heatmap <ArrowRight size={14} aria-hidden="true" />
                 </a>
@@ -136,7 +143,7 @@ export function OverviewPage() {
                 <strong>Run a test yourself</strong>
                 <p>
                   {backend
-                    ? `${quickTests ?? "About 100"} tests on 3 facts, page breaks and stale editions. ${backend.kind === "browser" ? "Runs in this page, nothing is uploaded." : "Runs on the local server."}`
+                    ? `${quickTests ?? "About 60"} tests on ${quick.facts?.length ?? 3} facts, page breaks and stale editions. ${backend.kind === "browser" ? "Runs in this page, nothing is uploaded." : "Runs on the local server."}`
                     : "Start `docstress ui` or open the browser build to run tests."}
                 </p>
                 <Button variant="primary" size="sm" icon={Play} onClick={quickRun} disabled={!backend || busy}>
@@ -306,10 +313,10 @@ export function OverviewPage() {
             />
           </Card>
 
-          <Card title="Test execution history" subtitle="Tests passed per run, for every run saved in this browser">
+          <Card title="Test execution history" subtitle="Tests passed per run, for the runs saved in this browser that ran the same tests as this one">
             {history.labels.length < 2 ? (
               <EmptyState icon={History} title={history.labels.length ? "One run so far" : "No dated runs yet"}>
-                <p>History appears after two runs. The sample run is precomputed and has no date.</p>
+                <p>History appears after two dated runs with the same suite and tests. The sample run is precomputed and has no date.</p>
               </EmptyState>
             ) : (
               <LineChart xLabels={history.labels} series={history.series} caption="Tests passed per run" />

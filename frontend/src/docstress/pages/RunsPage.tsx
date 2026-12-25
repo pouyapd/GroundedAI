@@ -8,7 +8,7 @@ import { EDIT_FAMILIES, isEvaluated } from "../metrics";
 import { href, navigate } from "../state/router";
 import { useWorkspace, type RunEntry } from "../state/workspace";
 import { Badge, Button, Card, EmptyState, IconButton, useNow } from "../ui/ui";
-import { PageHeader, QUICK_RUN, SourceBadge, formatDuration, formatWhen, plannedTests, plannedVariants } from "./shared";
+import { PageHeader, SourceBadge, formatDuration, formatWhen, plannedTests, plannedVariants, quickRunFor } from "./shared";
 
 const DEFAULT_TARGETS = ["grounded", "naive", "reference"];
 
@@ -16,8 +16,8 @@ export function RunsPage() {
   const ws = useWorkspace();
   const { backend, catalog, catalogState, execution, mode } = ws;
   const suite = catalog?.suites.find((s) => s.id === ws.suiteId) ?? catalog?.suites[0];
-  // Start from the run in progress (or just finished), so the form shows what is running.
-  const current = execution.request;
+  // Start from the run in progress (or just finished) of this suite, so the form shows what is running.
+  const current = execution.request?.suite === suite?.id ? execution.request : null;
   const [targets, setTargets] = useState<string[]>(() => current?.targets ?? DEFAULT_TARGETS);
   const [families, setFamilies] = useState<string[]>(() => current?.families ?? [...EDIT_FAMILIES]);
   const [facts, setFacts] = useState<string[]>(() => current?.facts ?? []);
@@ -45,9 +45,10 @@ export function RunsPage() {
   }
 
   function applyQuick() {
-    setTargets(QUICK_RUN.targets);
-    setFamilies(QUICK_RUN.families ?? []);
-    setFacts(QUICK_RUN.facts ?? []);
+    const quick = quickRunFor(suite);
+    setTargets(quick.targets);
+    setFamilies(quick.families ?? []);
+    setFacts(quick.facts ?? []);
   }
 
   function applyFull() {

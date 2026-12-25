@@ -10,7 +10,7 @@ import { navigate } from "../state/router";
 import { useWorkspace } from "../state/workspace";
 import type { Stage } from "../types";
 import { Card, EmptyState, Segmented, Skeleton } from "../ui/ui";
-import { NoRun, PageHeader, SourceBadge, SyntheticBadge, formatWhen } from "./shared";
+import { NoRun, PageHeader, SourceBadge, SyntheticBadge, formatWhen, samePlan } from "./shared";
 
 const Landscape3D = lazy(() => import("../charts/Landscape3D"));
 
@@ -77,7 +77,10 @@ export function AnalyticsPage() {
   const fillerLabels = filler.find((f) => f.points.length)?.points.map((p) => p.label) ?? [];
 
   const history = useMemo(() => {
-    const dated = ws.runs.filter((r) => r.createdAt).sort((a, b) => (a.createdAt ?? "").localeCompare(b.createdAt ?? ""));
+    // Only runs of the same tests as the run shown: a rate over another test plan is not comparable.
+    const dated = ws.runs
+      .filter((r) => r.createdAt && report && samePlan(r.report, report))
+      .sort((a, b) => (a.createdAt ?? "").localeCompare(b.createdAt ?? ""));
     return {
       labels: dated.map((r) => formatWhen(r.createdAt)),
       series: targets.map((target) => ({
@@ -88,7 +91,7 @@ export function AnalyticsPage() {
         }),
       })),
     };
-  }, [ws.runs, targets]);
+  }, [ws.runs, targets, report]);
 
   if (!report || !run) {
     return (
@@ -220,10 +223,10 @@ export function AnalyticsPage() {
             </Card>
           </div>
 
-          <Card title="Failure rate across runs" subtitle="Every dated run saved in this browser that tested these targets">
+          <Card title="Failure rate across runs" subtitle="Dated runs saved in this browser that ran the same suite and tests as this one">
             {history.labels.length < 2 ? (
               <EmptyState icon={Grid3x3} title="Needs two or more dated runs">
-                <p>Run a test suite twice (for example after changing a target) to compare runs here.</p>
+                <p>Run the same tests twice (for example after changing a target) to compare the runs here.</p>
               </EmptyState>
             ) : (
               <LineChart xLabels={history.labels} series={history.series} caption="Failure rate per run" yLabel="Tests failed" />

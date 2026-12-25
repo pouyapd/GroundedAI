@@ -67,6 +67,8 @@ interface Workspace {
   startRuntime: () => Promise<void>;
   runs: RunEntry[];
   runsLoading: boolean;
+  /** Built-in suites plus the suites of opened reports, for the suite selector. */
+  suites: { id: string; title: string }[];
   activeRun: RunEntry | null;
   setActiveRun: (id: string) => void;
   getRun: (id: string | null | undefined) => RunEntry | null;
@@ -139,32 +141,45 @@ function writeSession(key: string, value: string) {
   }
 }
 
-/** The run this tab shows, kept across reloads (per tab, never sent anywhere). */
+/** The run and suite this tab shows, kept across reloads (per tab, never sent anywhere). */
 const SELECTED_RUN_KEY = "docstress.selectedRun";
+const SELECTED_SUITE_KEY = "docstress.suite";
+export const DEFAULT_SUITE = "arden_hx200";
+
+/** The id of a suite's precomputed sample run. */
+export function sampleRunId(suiteId: string): string {
+  return `sample-${suiteId}`;
+}
 
 interface Props {
   backend: Backend | null;
-  sampleUrl?: string;
+  /** Folder of the precomputed sample reports, one `<suite id>.json` per built-in suite. */
+  samplesUrl?: string;
   catalogUrl?: string;
   /** Runs to start with (tests, or a report opened from elsewhere). */
   initialRuns?: RunEntry[];
   children: ReactNode;
 }
 
-export function WorkspaceProvider({ backend, sampleUrl, catalogUrl, initialRuns, children }: Props) {
+export function WorkspaceProvider({ backend, samplesUrl, catalogUrl, initialRuns, children }: Props) {
   const mode = backend?.kind ?? "viewer";
   const [catalog, setCatalog] = useState<Info | null>(null);
   const [catalogState, setCatalogState] = useState<"loading" | "ready" | "missing">("loading");
   const [runtimeStage, setRuntimeStage] = useState<string | null>(null);
   const [runtimeReady, setRuntimeReady] = useState(mode === "local");
   const [runs, setRuns] = useState<RunEntry[]>(initialRuns ?? []);
-  const [runsLoading, setRunsLoading] = useState(!initialRuns);
-  const [activeId, setActiveId] = useState<string | null>(initialRuns?.[0]?.id ?? null);
+  const [storedLoaded, setStoredLoaded] = useState(Boolean(initialRuns));
+  const [samples, setSamples] = useState<Record<string, "loading" | "ready" | "missing">>({});
+  const [activeId, setActiveId] = useState<string | null>(() =>
+    initialRuns ? (initialRuns[0]?.id ?? null) : readSession(SELECTED_RUN_KEY) || null,
+  );
   const [storageAvailable, setStorageAvailable] = useState(typeof indexedDB !== "undefined");
   const [execution, setExecution] = useState<Execution>(IDLE);
   const [replays, setReplays] = useState<Record<string, ReplayState>>({});
   const [shrinks, setShrinks] = useState<Record<string, ShrinkState>>({});
-  const [suiteId, setSuiteId] = useState("arden_hx200");
+  const [suiteId, setSuiteIdState] = useState(() =>
+    initialRuns ? (initialRuns[0]?.report.suite.id ?? DEFAULT_SUITE) : readSession(SELECTED_SUITE_KEY) || DEFAULT_SUITE,
+  );
   const [httpUrl, setHttpUrlState] = useState(() => readSession("docstress.httpUrl"));
   const [toasts, setToasts] = useState<Toast[]>([]);
   const nextToast = useRef(1);
@@ -205,45 +220,57 @@ export function WorkspaceProvider({ backend, sampleUrl, catalogUrl, initialRuns,
     });
   }, [backend]);
 
-  // Runs: the sample shipped with the page, then the runs saved in this browser.
+  // Runs saved in this browser.
   useEffect(() => {
     if (initialRuns) return;
     let alive = true;
-    const sample = sampleUrl
-      ? readReport(sampleUrl).then(
-          (report): RunEntry => ({
-            id: "sample",
-            label: "Sample run: all edit families, 3 targets",
-            source: "sample",
-            createdAt: null,
-            durationMs: null,
-            request: null,
-            report,
-            saved: false,
-          }),
-          () => null,
-        )
-      : Promise.resolve(null);
-    Promise.all([sample, loadRuns()]).then(([sampleRun, stored]) => {
+    loadRuns().then((stored) => {
       if (!alive) return;
       const saved: RunEntry[] = stored.map((s) => ({ ...s, request: s.request as RunRequest | null, saved: true }));
-      const all = [...saved, ...(sampleRun ? [sampleRun] : [])];
-      setRuns((current) => [...current, ...all.filter((r) => !current.some((c) => c.id === r.id))]);
-      // After a reload, show the run this tab showed before, if it still exists.
-      const remembered = readSession(SELECTED_RUN_KEY);
-      const known = (id: string) => all.some((r) => r.id === id);
-      setActiveId((current) => current ?? (remembered && known(remembered) ? remembered : null) ?? saved[0]?.id ?? sampleRun?.id ?? null);
-      setRunsLoading(false);
+      setRuns((current) => [...current, ...saved.filter((r) => !current.some((c) => c.id === r.id))]);
+      setStoredLoaded(true);
     });
     return () => {
       alive = false;
     };
-  }, [sampleUrl, initialRuns]);
+  }, [initialRuns]);
+
+  // The precomputed sample of the suite on screen, fetched the first time that suite is shown.
+  useEffect(() => {
+    if (initialRuns || !samplesUrl || samples[suiteId]) return;
+    setSamples((map) => ({ ...map, [suiteId]: "loading" }));
+    readReport(`${samplesUrl}${encodeURIComponent(suiteId)}.json`).then(
+      (report) => {
+        const id = sampleRunId(suiteId);
+        const targets = Object.keys(report.targets).length;
+        const entry: RunEntry = {
+          id,
+          label: `Sample run: all edit families, ${targets} targets`,
+          source: "sample",
+          createdAt: null,
+          durationMs: null,
+          request: null,
+          report,
+          saved: false,
+        };
+        setRuns((current) => (current.some((r) => r.id === id) ? current : [...current, entry]));
+        setSamples((map) => ({ ...map, [suiteId]: "ready" }));
+      },
+      () => setSamples((map) => ({ ...map, [suiteId]: "missing" })),
+    );
+  }, [suiteId, samplesUrl, initialRuns, samples]);
+
+  const runsLoading =
+    !storedLoaded || (Boolean(samplesUrl) && !initialRuns && (samples[suiteId] ?? "loading") === "loading");
 
   // Selecting a run also moves a page whose address names another run (failure list or detail) to the selected one,
   // so the page and the run selector never disagree.
   const selectRun = useCallback((id: string) => {
     setActiveId(id);
+    // The suite follows the run, so the two selectors never disagree.
+    const run = runsRef.current.find((r) => r.id === id);
+    const suite = run?.report.suite.id ?? (id.startsWith("sample-") ? id.slice("sample-".length) : null);
+    if (suite) setSuiteIdState(suite);
     if (typeof window === "undefined") return;
     const { path, params } = parseHash(window.location.hash);
     if (path[0] !== "failures") return;
@@ -252,9 +279,10 @@ export function WorkspaceProvider({ backend, sampleUrl, catalogUrl, initialRuns,
     navigate(["failures"], { ...Object.fromEntries(params), run: id }, true);
   }, []);
 
-  useEffect(() => {
-    if (activeId) writeSession(SELECTED_RUN_KEY, activeId);
-  }, [activeId]);
+  const setSuiteId = useCallback((id: string) => {
+    setSuiteIdState(id);
+    setActiveId((current) => (current && runsRef.current.find((r) => r.id === current)?.report.suite.id === id ? current : null));
+  }, []);
 
   const runsRef = useRef(runs);
   useEffect(() => {
@@ -262,12 +290,35 @@ export function WorkspaceProvider({ backend, sampleUrl, catalogUrl, initialRuns,
   }, [runs]);
 
   const getRun = useCallback((id: string | null | undefined) => runs.find((r) => r.id === id) ?? null, [runs]);
-  const activeRun = useMemo(() => runs.find((r) => r.id === activeId) ?? runs[0] ?? null, [runs, activeId]);
+  // The selected run if it belongs to the suite on screen; otherwise that suite's newest run, then its sample.
+  const activeRun = useMemo(() => {
+    const chosen = runs.find((r) => r.id === activeId);
+    if (chosen && chosen.report.suite.id === suiteId) return chosen;
+    const own = runs.filter((r) => r.report.suite.id === suiteId);
+    return own.find((r) => r.source !== "sample") ?? own[0] ?? null;
+  }, [runs, activeId, suiteId]);
+
+  useEffect(() => {
+    if (activeRun) writeSession(SELECTED_RUN_KEY, activeRun.id);
+  }, [activeRun]);
+  useEffect(() => {
+    writeSession(SELECTED_SUITE_KEY, suiteId);
+  }, [suiteId]);
+
+  const suites = useMemo(() => {
+    const list = (catalog?.suites ?? []).map((s) => ({ id: s.id, title: s.title }));
+    for (const r of runs) {
+      if (!list.some((s) => s.id === r.report.suite.id)) list.push({ id: r.report.suite.id, title: r.report.suite.title });
+    }
+    if (!list.some((s) => s.id === suiteId)) list.push({ id: suiteId, title: suiteId });
+    return list;
+  }, [catalog, runs, suiteId]);
 
   const addRun = useCallback(
     async (entry: RunEntry) => {
       setRuns((list) => [entry, ...list.filter((r) => r.id !== entry.id)]);
       setActiveId(entry.id);
+      setSuiteIdState(entry.report.suite.id);
       if (entry.source === "file") return;
       const stored: StoredRun = {
         id: entry.id,
@@ -298,7 +349,7 @@ export function WorkspaceProvider({ backend, sampleUrl, catalogUrl, initialRuns,
         // The same content already in the list (the sample, a saved run, an earlier import): show that one.
         const existing = runsRef.current.find((r) => sameReport(r.report, report));
         if (existing) {
-          setActiveId(existing.id);
+          selectRun(existing.id);
           notify({
             tone: "info",
             title: "Already open",
@@ -321,7 +372,7 @@ export function WorkspaceProvider({ backend, sampleUrl, catalogUrl, initialRuns,
         notify({ tone: "error", title: "Could not open the report", body: error instanceof Error ? error.message : String(error) });
       }
     },
-    [addRun, notify],
+    [addRun, notify, selectRun],
   );
 
   const removeRun = useCallback(async (id: string) => {
@@ -475,6 +526,7 @@ export function WorkspaceProvider({ backend, sampleUrl, catalogUrl, initialRuns,
     startRuntime,
     runs,
     runsLoading,
+    suites,
     activeRun,
     setActiveRun: selectRun,
     getRun,

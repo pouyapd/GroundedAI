@@ -1,0 +1,394 @@
+{
+  "id": "kestrel_sla",
+  "title": "Kestrel Cloud Storage service terms",
+  "description": "A fictional cloud storage provider's service level agreement, service description and support policy. Mostly tables, with pairs of similar figures (two response times, two storage limits, several percentages) that only the label or a condition tells apart.",
+  "filler": [
+    "Terms in this document have the meaning given in the master agreement.",
+    "The customer is responsible for the accuracy of the contact details it provides.",
+    "Headings are for convenience only and do not affect interpretation.",
+    "Kestrel may update this document by giving notice through the customer portal.",
+    "Nothing in this document limits the rights of the customer under applicable law.",
+    "References to the service include all features described in the order form."
+  ],
+  "superseded_notice": "This version of the document has been superseded and is kept for reference only. It does not describe the current terms of the service.",
+  "facts": [
+    {
+      "id": "uptime",
+      "document": "sla",
+      "label": "Monthly availability target",
+      "value": {
+        "number": 99.9,
+        "unit": "%"
+      },
+      "alternative": {
+        "number": 99.5,
+        "unit": "%"
+      }
+    },
+    {
+      "id": "service_credit",
+      "document": "sla",
+      "label": "Service credit below the target",
+      "value": {
+        "number": 10,
+        "unit": "%"
+      },
+      "alternative": {
+        "number": 25,
+        "unit": "%"
+      }
+    },
+    {
+      "id": "maintenance_notice",
+      "document": "sla",
+      "label": "Advance notice of maintenance",
+      "value": {
+        "number": 5,
+        "unit": "day"
+      },
+      "alternative": {
+        "number": 10,
+        "unit": "day"
+      }
+    },
+    {
+      "id": "included_storage",
+      "document": "description",
+      "label": "Included storage per subscription",
+      "value": {
+        "number": 250,
+        "unit": "GB"
+      },
+      "alternative": {
+        "number": 500,
+        "unit": "GB"
+      }
+    },
+    {
+      "id": "max_file_size",
+      "document": "description",
+      "label": "Maximum size of a single file",
+      "value": {
+        "number": 5,
+        "unit": "GB"
+      },
+      "alternative": {
+        "number": 10,
+        "unit": "GB"
+      }
+    },
+    {
+      "id": "backup_interval",
+      "document": "description",
+      "label": "Metadata backup interval",
+      "value": {
+        "number": 6,
+        "unit": "h"
+      },
+      "alternative": {
+        "number": 12,
+        "unit": "h"
+      }
+    },
+    {
+      "id": "retention",
+      "document": "description",
+      "label": "Recovery period for deleted files",
+      "value": {
+        "number": 30,
+        "unit": "day"
+      },
+      "alternative": {
+        "number": 14,
+        "unit": "day"
+      }
+    },
+    {
+      "id": "p1_response",
+      "document": "support",
+      "label": "Priority 1 first response time",
+      "value": {
+        "number": 30,
+        "unit": "min"
+      },
+      "alternative": {
+        "number": 15,
+        "unit": "min"
+      }
+    },
+    {
+      "id": "p2_response",
+      "document": "support",
+      "label": "Priority 2 first response time",
+      "value": {
+        "number": 4,
+        "unit": "h"
+      },
+      "alternative": {
+        "number": 8,
+        "unit": "h"
+      }
+    }
+  ],
+  "documents": [
+    {
+      "id": "sla",
+      "title": "Kestrel Cloud Storage Service Level Agreement",
+      "filename": "kestrel_service_level_agreement.pdf",
+      "blocks": [
+        {
+          "kind": "heading",
+          "text": "1 Scope"
+        },
+        {
+          "kind": "paragraph",
+          "text": "This Service Level Agreement applies to every customer of Kestrel Cloud Storage with a paid subscription. It describes the availability that Kestrel commits to, how availability is measured and what the customer receives if a commitment is missed. Free trial accounts are excluded."
+        },
+        {
+          "kind": "heading",
+          "text": "2 Availability"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Availability is measured each calendar month by automated probes in three regions. A minute counts as unavailable when no region can store or read an object. Scheduled maintenance announced in advance does not count as unavailable time."
+        },
+        {
+          "kind": "table",
+          "rows": [
+            [
+              "Monthly availability target",
+              "{fact:uptime}"
+            ],
+            [
+              "Measurement interval",
+              "one minute"
+            ],
+            [
+              "Reporting",
+              "monthly, in the customer portal"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "text": "3 Service credits"
+        },
+        {
+          "kind": "paragraph",
+          "text": "If availability in a month falls below the target, the customer may claim a service credit. The credit for a month with availability below the target is {fact:service_credit} of the monthly fee for the affected subscription. Where availability falls below 95% the credit is 50% of the monthly fee instead."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Credits must be claimed through the customer portal before the end of the following month. Credits are deducted from the next invoice and are not paid out in cash. They are the only remedy for missed availability."
+        },
+        {
+          "kind": "heading",
+          "text": "4 Scheduled maintenance"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Kestrel announces scheduled maintenance at least {fact:maintenance_notice} in advance by email and in the customer portal. Maintenance is carried out at weekends between midnight and six in the morning, Central European Time, wherever possible."
+        },
+        {
+          "kind": "heading",
+          "text": "5 Exclusions"
+        },
+        {
+          "kind": "paragraph",
+          "text": "The commitments in this agreement do not apply to unavailability caused by the customer's own systems or network, by a suspension of the account for non-payment, or by events outside Kestrel's reasonable control."
+        }
+      ]
+    },
+    {
+      "id": "description",
+      "title": "Kestrel Cloud Storage Service Description",
+      "filename": "kestrel_service_description.pdf",
+      "blocks": [
+        {
+          "kind": "heading",
+          "text": "Overview"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Kestrel Cloud Storage stores files as objects in buckets. Customers manage buckets and access rights in the customer portal or through the programming interface. All data is encrypted at rest and in transit."
+        },
+        {
+          "kind": "heading",
+          "text": "Plan limits"
+        },
+        {
+          "kind": "table",
+          "rows": [
+            [
+              "Included storage per subscription",
+              "{fact:included_storage}"
+            ],
+            [
+              "Maximum size of a single file",
+              "{fact:max_file_size}"
+            ],
+            [
+              "Number of buckets",
+              "unlimited"
+            ],
+            [
+              "Programming interface requests",
+              "unlimited"
+            ]
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Storage above the included amount is billed per gigabyte per month at the rate in the order form. Files larger than the maximum size must be split before upload; the programming interface rejects them with an error."
+        },
+        {
+          "kind": "heading",
+          "text": "Data protection"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Kestrel copies every object to a second data centre. In addition, a backup of the metadata of every bucket is taken every {fact:backup_interval}, so that a bucket can be restored if its settings are changed by mistake."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Deleted files are kept in a recovery area for {fact:retention} after deletion. During this time the customer can restore them from the customer portal. After this period they are removed permanently and cannot be recovered by Kestrel."
+        }
+      ]
+    },
+    {
+      "id": "support",
+      "title": "Kestrel Support Policy",
+      "filename": "kestrel_support_policy.pdf",
+      "blocks": [
+        {
+          "kind": "heading",
+          "text": "Support channels"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Customers can open a support ticket in the customer portal at any time. Telephone support is available for the most urgent incidents only. Each ticket receives a priority when it is opened, based on the impact described by the customer."
+        },
+        {
+          "kind": "heading",
+          "text": "Response times"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Kestrel aims to resolve every incident as quickly as possible. The first response times below are commitments; resolution times depend on the nature of the incident."
+        },
+        {
+          "kind": "table",
+          "rows": [
+            [
+              "Priority 1 first response time",
+              "{fact:p1_response}"
+            ],
+            [
+              "Priority 2 first response time",
+              "{fact:p2_response}"
+            ],
+            [
+              "Priority 3 first response time",
+              "next business day"
+            ]
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Priority 1 means that the service is unavailable. Priority 2 means that the service works but is degraded. Priority 3 covers questions and requests."
+        },
+        {
+          "kind": "heading",
+          "text": "Escalation"
+        },
+        {
+          "kind": "paragraph",
+          "text": "If an incident is not resolved within a reasonable time, the customer may ask for it to be escalated to the duty manager. Escalation does not change the service credits described in the Service Level Agreement."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q_uptime",
+      "fact": "uptime",
+      "text": "What monthly availability does Kestrel Cloud Storage commit to?",
+      "paraphrases": [
+        "What is the availability target in the Kestrel service level agreement?",
+        "What uptime percentage does Kestrel promise each month?"
+      ]
+    },
+    {
+      "id": "q_service_credit",
+      "fact": "service_credit",
+      "text": "How large is the service credit when monthly availability is below the target but not below 95%?",
+      "paraphrases": [
+        "What share of the monthly fee is credited when Kestrel misses its availability target by a small margin?",
+        "If availability is slightly below the target, how much of the monthly fee is credited?"
+      ]
+    },
+    {
+      "id": "q_maintenance_notice",
+      "fact": "maintenance_notice",
+      "text": "How far in advance does Kestrel announce scheduled maintenance?",
+      "paraphrases": [
+        "How much notice is given before scheduled maintenance?",
+        "How many days before scheduled maintenance does Kestrel inform customers?"
+      ]
+    },
+    {
+      "id": "q_included_storage",
+      "fact": "included_storage",
+      "text": "How much storage is included in a Kestrel subscription?",
+      "paraphrases": [
+        "What amount of storage comes with each subscription?",
+        "How many gigabytes of storage are included per subscription?"
+      ]
+    },
+    {
+      "id": "q_max_file_size",
+      "fact": "max_file_size",
+      "text": "What is the maximum size of a single file in Kestrel Cloud Storage?",
+      "paraphrases": [
+        "How large can one file be in Kestrel Cloud Storage?",
+        "What is the largest file that can be uploaded?"
+      ]
+    },
+    {
+      "id": "q_backup_interval",
+      "fact": "backup_interval",
+      "text": "How often is the metadata of every bucket backed up?",
+      "paraphrases": [
+        "At what interval does Kestrel back up bucket metadata?",
+        "How frequently are bucket settings backed up?"
+      ]
+    },
+    {
+      "id": "q_retention",
+      "fact": "retention",
+      "text": "How long are deleted files kept in the recovery area?",
+      "paraphrases": [
+        "For how long can a customer restore a deleted file?",
+        "How long after deletion can files still be recovered?"
+      ]
+    },
+    {
+      "id": "q_p1_response",
+      "fact": "p1_response",
+      "text": "What is the first response time for a priority 1 incident?",
+      "paraphrases": [
+        "How quickly does Kestrel first respond when the service is unavailable?",
+        "Within what time does support first respond to a priority 1 ticket?"
+      ]
+    },
+    {
+      "id": "q_p2_response",
+      "fact": "p2_response",
+      "text": "What is the first response time for a priority 2 incident?",
+      "paraphrases": [
+        "How quickly does Kestrel first respond when the service is degraded?",
+        "Within what time does support first respond to a priority 2 ticket?"
+      ]
+    }
+  ]
+}

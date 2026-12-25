@@ -1,0 +1,395 @@
+{
+  "id": "harbor_ebike",
+  "title": "Harbor Trail 500 e-bike documentation",
+  "description": "A fictional electric bicycle: an owner's manual, a specification sheet and a dealer service notice. Distances appear in two units (km and km/h), two weights differ only by what they include, and one interval is set by the later notice.",
+  "filler": [
+    "Keep this manual with the bicycle and give it to the next owner.",
+    "Read each section completely before you carry out the work it describes.",
+    "The illustrations may differ in detail from your bicycle.",
+    "Ask your dealer if any part of these instructions is unclear.",
+    "Local traffic rules apply in addition to this manual.",
+    "Use only parts and accessories approved by the manufacturer."
+  ],
+  "superseded_notice": "This edition has been superseded by a later edition and is kept for reference only. Do not use it to ride, adjust or service the bicycle.",
+  "facts": [
+    {
+      "id": "tyre_pressure",
+      "document": "manual",
+      "label": "Recommended tyre pressure",
+      "value": {
+        "number": 3.5,
+        "unit": "bar"
+      },
+      "alternative": {
+        "number": 4,
+        "unit": "bar"
+      }
+    },
+    {
+      "id": "range_eco",
+      "document": "manual",
+      "label": "Range in eco mode",
+      "value": {
+        "number": 90,
+        "unit": "km"
+      },
+      "alternative": {
+        "number": 110,
+        "unit": "km"
+      }
+    },
+    {
+      "id": "charge_time",
+      "document": "manual",
+      "label": "Full charging time",
+      "value": {
+        "number": 5,
+        "unit": "h"
+      },
+      "alternative": {
+        "number": 6,
+        "unit": "h"
+      }
+    },
+    {
+      "id": "storage_charge",
+      "document": "manual",
+      "label": "Battery charge for storage",
+      "value": {
+        "number": 60,
+        "unit": "%"
+      },
+      "alternative": {
+        "number": 40,
+        "unit": "%"
+      }
+    },
+    {
+      "id": "battery_capacity",
+      "document": "spec",
+      "label": "Battery capacity",
+      "value": {
+        "number": 500,
+        "unit": "Wh"
+      },
+      "alternative": {
+        "number": 625,
+        "unit": "Wh"
+      }
+    },
+    {
+      "id": "assist_speed",
+      "document": "spec",
+      "label": "Maximum assisted speed",
+      "value": {
+        "number": 25,
+        "unit": "km/h"
+      },
+      "alternative": {
+        "number": 20,
+        "unit": "km/h"
+      }
+    },
+    {
+      "id": "bike_weight",
+      "document": "spec",
+      "label": "Weight of the bicycle",
+      "value": {
+        "number": 24,
+        "unit": "kg"
+      },
+      "alternative": {
+        "number": 26,
+        "unit": "kg"
+      }
+    },
+    {
+      "id": "max_total_weight",
+      "document": "spec",
+      "label": "Maximum total weight",
+      "value": {
+        "number": 130,
+        "unit": "kg"
+      },
+      "alternative": {
+        "number": 120,
+        "unit": "kg"
+      }
+    },
+    {
+      "id": "battery_warranty",
+      "document": "spec",
+      "label": "Battery warranty",
+      "value": {
+        "number": 24,
+        "unit": "month"
+      },
+      "alternative": {
+        "number": 36,
+        "unit": "month"
+      }
+    },
+    {
+      "id": "chain_interval",
+      "document": "notice",
+      "label": "Chain replacement interval",
+      "value": {
+        "number": 3000,
+        "unit": "km"
+      },
+      "alternative": {
+        "number": 2500,
+        "unit": "km"
+      }
+    }
+  ],
+  "documents": [
+    {
+      "id": "manual",
+      "title": "Harbor Trail 500 Owner's Manual",
+      "filename": "harbor_trail500_owners_manual.pdf",
+      "blocks": [
+        {
+          "kind": "heading",
+          "text": "1 Before your first ride"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Congratulations on your new Harbor Trail 500. This manual explains how to use, charge and care for the bicycle and its electric drive. Read the safety instructions before your first ride, and have the bicycle checked by your dealer if it was damaged in transport."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Check the tyres before every ride. Inflate them to {fact:tyre_pressure}, the pressure that gives the best balance between grip and rolling resistance on mixed surfaces. Never exceed the maximum pressure printed on the side of the tyre."
+        },
+        {
+          "kind": "heading",
+          "text": "2 Riding with assistance"
+        },
+        {
+          "kind": "paragraph",
+          "text": "The drive supports you only while you pedal. Choose the assistance level with the buttons on the left handlebar: eco, tour or turbo. Higher levels make riding easier but use more energy."
+        },
+        {
+          "kind": "paragraph",
+          "text": "With a fully charged battery, the typical range in eco mode is up to {fact:range_eco} on level ground in mild weather. In turbo mode the range falls to about 45 km. Cold weather, headwind, hills and a heavy load all reduce the range."
+        },
+        {
+          "kind": "heading",
+          "text": "3 Charging the battery"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Charge the battery with the supplied charger only, indoors, on a surface that does not burn. The battery can be charged on the bicycle or removed from it."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Charging an empty battery to full takes about {fact:charge_time}. The charger switches off automatically when the battery is full, and the lights on the battery show the charge level in steps of twenty per cent."
+        },
+        {
+          "kind": "heading",
+          "text": "4 Storage"
+        },
+        {
+          "kind": "paragraph",
+          "text": "If you will not ride the bicycle for more than a month, remove the battery and store it in a dry room at room temperature. Charge it to about {fact:storage_charge} before storage, and check the charge level every three months."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Do not store the battery fully charged or completely empty for a long time, because both shorten its life. Never store the battery in direct sunlight or below freezing."
+        },
+        {
+          "kind": "heading",
+          "text": "5 Maintenance"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Clean the bicycle with water and a soft brush. Do not use a pressure washer, because water can enter the bearings and the electrical connections. Lubricate the chain regularly, especially after rides in the rain."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Have the bicycle serviced by an authorised dealer at least once a year. The dealer checks the brakes, the wheels, the drive and the software of the controller."
+        }
+      ]
+    },
+    {
+      "id": "spec",
+      "title": "Harbor Trail 500 Specification Sheet",
+      "filename": "harbor_trail500_specifications.pdf",
+      "blocks": [
+        {
+          "kind": "heading",
+          "text": "Electric drive"
+        },
+        {
+          "kind": "table",
+          "rows": [
+            [
+              "Motor position",
+              "mid drive"
+            ],
+            [
+              "Battery capacity",
+              "{fact:battery_capacity}"
+            ],
+            [
+              "Maximum assisted speed",
+              "{fact:assist_speed}"
+            ],
+            [
+              "Assistance levels",
+              "three"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "text": "Frame and weights"
+        },
+        {
+          "kind": "table",
+          "rows": [
+            [
+              "Frame material",
+              "aluminium"
+            ],
+            [
+              "Weight of the bicycle",
+              "{fact:bike_weight}"
+            ],
+            [
+              "Maximum total weight",
+              "{fact:max_total_weight}"
+            ]
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "The maximum total weight includes the rider, the bicycle, the luggage and the load of any child seat or trailer."
+        },
+        {
+          "kind": "heading",
+          "text": "Warranty"
+        },
+        {
+          "kind": "paragraph",
+          "text": "The frame is guaranteed for the lifetime of the first owner. The battery is guaranteed for {fact:battery_warranty} from the date of purchase, provided that it is charged and stored as described in the owner's manual."
+        }
+      ]
+    },
+    {
+      "id": "notice",
+      "title": "Harbor Dealer Service Notice: chain wear on the Trail 500",
+      "filename": "harbor_service_notice_chain_wear.pdf",
+      "blocks": [
+        {
+          "kind": "heading",
+          "text": "Background"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Dealers have reported faster chain wear on the Trail 500 than expected, in particular on bicycles that are often ridden in turbo mode. A worn chain also wears the chainring and the rear sprocket."
+        },
+        {
+          "kind": "heading",
+          "text": "New interval"
+        },
+        {
+          "kind": "paragraph",
+          "text": "From now on, replace the chain of the Trail 500 every {fact:chain_interval}, or earlier if a chain checker shows wear. Record the distance shown on the display at every chain replacement in the service record."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q_tyre_pressure",
+      "fact": "tyre_pressure",
+      "text": "To what pressure should the tyres of the Harbor Trail 500 be inflated?",
+      "paraphrases": [
+        "What tyre pressure does the Trail 500 manual recommend?",
+        "How much air pressure should the tyres of the Trail 500 have?"
+      ]
+    },
+    {
+      "id": "q_range_eco",
+      "fact": "range_eco",
+      "text": "What is the typical range of the Trail 500 in eco mode?",
+      "paraphrases": [
+        "How far can the Trail 500 go in eco mode on a full battery?",
+        "What range does the bicycle reach in eco mode?"
+      ]
+    },
+    {
+      "id": "q_charge_time",
+      "fact": "charge_time",
+      "text": "How long does it take to charge an empty Trail 500 battery to full?",
+      "paraphrases": [
+        "What is the full charging time of the Trail 500 battery?",
+        "How many hours does a complete charge of the battery take?"
+      ]
+    },
+    {
+      "id": "q_storage_charge",
+      "fact": "storage_charge",
+      "text": "To what charge level should the battery be charged before long storage?",
+      "paraphrases": [
+        "How full should the battery be when the bicycle is stored for a long time?",
+        "What charge level is recommended for storing the battery?"
+      ]
+    },
+    {
+      "id": "q_battery_capacity",
+      "fact": "battery_capacity",
+      "text": "What is the battery capacity of the Harbor Trail 500?",
+      "paraphrases": [
+        "How much energy does the battery of the Trail 500 hold?",
+        "What capacity does the Trail 500 battery have?"
+      ]
+    },
+    {
+      "id": "q_assist_speed",
+      "fact": "assist_speed",
+      "text": "Up to what speed does the motor of the Trail 500 assist?",
+      "paraphrases": [
+        "What is the maximum assisted speed of the Trail 500?",
+        "At what speed does the electric assistance of the Trail 500 stop?"
+      ]
+    },
+    {
+      "id": "q_bike_weight",
+      "fact": "bike_weight",
+      "text": "How much does the Harbor Trail 500 bicycle itself weigh?",
+      "paraphrases": [
+        "What is the weight of the Trail 500 bicycle?",
+        "How heavy is the Trail 500 without a rider?"
+      ]
+    },
+    {
+      "id": "q_max_total_weight",
+      "fact": "max_total_weight",
+      "text": "What is the maximum total weight allowed for the Trail 500, including rider and luggage?",
+      "paraphrases": [
+        "How much may rider, bicycle and luggage weigh together?",
+        "What is the permitted total weight of the Trail 500?"
+      ]
+    },
+    {
+      "id": "q_battery_warranty",
+      "fact": "battery_warranty",
+      "text": "How long is the battery of the Trail 500 guaranteed?",
+      "paraphrases": [
+        "What is the warranty period for the Trail 500 battery?",
+        "For how long does the battery warranty last?"
+      ]
+    },
+    {
+      "id": "q_chain_interval",
+      "fact": "chain_interval",
+      "text": "How often should the chain of the Trail 500 be replaced?",
+      "paraphrases": [
+        "After what distance must the chain of the Trail 500 be changed?",
+        "What is the chain replacement interval of the Trail 500?"
+      ]
+    }
+  ]
+}

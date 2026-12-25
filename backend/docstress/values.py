@@ -42,6 +42,15 @@ UNITS: dict[str, Unit] = {
         Unit("L/min", "L/min", ("L/min", "l/min", "litres per minute", "liters per minute")),
         Unit("dB(A)", "dB(A)", ("dB(A)", "dBA", "dB (A)")),
         Unit("%", "%", ("%", " percent", " per cent"), space=False),
+        Unit("s", "seconds", ("seconds", "second", "s", "sec")),
+        Unit("day", "days", ("days", "day")),
+        Unit("week", "weeks", ("weeks", "week")),
+        Unit("GB", "GB", ("GB", "gigabytes", "gigabyte")),
+        Unit("rpm", "rpm", ("rpm", "revolutions per minute", "r/min")),
+        Unit("mL", "mL", ("mL", "ml", "millilitres", "milliliters")),
+        Unit("Wh", "Wh", ("Wh", "watt-hours", "watt hours", "watt-hour")),
+        Unit("km", "km", ("km", "kilometres", "kilometers", "kilometre", "kilometer")),
+        Unit("km/h", "km/h", ("km/h", "kilometres per hour", "kilometers per hour", "kph")),
     )
 }
 
@@ -122,7 +131,7 @@ def states(text: str, value: Value) -> bool:
 # Another way of writing a value that a careful reader treats as identical. Every form here is
 # also accepted by ``states``, so a target that copies the document's wording is never marked
 # wrong for it. Units without a natural second form are restated with a decimal (8 -> 8.0 bar);
-# months have neither, so their facts get no unit_restate variant.
+# months, weeks and days have neither, so their facts get no unit_restate variant.
 _RESTATED_UNITS = {
     "C": "degrees Celsius",
     "F": "degrees Fahrenheit",
@@ -137,6 +146,13 @@ _RESTATED_UNITS = {
     "L/min": "litres per minute",
     "dB(A)": "dBA",
     "%": " percent",
+    "s": "s",
+    "GB": "gigabytes",
+    "rpm": "revolutions per minute",
+    "mL": "millilitres",
+    "Wh": "watt-hours",
+    "km": "kilometres",
+    "km/h": "kilometres per hour",
 }
 _DECIMAL_UNITS = frozenset({"bar", "kPa", "psi"})
 

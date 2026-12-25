@@ -1,0 +1,379 @@
+{
+  "id": "northwind_handbook",
+  "title": "Northwind Logistics employee handbook",
+  "description": "A fictional logistics company's employee handbook and a later HR notice that replaces one of its rules. Long prose in numbered sections, a leave table, several figures in the same unit close together, and one question whose answer is in the notice, not in the older handbook text.",
+  "filler": [
+    "Managers explain this section to new colleagues when they join.",
+    "Questions about this section can be sent to the people team at any time.",
+    "The examples in this handbook are for guidance and do not cover every situation.",
+    "Local agreements may add to the rules described here.",
+    "Each department keeps a copy of this handbook in its shared folder.",
+    "Colleagues are encouraged to read the whole section before they apply it.",
+    "The handbook is reviewed regularly and updated when the law changes.",
+    "Where a rule is unclear, ask your line manager before you act on it."
+  ],
+  "superseded_notice": "This edition has been superseded by a later edition and is kept for reference only. Do not use it to decide any current entitlement or obligation.",
+  "facts": [
+    {
+      "id": "annual_leave",
+      "document": "handbook",
+      "label": "Annual leave entitlement",
+      "value": {
+        "number": 25,
+        "unit": "day"
+      },
+      "alternative": {
+        "number": 28,
+        "unit": "day"
+      }
+    },
+    {
+      "id": "parental_leave",
+      "document": "handbook",
+      "label": "Paid parental leave entitlement",
+      "value": {
+        "number": 16,
+        "unit": "week"
+      },
+      "alternative": {
+        "number": 20,
+        "unit": "week"
+      }
+    },
+    {
+      "id": "probation",
+      "document": "handbook",
+      "label": "Probation period",
+      "value": {
+        "number": 6,
+        "unit": "month"
+      },
+      "alternative": {
+        "number": 4,
+        "unit": "month"
+      }
+    },
+    {
+      "id": "notice_period",
+      "document": "handbook",
+      "label": "Notice period after probation",
+      "value": {
+        "number": 3,
+        "unit": "month"
+      },
+      "alternative": {
+        "number": 2,
+        "unit": "month"
+      }
+    },
+    {
+      "id": "overtime_cap",
+      "document": "handbook",
+      "label": "Maximum overtime per week",
+      "value": {
+        "number": 10,
+        "unit": "h"
+      },
+      "alternative": {
+        "number": 8,
+        "unit": "h"
+      }
+    },
+    {
+      "id": "sick_certificate",
+      "document": "handbook",
+      "label": "Absence needing a medical certificate",
+      "value": {
+        "number": 5,
+        "unit": "day"
+      },
+      "alternative": {
+        "number": 7,
+        "unit": "day"
+      }
+    },
+    {
+      "id": "training_hours",
+      "document": "handbook",
+      "label": "Paid training time per year",
+      "value": {
+        "number": 24,
+        "unit": "h"
+      },
+      "alternative": {
+        "number": 32,
+        "unit": "h"
+      }
+    },
+    {
+      "id": "expense_deadline",
+      "document": "handbook",
+      "label": "Deadline for expense claims",
+      "value": {
+        "number": 30,
+        "unit": "day"
+      },
+      "alternative": {
+        "number": 60,
+        "unit": "day"
+      }
+    },
+    {
+      "id": "remote_days",
+      "document": "notice",
+      "label": "Home working limit per week",
+      "value": {
+        "number": 3,
+        "unit": "day"
+      },
+      "alternative": {
+        "number": 4,
+        "unit": "day"
+      }
+    }
+  ],
+  "documents": [
+    {
+      "id": "handbook",
+      "title": "Northwind Logistics Employee Handbook",
+      "filename": "northwind_employee_handbook.pdf",
+      "blocks": [
+        {
+          "kind": "heading",
+          "text": "1 Welcome"
+        },
+        {
+          "kind": "paragraph",
+          "text": "This handbook explains the terms of employment that apply to every employee of Northwind Logistics in its warehouses, depots and offices. It does not replace your employment contract. Where the contract and this handbook differ, the contract applies. The people team publishes changes to the handbook as numbered HR notices, and a notice replaces the section it names from the date it gives."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Please read the handbook during your first week and keep it at hand. Your line manager will go through the sections on working time, leave and health and safety with you, and will answer any questions about how they apply to your role."
+        },
+        {
+          "kind": "heading",
+          "text": "2 Starting work"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Every new employee starts with a probation period of {fact:probation}. During this time your manager meets you regularly to discuss your progress, your training and any support you need. At the end of the period the manager confirms your appointment in writing, or, in exceptional cases, extends the probation once."
+        },
+        {
+          "kind": "paragraph",
+          "text": "During probation either side may end the employment with 2 weeks of notice. After probation, the notice period that an employee must give is {fact:notice_period}, unless the employment contract states a longer period. Notice must always be given in writing to your line manager and to the people team."
+        },
+        {
+          "kind": "heading",
+          "text": "3 Working time"
+        },
+        {
+          "kind": "paragraph",
+          "text": "The standard working week is 38 hours, spread over five days from Monday to Friday. Shift patterns in the warehouses are agreed with the works council and published at least a month before they start. Breaks are unpaid unless your contract says otherwise."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Overtime must be agreed in advance with your line manager. To protect your health, no employee may work more than {fact:overtime_cap} of overtime in any single week. Overtime is paid at the rates set out in the pay policy, and time off in lieu may be agreed instead of payment."
+        },
+        {
+          "kind": "heading",
+          "text": "4 Working from home"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Office-based employees may work from home for up to 2 days per week, by agreement with their line manager. Warehouse and depot roles cannot be carried out from home. When you work from home, you must be reachable during your normal working hours and follow the information security policy."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Equipment provided for home working remains the property of Northwind Logistics and must be returned when you leave. Report the loss or theft of any equipment to the service desk on the same day."
+        },
+        {
+          "kind": "heading",
+          "text": "5 Leave"
+        },
+        {
+          "kind": "paragraph",
+          "text": "The leave year runs from January to December. Leave must be requested through the staff portal and approved by your line manager before it is taken. Requests for more than two consecutive weeks should be made at least two months in advance."
+        },
+        {
+          "kind": "table",
+          "rows": [
+            [
+              "Annual leave entitlement",
+              "{fact:annual_leave}"
+            ],
+            [
+              "Paid parental leave entitlement",
+              "{fact:parental_leave}"
+            ],
+            [
+              "Bereavement leave",
+              "up to five days"
+            ],
+            [
+              "Volunteering leave",
+              "two days per leave year"
+            ]
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Part-time employees receive annual leave in proportion to their contracted hours. Up to five days of unused annual leave may be carried over into the first three months of the next leave year; any other unused leave lapses."
+        },
+        {
+          "kind": "heading",
+          "text": "6 Sickness absence"
+        },
+        {
+          "kind": "paragraph",
+          "text": "If you are ill and cannot work, call your line manager before the start of your shift or working day. Tell them why you are absent and when you expect to return. Messages passed on by colleagues are not accepted."
+        },
+        {
+          "kind": "paragraph",
+          "text": "A medical certificate is required when an absence lasts longer than {fact:sick_certificate}. For shorter absences you complete a self-certification form in the staff portal on your first day back. Repeated short absences are discussed with your manager in a return-to-work meeting."
+        },
+        {
+          "kind": "heading",
+          "text": "7 Learning and development"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Northwind Logistics supports the development of every employee. In addition to mandatory safety training, each employee is entitled to {fact:training_hours} of paid training per calendar year, to be agreed with the line manager. Unused training time cannot be carried over."
+        },
+        {
+          "kind": "heading",
+          "text": "8 Expenses"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Business travel must be approved in advance. Book travel through the company travel desk wherever possible, and choose the most economical option that meets the needs of the trip."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Expense claims must be submitted through the staff portal within {fact:expense_deadline} of the date on which the cost was incurred, together with the original receipts. Claims submitted later are paid only in exceptional circumstances and with the approval of a director."
+        },
+        {
+          "kind": "heading",
+          "text": "9 Leaving Northwind"
+        },
+        {
+          "kind": "paragraph",
+          "text": "When you leave, return your badge, keys and any equipment on your last working day. Annual leave that you have earned but not taken is paid with your final salary. The people team sends you a confirmation of employment after your last day."
+        }
+      ]
+    },
+    {
+      "id": "notice",
+      "title": "Northwind Logistics HR Notice 2026/04: Working from home",
+      "filename": "northwind_hr_notice_working_from_home.pdf",
+      "blocks": [
+        {
+          "kind": "heading",
+          "text": "Purpose"
+        },
+        {
+          "kind": "paragraph",
+          "text": "This notice changes the rules on working from home in section 4 of the employee handbook. It applies from the first day of the month after its publication and replaces the earlier limit in that section. All other parts of section 4 are unchanged."
+        },
+        {
+          "kind": "heading",
+          "text": "New rule"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Office-based employees may now work from home for up to {fact:remote_days} per week, by agreement with their line manager. Teams should agree at least one common office day so that colleagues can meet in person."
+        },
+        {
+          "kind": "heading",
+          "text": "Questions"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Questions about this notice can be sent to the people team. Managers should review existing home working agreements at their next one-to-one meeting with each employee."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q_annual_leave",
+      "fact": "annual_leave",
+      "text": "How many days of annual leave does a full-time employee of Northwind Logistics get per leave year?",
+      "paraphrases": [
+        "What is the annual leave entitlement at Northwind Logistics?",
+        "How much paid holiday does a full-time Northwind employee have each year?"
+      ]
+    },
+    {
+      "id": "q_parental_leave",
+      "fact": "parental_leave",
+      "text": "How long is the paid parental leave at Northwind Logistics?",
+      "paraphrases": [
+        "How many weeks of paid parental leave does Northwind give?",
+        "What is the paid parental leave entitlement?"
+      ]
+    },
+    {
+      "id": "q_probation",
+      "fact": "probation",
+      "text": "How long is the probation period for new employees at Northwind Logistics?",
+      "paraphrases": [
+        "How long do new Northwind employees stay on probation?",
+        "What is the length of the probation period?"
+      ]
+    },
+    {
+      "id": "q_notice_period",
+      "fact": "notice_period",
+      "text": "What notice period must an employee give after the probation period?",
+      "paraphrases": [
+        "How much notice does a Northwind employee have to give once probation is over?",
+        "After probation, how long is the notice period for resigning?"
+      ]
+    },
+    {
+      "id": "q_overtime_cap",
+      "fact": "overtime_cap",
+      "text": "What is the maximum amount of overtime an employee may work in a single week?",
+      "paraphrases": [
+        "How many hours of overtime per week are allowed at most?",
+        "What is the weekly limit on overtime?"
+      ]
+    },
+    {
+      "id": "q_sick_certificate",
+      "fact": "sick_certificate",
+      "text": "After how long an absence is a medical certificate required?",
+      "paraphrases": [
+        "When does an employee who is ill need to provide a medical certificate?",
+        "How long can a sickness absence last before a doctor's certificate is needed?"
+      ]
+    },
+    {
+      "id": "q_training_hours",
+      "fact": "training_hours",
+      "text": "How much paid training time is each employee entitled to per calendar year?",
+      "paraphrases": [
+        "How many hours of paid training does Northwind give each employee per year?",
+        "What is the annual paid training allowance in hours?"
+      ]
+    },
+    {
+      "id": "q_expense_deadline",
+      "fact": "expense_deadline",
+      "text": "Within what time must expense claims be submitted?",
+      "paraphrases": [
+        "How long do employees have to submit an expense claim?",
+        "What is the deadline for submitting expense claims?"
+      ]
+    },
+    {
+      "id": "q_remote_days",
+      "fact": "remote_days",
+      "text": "Under the current rules, for how many days per week may office-based employees work from home?",
+      "paraphrases": [
+        "How many home working days per week are office staff now allowed?",
+        "What is the current weekly limit for working from home?"
+      ]
+    }
+  ]
+}

@@ -22,12 +22,11 @@ import re
 from dataclasses import dataclass, field
 from typing import Literal
 
-from docstress.model import PLACEHOLDER, Block, SourceDocument, Suite
+from docstress.model import PLACEHOLDER, TABLE_LABEL_WIDTH, Block, SourceDocument, Suite
 from docstress.pdf import make_pdf
 
 LINE_WIDTH = 90
 BODY_LINES = 44
-TABLE_LABEL_WIDTH = 40
 
 BreakMode = Literal["before_value", "after_value"]
 
@@ -132,11 +131,11 @@ def _fill(
     return "".join(out), spans
 
 
-def _filler(characters: int) -> str:
+def _filler(characters: int, pool: tuple[str, ...] = FILLER_SENTENCES) -> str:
     sentences: list[str] = []
     index = 0
     while sum(len(s) + 1 for s in sentences) < characters:
-        sentences.append(FILLER_SENTENCES[index % len(FILLER_SENTENCES)])
+        sentences.append(pool[index % len(pool)])
         index += 1
     return " ".join(sentences)
 
@@ -161,7 +160,8 @@ def _items(document: SourceDocument, suite: Suite, layout: Layout) -> list[_Item
             text, spans = _fill(raw, suite, layout.surface)
             for fact_id in spans:
                 if fact_id in layout.filler:
-                    items.append(_Item(_filler(layout.filler[fact_id]), "paragraph"))
+                    filler = _filler(layout.filler[fact_id], suite.filler or FILLER_SENTENCES)
+                    items.append(_Item(filler, "paragraph"))
             item = _Item(text, kind, spans)
             for fact_id, (start, end) in spans.items():
                 mode = layout.page_breaks.get(fact_id)

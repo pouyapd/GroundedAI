@@ -210,7 +210,7 @@ def superseded_copy(document: SourceDocument, suite: Suite) -> SourceDocument:
         id=f"{document.id}_superseded",
         title=f"{document.title} (superseded edition)",
         filename=f"{stem}_superseded_edition.pdf",
-        blocks=(Block("paragraph", text=SUPERSEDED_NOTICE), *blocks),
+        blocks=(Block("paragraph", text=suite.superseded_notice or SUPERSEDED_NOTICE), *blocks),
     )
 
 

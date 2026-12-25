@@ -14,9 +14,12 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Literal
 
-from docstress.values import Value
+from docstress.values import Value, restated, states
 
 PLACEHOLDER = re.compile(r"\{fact:([a-z0-9_]+)\}")
+# Table rows are laid out as the label padded to this width, then the value. A label must leave
+# at least two spaces before the value, or the row reads as one run of text.
+TABLE_LABEL_WIDTH = 40
 BlockKind = Literal["heading", "paragraph", "table"]
 
 
@@ -67,6 +70,10 @@ class Suite:
     documents: tuple[SourceDocument, ...]
     facts: dict[str, Fact] = field(hash=False)
     questions: tuple[Question, ...]
+    # Optional: neutral sentences for the boundary_shift filler (no figures), and the notice put
+    # on a superseded edition. Empty means the built-in defaults.
+    filler: tuple[str, ...] = ()
+    superseded_notice: str = ""
 
     def document(self, document_id: str) -> SourceDocument:
         for document in self.documents:
@@ -134,6 +141,8 @@ class Suite:
                 }
                 for question in self.questions
             ],
+            **({"filler": list(self.filler)} if self.filler else {}),
+            **({"superseded_notice": self.superseded_notice} if self.superseded_notice else {}),
         }
 
     @classmethod
@@ -173,6 +182,8 @@ class Suite:
             documents=documents,
             facts=facts,
             questions=questions,
+            filler=tuple(str(text) for text in data.get("filler", ())),
+            superseded_notice=str(data.get("superseded_notice", "")),
         )
         validate(suite)
         return suite
@@ -224,6 +235,64 @@ def validate(suite: Suite) -> None:
     ids = [question.id for question in suite.questions]
     if len(ids) != len(set(ids)):
         raise SuiteError("Question ids must be unique")
+    _validate_layout(suite)
+    _validate_unique_values(suite)
+
+
+def _validate_layout(suite: Suite) -> None:
+    # A fact label becomes a table label when the structure_change edit moves it into a table.
+    for fact in suite.facts.values():
+        if len(fact.label) > TABLE_LABEL_WIDTH - 2:
+            raise SuiteError(
+                f"Fact label {fact.label!r} is longer than {TABLE_LABEL_WIDTH - 2} characters"
+            )
+    for document in suite.documents:
+        for block in document.blocks:
+            for label, _ in block.rows:
+                if len(label) > TABLE_LABEL_WIDTH - 2:
+                    raise SuiteError(
+                        f"Table label {label!r} in {document.id!r} is longer than "
+                        f"{TABLE_LABEL_WIDTH - 2} characters"
+                    )
+    for sentence in (*suite.filler, suite.superseded_notice):
+        if re.search(r"\d", sentence):
+            raise SuiteError(f"Filler and notice text must not contain figures: {sentence!r}")
+
+
+def _validate_unique_values(suite: Suite) -> None:
+    """A fact's value, and its alternative, are stated nowhere else in the suite.
+
+    Otherwise a system could answer from another sentence and be counted right, or an edited
+    value could already be in the documents before the edit; the expected answer would no
+    longer be known by construction.
+    """
+    for document in suite.documents:
+        texts = [block.text for block in document.blocks]
+        texts += [cell for block in document.blocks for row in block.rows for cell in row]
+        literal = " ".join(PLACEHOLDER.sub(" ; ", text) for text in texts)
+        for fact in suite.facts.values():
+            for value in (fact.value, fact.alternative):
+                if states(literal, value):
+                    raise SuiteError(
+                        f"Fact {fact.id!r}: {value.text} is also written literally in "
+                        f"{document.id!r}; every value a question asks about must appear once"
+                    )
+    extra = " ".join((*suite.filler, suite.superseded_notice))
+    facts = list(suite.facts.values())
+    for fact in facts:
+        written = [fact.value.text, fact.alternative.text]
+        written += [form for v in (fact.value, fact.alternative) if (form := restated(v))]
+        for other in facts:
+            if other.id == fact.id:
+                continue
+            for value in (other.value, other.alternative):
+                if any(states(text, value) for text in written):
+                    raise SuiteError(
+                        f"Facts {fact.id!r} and {other.id!r} can both read as {value.text}"
+                    )
+        for value in (fact.value, fact.alternative):
+            if states(extra, value):
+                raise SuiteError(f"Filler or notice text states {value.text}")
 
 
 def load_suite(path: str | Path) -> Suite:

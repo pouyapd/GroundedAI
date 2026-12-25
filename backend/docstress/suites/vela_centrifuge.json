@@ -1,0 +1,395 @@
+{
+  "id": "vela_centrifuge",
+  "title": "Vela VC-24R refrigerated centrifuge documentation",
+  "description": "A fictional laboratory centrifuge: a user guide, a technical data sheet and a safety notice that sets a lower speed limit for one rotor. Includes a temperature range whose two limits share one sentence, two speed limits for different rotors, and figures in data tables.",
+  "filler": [
+    "Keep this guide in the laboratory where the instrument is used.",
+    "Read the relevant section completely before you begin the procedure.",
+    "The illustrations in this guide may differ in detail from your instrument.",
+    "Contact your local service organisation if anything in this guide is unclear.",
+    "Follow the safety rules of your institution in addition to this guide.",
+    "Record each use of the instrument in the laboratory logbook."
+  ],
+  "superseded_notice": "This edition has been superseded by a later edition and is kept for reference only. Do not use it to operate or maintain the instrument.",
+  "facts": [
+    {
+      "id": "max_speed",
+      "document": "guide",
+      "label": "Maximum speed of the standard rotor",
+      "value": {
+        "number": 15000,
+        "unit": "rpm"
+      },
+      "alternative": {
+        "number": 14000,
+        "unit": "rpm"
+      }
+    },
+    {
+      "id": "aerosol_speed",
+      "document": "notice",
+      "label": "Aerosol-tight rotor speed limit",
+      "value": {
+        "number": 12000,
+        "unit": "rpm"
+      },
+      "alternative": {
+        "number": 11000,
+        "unit": "rpm"
+      }
+    },
+    {
+      "id": "max_tube_volume",
+      "document": "guide",
+      "label": "Largest tube volume, standard rotor",
+      "value": {
+        "number": 2,
+        "unit": "mL"
+      },
+      "alternative": {
+        "number": 1.5,
+        "unit": "mL"
+      }
+    },
+    {
+      "id": "min_temp",
+      "document": "guide",
+      "label": "Lowest chamber temperature",
+      "value": {
+        "number": 4,
+        "unit": "C"
+      },
+      "alternative": {
+        "number": 2,
+        "unit": "C"
+      }
+    },
+    {
+      "id": "max_temp",
+      "document": "guide",
+      "label": "Highest chamber temperature",
+      "value": {
+        "number": 40,
+        "unit": "C"
+      },
+      "alternative": {
+        "number": 37,
+        "unit": "C"
+      }
+    },
+    {
+      "id": "timer_max",
+      "document": "guide",
+      "label": "Longest timer setting",
+      "value": {
+        "number": 99,
+        "unit": "min"
+      },
+      "alternative": {
+        "number": 90,
+        "unit": "min"
+      }
+    },
+    {
+      "id": "inspection_interval",
+      "document": "guide",
+      "label": "Inspection interval",
+      "value": {
+        "number": 12,
+        "unit": "month"
+      },
+      "alternative": {
+        "number": 24,
+        "unit": "month"
+      }
+    },
+    {
+      "id": "weight",
+      "document": "datasheet",
+      "label": "Weight without rotor",
+      "value": {
+        "number": 28,
+        "unit": "kg"
+      },
+      "alternative": {
+        "number": 32,
+        "unit": "kg"
+      }
+    },
+    {
+      "id": "power",
+      "document": "datasheet",
+      "label": "Power consumption",
+      "value": {
+        "number": 650,
+        "unit": "W"
+      },
+      "alternative": {
+        "number": 800,
+        "unit": "W"
+      }
+    },
+    {
+      "id": "noise",
+      "document": "datasheet",
+      "label": "Noise level at maximum speed",
+      "value": {
+        "number": 58,
+        "unit": "dB(A)"
+      },
+      "alternative": {
+        "number": 62,
+        "unit": "dB(A)"
+      }
+    }
+  ],
+  "documents": [
+    {
+      "id": "guide",
+      "title": "Vela VC-24R User Guide",
+      "filename": "vela_vc24r_user_guide.pdf",
+      "blocks": [
+        {
+          "kind": "heading",
+          "text": "1 Intended use"
+        },
+        {
+          "kind": "paragraph",
+          "text": "The Vela VC-24R is a refrigerated benchtop centrifuge for the separation of samples in closed tubes in research and teaching laboratories. It is not intended for diagnostic use, for flammable or explosive samples, or for samples that react violently to mechanical energy."
+        },
+        {
+          "kind": "heading",
+          "text": "2 Installation"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Place the centrifuge on a stable, level bench that can carry its weight. The room temperature must stay between 10 °C and 30 °C during operation, and the air vents at the back and sides must be kept clear."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Keep a free space of at least thirty centimetres around the instrument. A centrifuge that is not level vibrates more and wears its drive faster."
+        },
+        {
+          "kind": "heading",
+          "text": "3 Rotors and tubes"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Use only rotors and adapters approved by Vela. The standard fixed-angle rotor holds 24 tubes. The largest tube that the standard rotor accepts has a nominal volume of {fact:max_tube_volume}; smaller tubes are used with the adapters supplied."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Always load the rotor symmetrically, with tubes of equal weight opposite each other. An imbalance is detected by the drive, which stops the run and shows an error message."
+        },
+        {
+          "kind": "heading",
+          "text": "4 Running a program"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Set the speed, the run time and the temperature on the control panel, or select a stored program. The maximum speed of the standard rotor is {fact:max_speed}. The controller does not accept a higher speed for this rotor."
+        },
+        {
+          "kind": "paragraph",
+          "text": "The timer can be set to any run time up to {fact:timer_max}, or to continuous operation, in which case the run continues until it is stopped by hand."
+        },
+        {
+          "kind": "paragraph",
+          "text": "The chamber temperature can be set from {fact:min_temp} to {fact:max_temp}. Cool the chamber down with the lid closed before temperature-sensitive samples are loaded."
+        },
+        {
+          "kind": "heading",
+          "text": "5 Cleaning and maintenance"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Clean the chamber and the rotor after every spill with a mild detergent, and let them dry with the lid open. Never use bleach on the rotor."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Have the centrifuge inspected by an authorised service technician every {fact:inspection_interval}. The inspection covers the drive, the lid lock and the imbalance detection."
+        }
+      ]
+    },
+    {
+      "id": "datasheet",
+      "title": "Vela VC-24R Technical Data",
+      "filename": "vela_vc24r_technical_data.pdf",
+      "blocks": [
+        {
+          "kind": "heading",
+          "text": "General"
+        },
+        {
+          "kind": "table",
+          "rows": [
+            [
+              "Model",
+              "VC-24R"
+            ],
+            [
+              "Weight without rotor",
+              "{fact:weight}"
+            ],
+            [
+              "Power consumption",
+              "{fact:power}"
+            ],
+            [
+              "Noise level at maximum speed",
+              "{fact:noise}"
+            ],
+            [
+              "Supply",
+              "mains, single phase"
+            ]
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "All figures apply to the standard instrument with the fixed-angle rotor, measured under the conditions described in the user guide."
+        },
+        {
+          "kind": "heading",
+          "text": "Dimensions"
+        },
+        {
+          "kind": "table",
+          "rows": [
+            [
+              "Width",
+              "540 mm"
+            ],
+            [
+              "Depth",
+              "620 mm"
+            ],
+            [
+              "Height",
+              "330 mm"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "notice",
+      "title": "Vela Safety Notice SN-3: aerosol-tight rotor",
+      "filename": "vela_safety_notice_aerosol_rotor.pdf",
+      "blocks": [
+        {
+          "kind": "heading",
+          "text": "Reason for this notice"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Tests have shown that the lid seal of the aerosol-tight rotor can deform when the rotor is run close to the maximum speed of the instrument. Until a modified seal is available, a lower speed limit applies to this rotor."
+        },
+        {
+          "kind": "heading",
+          "text": "Action required"
+        },
+        {
+          "kind": "paragraph",
+          "text": "When the aerosol-tight rotor is used, do not run the centrifuge faster than {fact:aerosol_speed}. Update stored programs that use this rotor, and attach the label supplied with this notice to the instrument."
+        },
+        {
+          "kind": "paragraph",
+          "text": "The limit for the standard fixed-angle rotor is not affected by this notice."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q_max_speed",
+      "fact": "max_speed",
+      "text": "What is the maximum speed of the standard rotor of the Vela VC-24R?",
+      "paraphrases": [
+        "How fast can the standard rotor of the VC-24R spin?",
+        "What top speed does the VC-24R allow with its standard rotor?"
+      ]
+    },
+    {
+      "id": "q_aerosol_speed",
+      "fact": "aerosol_speed",
+      "text": "What is the speed limit when the aerosol-tight rotor is used?",
+      "paraphrases": [
+        "How fast may the VC-24R run with the aerosol-tight rotor?",
+        "What is the highest permitted speed for the aerosol-tight rotor?"
+      ]
+    },
+    {
+      "id": "q_max_tube_volume",
+      "fact": "max_tube_volume",
+      "text": "What is the nominal volume of the largest tube the standard rotor accepts?",
+      "paraphrases": [
+        "How large a tube fits the standard rotor of the VC-24R?",
+        "What is the biggest tube volume the standard rotor takes?"
+      ]
+    },
+    {
+      "id": "q_min_temp",
+      "fact": "min_temp",
+      "text": "What is the lowest chamber temperature that can be set on the VC-24R?",
+      "paraphrases": [
+        "How cold can the chamber of the VC-24R be set?",
+        "What is the minimum temperature setting of the chamber?"
+      ]
+    },
+    {
+      "id": "q_max_temp",
+      "fact": "max_temp",
+      "text": "What is the highest chamber temperature that can be set on the VC-24R?",
+      "paraphrases": [
+        "How warm can the chamber of the VC-24R be set?",
+        "What is the maximum temperature setting of the chamber?"
+      ]
+    },
+    {
+      "id": "q_timer_max",
+      "fact": "timer_max",
+      "text": "What is the longest run time the timer of the VC-24R can be set to?",
+      "paraphrases": [
+        "How long can a timed run on the VC-24R last at most?",
+        "What is the maximum timer setting?"
+      ]
+    },
+    {
+      "id": "q_inspection_interval",
+      "fact": "inspection_interval",
+      "text": "How often must the VC-24R be inspected by a service technician?",
+      "paraphrases": [
+        "What is the inspection interval of the VC-24R?",
+        "How frequently does the centrifuge need an authorised inspection?"
+      ]
+    },
+    {
+      "id": "q_weight",
+      "fact": "weight",
+      "text": "How much does the Vela VC-24R weigh without a rotor?",
+      "paraphrases": [
+        "What is the weight of the VC-24R without its rotor?",
+        "How heavy is the centrifuge without the rotor?"
+      ]
+    },
+    {
+      "id": "q_power",
+      "fact": "power",
+      "text": "What is the power consumption of the Vela VC-24R?",
+      "paraphrases": [
+        "How much power does the VC-24R use?",
+        "What is the electrical power consumption of the centrifuge?"
+      ]
+    },
+    {
+      "id": "q_noise",
+      "fact": "noise",
+      "text": "What is the noise level of the VC-24R at maximum speed?",
+      "paraphrases": [
+        "How loud is the VC-24R at full speed?",
+        "What noise level does the centrifuge reach at its maximum speed?"
+      ]
+    }
+  ]
+}

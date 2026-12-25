@@ -1,0 +1,334 @@
+{
+  "id": "orchard_fire_safety",
+  "title": "Orchard Court fire safety documentation",
+  "description": "A fictional office building's fire safety manual in numbered clauses, an evacuation plan and an inspection schedule table. Figures appear in short clauses, often next to another figure in the same unit that answers a different question.",
+  "filler": [
+    "This document forms part of the fire risk assessment of the building.",
+    "The responsible person keeps this document up to date.",
+    "Tenants must make this document available to their staff.",
+    "Contractors must be told about these arrangements before they start work.",
+    "Local regulations apply in addition to this document.",
+    "Any change to the layout of the building must be reviewed first."
+  ],
+  "superseded_notice": "This edition has been superseded by a later edition and is kept for reference only. Do not use it to plan an evacuation or an inspection.",
+  "facts": [
+    {
+      "id": "travel_distance",
+      "document": "manual",
+      "label": "Maximum travel distance to an exit",
+      "value": {
+        "number": 45,
+        "unit": "m"
+      },
+      "alternative": {
+        "number": 30,
+        "unit": "m"
+      }
+    },
+    {
+      "id": "stair_width",
+      "document": "manual",
+      "label": "Minimum clear width of escape stairs",
+      "value": {
+        "number": 1100,
+        "unit": "mm"
+      },
+      "alternative": {
+        "number": 1200,
+        "unit": "mm"
+      }
+    },
+    {
+      "id": "door_rating",
+      "document": "manual",
+      "label": "Fire resistance of fire doors",
+      "value": {
+        "number": 30,
+        "unit": "min"
+      },
+      "alternative": {
+        "number": 60,
+        "unit": "min"
+      }
+    },
+    {
+      "id": "emergency_lighting",
+      "document": "manual",
+      "label": "Emergency lighting duration",
+      "value": {
+        "number": 3,
+        "unit": "h"
+      },
+      "alternative": {
+        "number": 2,
+        "unit": "h"
+      }
+    },
+    {
+      "id": "evacuation_time",
+      "document": "plan",
+      "label": "Target evacuation time",
+      "value": {
+        "number": 3,
+        "unit": "min"
+      },
+      "alternative": {
+        "number": 4,
+        "unit": "min"
+      }
+    },
+    {
+      "id": "assembly_distance",
+      "document": "plan",
+      "label": "Distance of the assembly point",
+      "value": {
+        "number": 50,
+        "unit": "m"
+      },
+      "alternative": {
+        "number": 40,
+        "unit": "m"
+      }
+    },
+    {
+      "id": "alarm_test",
+      "document": "schedule",
+      "label": "Interval between fire alarm tests",
+      "value": {
+        "number": 7,
+        "unit": "day"
+      },
+      "alternative": {
+        "number": 14,
+        "unit": "day"
+      }
+    },
+    {
+      "id": "extinguisher_interval",
+      "document": "schedule",
+      "label": "Interval between extinguisher services",
+      "value": {
+        "number": 12,
+        "unit": "month"
+      },
+      "alternative": {
+        "number": 6,
+        "unit": "month"
+      }
+    }
+  ],
+  "documents": [
+    {
+      "id": "manual",
+      "title": "Orchard Court Fire Safety Manual",
+      "filename": "orchard_court_fire_safety_manual.pdf",
+      "blocks": [
+        {
+          "kind": "heading",
+          "text": "1 Purpose"
+        },
+        {
+          "kind": "paragraph",
+          "text": "This manual sets out the fire safety arrangements for Orchard Court, a five-storey office building with shared escape routes. It applies to the landlord, to every tenant and to every person who works in or visits the building."
+        },
+        {
+          "kind": "heading",
+          "text": "2 Escape routes"
+        },
+        {
+          "kind": "paragraph",
+          "text": "2.1 Escape routes must be kept clear at all times. Nothing may be stored in corridors, lobbies or stairways, even for a short time."
+        },
+        {
+          "kind": "paragraph",
+          "text": "2.2 From any point on a floor, the travel distance to the nearest storey exit must not exceed {fact:travel_distance}. Where escape is possible in one direction only, the travel distance must not exceed 18 m."
+        },
+        {
+          "kind": "paragraph",
+          "text": "2.3 Corridors used for escape must have a clear width of at least 900 mm. Each stair used for escape must have a clear width of at least {fact:stair_width} between the handrails."
+        },
+        {
+          "kind": "heading",
+          "text": "3 Fire doors"
+        },
+        {
+          "kind": "paragraph",
+          "text": "3.1 Doors on escape routes and doors to stairways are fire doors. Each fire door must resist fire for at least {fact:door_rating} and must close by itself from any open position."
+        },
+        {
+          "kind": "paragraph",
+          "text": "3.2 Fire doors must never be wedged open. Doors that are held open by magnetic devices must close automatically when the fire alarm sounds."
+        },
+        {
+          "kind": "heading",
+          "text": "4 Emergency lighting"
+        },
+        {
+          "kind": "paragraph",
+          "text": "4.1 Emergency lighting comes on automatically if the normal lighting fails. After a mains failure, the emergency lights must keep working for at least {fact:emergency_lighting}, so that the building can be evacuated and searched."
+        },
+        {
+          "kind": "heading",
+          "text": "5 Responsibilities"
+        },
+        {
+          "kind": "paragraph",
+          "text": "5.1 Each tenant appoints fire wardens for its floors. Fire wardens check that their area is clear during an evacuation and report to the assembly point."
+        },
+        {
+          "kind": "paragraph",
+          "text": "5.2 The landlord is responsible for the fire alarm, the emergency lighting, the fire doors in shared areas and the extinguishers. Tenants report any defect in these systems to the building manager at once."
+        }
+      ]
+    },
+    {
+      "id": "plan",
+      "title": "Orchard Court Evacuation Plan",
+      "filename": "orchard_court_evacuation_plan.pdf",
+      "blocks": [
+        {
+          "kind": "heading",
+          "text": "When the alarm sounds"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Leave the building at once by the nearest escape route. Do not use the lifts, and do not stop to collect personal belongings. Close the doors behind you if you are the last person to leave a room."
+        },
+        {
+          "kind": "paragraph",
+          "text": "The fire wardens aim to clear the whole building within {fact:evacuation_time} of the alarm sounding. This target is checked at every evacuation drill and the result is recorded."
+        },
+        {
+          "kind": "heading",
+          "text": "Assembly point"
+        },
+        {
+          "kind": "paragraph",
+          "text": "The assembly point is in the car park on the north side of the building, at least {fact:assembly_distance} from the facade, so that people stay clear of falling glass and of the fire service vehicles."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Stay at the assembly point until a fire warden or the fire service tells you that it is safe to return to the building."
+        }
+      ]
+    },
+    {
+      "id": "schedule",
+      "title": "Orchard Court Fire Safety Inspection Schedule",
+      "filename": "orchard_court_inspection_schedule.pdf",
+      "blocks": [
+        {
+          "kind": "heading",
+          "text": "Inspection intervals"
+        },
+        {
+          "kind": "paragraph",
+          "text": "The building manager arranges the following checks and keeps the records for inspection by the fire authority."
+        },
+        {
+          "kind": "table",
+          "rows": [
+            [
+              "Interval between fire alarm tests",
+              "{fact:alarm_test}"
+            ],
+            [
+              "Interval between extinguisher services",
+              "{fact:extinguisher_interval}"
+            ],
+            [
+              "Emergency lighting test",
+              "monthly"
+            ],
+            [
+              "Fire door inspection",
+              "every three months"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "text": "Records"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Each check is recorded with the date, the result and the name of the person who carried it out. Defects found during a check are reported to the landlord on the same day."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q_travel_distance",
+      "fact": "travel_distance",
+      "text": "What is the maximum travel distance to the nearest storey exit in Orchard Court?",
+      "paraphrases": [
+        "How far may a person have to walk to reach the nearest storey exit?",
+        "What is the general limit on the travel distance to a storey exit?"
+      ]
+    },
+    {
+      "id": "q_stair_width",
+      "fact": "stair_width",
+      "text": "What is the minimum clear width of a stair used for escape?",
+      "paraphrases": [
+        "How wide must escape stairs be between the handrails?",
+        "What clear width do escape stairs need at least?"
+      ]
+    },
+    {
+      "id": "q_door_rating",
+      "fact": "door_rating",
+      "text": "For how long must a fire door resist fire?",
+      "paraphrases": [
+        "What fire resistance must the fire doors in Orchard Court have?",
+        "How many minutes of fire resistance does a fire door need?"
+      ]
+    },
+    {
+      "id": "q_emergency_lighting",
+      "fact": "emergency_lighting",
+      "text": "How long must the emergency lights keep working after a mains failure?",
+      "paraphrases": [
+        "What is the required duration of the emergency lighting?",
+        "For how many hours must emergency lighting work without mains power?"
+      ]
+    },
+    {
+      "id": "q_evacuation_time",
+      "fact": "evacuation_time",
+      "text": "Within what time should the whole building be cleared after the alarm sounds?",
+      "paraphrases": [
+        "What is the target evacuation time for Orchard Court?",
+        "How quickly should everyone be out of the building after the alarm?"
+      ]
+    },
+    {
+      "id": "q_assembly_distance",
+      "fact": "assembly_distance",
+      "text": "How far from the facade is the assembly point?",
+      "paraphrases": [
+        "What is the minimum distance between the assembly point and the building?",
+        "How far away from the building must people assemble?"
+      ]
+    },
+    {
+      "id": "q_alarm_test",
+      "fact": "alarm_test",
+      "text": "How often is the fire alarm tested?",
+      "paraphrases": [
+        "What is the interval between fire alarm tests?",
+        "How frequently must the fire alarm be tested?"
+      ]
+    },
+    {
+      "id": "q_extinguisher_interval",
+      "fact": "extinguisher_interval",
+      "text": "How often are the fire extinguishers serviced?",
+      "paraphrases": [
+        "What is the interval between fire extinguisher services?",
+        "How frequently must the extinguishers be serviced?"
+      ]
+    }
+  ]
+}

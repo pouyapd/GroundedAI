@@ -206,14 +206,15 @@ function RunStatus() {
 
 /** The suite and the run whose data every page shows. In the top bar on wide screens, above the page on narrow ones. */
 function ContextSelects({ className, labelled = false }: { className?: string; labelled?: boolean }) {
-  const { catalog, suiteId, setSuiteId, runs, activeRun, setActiveRun } = useWorkspace();
-  const suites = catalog?.suites ?? [];
+  const { suites, suiteId, setSuiteId, runs, runsLoading, activeRun, setActiveRun } = useWorkspace();
+  // Only the runs of the suite on screen: a run always belongs to the suite next to it.
+  const suiteRuns = runs.filter((r) => r.report.suite.id === suiteId);
   if (suites.length === 0 && runs.length === 0) return null;
   return (
     <div className={`ds-top-context${className ? ` ${className}` : ""}`}>
       {suites.length > 0 && (
         <label className="ds-top-select">
-          <span className={labelled ? "ds-top-select-label" : "ds-sr-only"}>Suite</span>
+          <span className={labelled ? "ds-top-select-label" : "ds-sr-only"}>{labelled ? "Suite" : "Suite shown"}</span>
           <Layers size={14} aria-hidden="true" />
           <select value={suiteId} onChange={(event) => setSuiteId(event.target.value)}>
             {suites.map((s) => (
@@ -224,12 +225,13 @@ function ContextSelects({ className, labelled = false }: { className?: string; l
           </select>
         </label>
       )}
-      {runs.length > 0 && (
+      {(suiteRuns.length > 0 || runsLoading) && (
         <label className="ds-top-select">
           <span className={labelled ? "ds-top-select-label" : "ds-sr-only"}>{labelled ? "Run" : "Run shown"}</span>
           <FileText size={14} aria-hidden="true" />
-          <select value={activeRun?.id ?? ""} onChange={(event) => setActiveRun(event.target.value)}>
-            {runs.map((r) => (
+          <select value={activeRun?.id ?? ""} onChange={(event) => setActiveRun(event.target.value)} disabled={suiteRuns.length === 0}>
+            {suiteRuns.length === 0 && <option value="">Loading…</option>}
+            {suiteRuns.map((r) => (
               <option key={r.id} value={r.id}>
                 {runOptionLabel(r)}
               </option>
